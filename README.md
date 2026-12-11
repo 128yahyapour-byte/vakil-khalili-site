@@ -13,13 +13,9 @@
 
 ## نسخه‌ی منتشرشده
 
-- **نسخه‌ی زنده:** <https://vakilkhalili.ir/> (دامنهی اصلی) — تا پیش از اتصال دامنه:
-  <https://128yahyapour-byte.github.io/>
-- **دامنه‌ی دوم:** <https://halehkhalili.ir/> فقط به دامنهی اصلی ریدایرکت میشود؛ مخزن آن
-  <https://github.com/128yahyapour-byte/halehkhalili-redirect> است.
-- **دامنه‌ها:** در مخزن اصلی فایل `CNAME` مقدار `vakilkhalili.ir` دارد و در مخزن ریدایرکت
-  مقدار `halehkhalili.ir`. برای فعالشدن، در تنظیمات Pages هر دو مخزن، Custom domain را با
-  همان مقدار وارد کنید و رکوردهای DNS را طبق بخش «اتصال دامنه» تنظیم کنید.
+- **نسخه‌ی زنده:** <https://vakilkhalili.ir/> — این مخزن مستقل است و دامنههای دیگر
+  پروژههای حساب، زیر این دامنه سرو نمیشوند.
+- **مخزن:** <https://github.com/128yahyapour-byte/vakil-khalili-site>
 - همین صفحه‌ی `index.html` است که با GitHub Pages منتشر می‌شود؛ قالب وردپرس در همان مخزن
   نگه‌داری می‌شود و در انتشار سایت نقشی ندارد.
 
