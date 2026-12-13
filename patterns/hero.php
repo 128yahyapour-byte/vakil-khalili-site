@@ -77,7 +77,7 @@
 		<!-- wp:group {"className":"vk-hero__media","layout":{"type":"default"}} -->
 		<div class="wp-block-group vk-hero__media">
 			<!-- wp:image {"className":"vk-portrait","sizeSlug":"large"} -->
-			<figure class="wp-block-image size-large vk-portrait"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/portrait.jpg' ) ); ?>" alt="تصویر پرتره وکیل"/></figure>
+			<figure class="wp-block-image size-large vk-portrait"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/img/portrait.png' ) ); ?>" alt="تصویر پرتره وکیل"/></figure>
 			<!-- /wp:image -->
 
 			<!-- wp:group {"className":"vk-badge-card","layout":{"type":"flex","verticalAlignment":"center"}} -->
