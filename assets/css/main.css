@@ -1583,6 +1583,18 @@ h4 {
   color: color-mix(in srgb, var(--vk-text-inverse-muted) 70%, transparent);
 }
 
+.vk-footer__credit {
+  color: var(--vk-gold-400);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color var(--vk-transition-fast);
+}
+
+.vk-footer__credit:hover,
+.vk-footer__credit:focus-visible {
+  color: var(--vk-gold-300);
+}
+
 /* ---------- ۲۰. سازگاری با الگوهای وردپرس ---------- */
 
 .vk-portrait {
