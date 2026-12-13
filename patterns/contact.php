@@ -128,8 +128,16 @@
 			<!-- /wp:group -->
 
 			<!-- wp:html {"className":"vk-map"} -->
-			<div class="vk-map"><iframe src="https://maps.google.com/maps?q=%D8%A8%D9%84%D9%88%D8%A7%D8%B1+%D8%B5%DB%8C%D8%A7%D8%AF+%D8%B4%DB%8C%D8%B1%D8%A7%D8%B2%DB%8C+%D9%86%D8%A8%D8%B4+%D8%B5%DB%8C%D8%A7%D8%AF+%DB%B1%DB%B3+%D8%B3%D8%A7%D8%AE%D8%AA%D9%85%D8%A7%D9%86+%D8%A7%DB%8C%D8%B3%D8%A7%D8%AA%DB%8C%D8%B3+%D9%85%D8%B4%D9%87%D8%AF&amp;z=17&amp;hl=fa&amp;output=embed" title="موقعیت دفتر وکالت خلیلی روی نقشه گوگل — مشهد، بلوار صیاد شیرازی، نبش صیاد ۱۳" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-			<p><a class="vk-map__link" href="https://maps.google.com/?q=%D8%A8%D9%84%D9%88%D8%A7%D8%B1+%D8%B5%DB%8C%D8%A7%D8%AF+%D8%B4%DB%8C%D8%B1%D8%A7%D8%B2%DB%8C+%D9%86%D8%A8%D8%B4+%D8%B5%DB%8C%D8%A7%D8%AF+%DB%B1%DB%B3+%D8%B3%D8%A7%D8%AE%D8%AA%D9%85%D8%A7%D9%86+%D8%A7%DB%8C%D8%B3%D8%A7%D8%AA%DB%8C%D8%B3+%D9%85%D8%B4%D9%87%D8%AF" target="_blank" rel="noopener">مسیریابی و مشاهدهی دفتر در نقشهی گوگل</a></p>
+			<div class="vk-map">
+				<div class="vk-map__inner">
+					<span class="vk-map__pin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+					<div><strong>دفتر وکالت هاله خلیلی</strong><span>مشهد، بلوار صیاد شیرازی، نبش صیاد ۱۳، ساختمان ایساتیس، طبقه اول</span></div>
+				</div>
+				<div class="vk-map__actions">
+					<a class="vk-btn vk-btn--gold" href="https://neshan.org/maps/places/96a7fe0bcd867534310d2d2bb364192d" target="_blank" rel="noopener">مسیریابی در نشان</a>
+					<a class="vk-btn vk-btn--ghost" href="https://maps.google.com/?q=%D8%A8%D9%84%D9%88%D8%A7%D8%B1+%D8%B5%DB%8C%D8%A7%D8%AF+%D8%B4%DB%8C%D8%B1%D8%A7%D8%B2%DB%8C+%D9%86%D8%A8%D8%B4+%D8%B5%DB%8C%D8%A7%D8%AF+%DB%B1%DB%B3+%D8%B3%D8%A7%D8%AE%D8%AA%D9%85%D8%A7%D9%86+%D8%A7%DB%8C%D8%B3%D8%A7%D8%AA%DB%8C%D8%B3+%D9%85%D8%B4%D9%87%D8%AF" target="_blank" rel="noopener">مسیریابی در گوگل مپ</a>
+				</div>
+			</div>
 			<!-- /wp:html -->
 		</div>
 		<!-- /wp:group -->
