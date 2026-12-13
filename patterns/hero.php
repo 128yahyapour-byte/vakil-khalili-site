@@ -23,7 +23,7 @@
 			<!-- /wp:heading -->
 
 			<!-- wp:paragraph {"className":"vk-hero__lead"} -->
-			<p class="vk-hero__lead">بیش از ۶ سال تجربه در دعاوی حقوقی، کیفری و خانواده. همراهی گام‌به‌گام پرونده، برآورد روشن هزینه‌ها و پاسخ‌گویی در تمام مراحل؛ تا بدانید پرونده‌ی شما کجاست و قدم بعدی چیست.</p>
+			<p class="vk-hero__lead">بیش از ۸ سال تجربه در دعاوی حقوقی، کیفری و خانواده. همراهی گام‌به‌گام پرونده، برآورد روشن هزینه‌ها و پاسخ‌گویی در تمام مراحل؛ تا بدانید پرونده‌ی شما کجاست و قدم بعدی چیست.</p>
 			<!-- /wp:paragraph -->
 
 			<!-- wp:buttons {"className":"vk-hero__actions"} -->
@@ -42,7 +42,7 @@
 				<!-- wp:group {"layout":{"type":"default"}} -->
 				<div class="wp-block-group">
 					<!-- wp:heading {"level":3} -->
-					<h3 class="wp-block-heading">۶+</h3>
+					<h3 class="wp-block-heading">۸+</h3>
 					<!-- /wp:heading -->
 					<!-- wp:paragraph -->
 					<p>سال تجربه وکالت</p>
