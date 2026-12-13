@@ -90,7 +90,7 @@ function vakil_seo_meta() {
 	$name        = get_bloginfo( 'name' );
 	$description = get_bloginfo( 'description' );
 	$url         = home_url( '/' );
-	$image       = get_theme_file_uri( 'assets/img/portrait.png' );
+	$image       = get_theme_file_uri( 'assets/img/portrait.jpg' );
 	$phone       = '+989151195197';
 
 	printf( '<meta name="description" content="%s">' . "\n", esc_attr( $description ) );
