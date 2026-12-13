@@ -1008,7 +1008,8 @@ h4 {
 
 .vk-checklist li {
   position: relative;
-  padding: var(--vk-space-1) var(--vk-space-3) var(--vk-space-1) 0;
+  padding-block: var(--vk-space-1);
+  padding-inline-start: var(--vk-space-3);
   font-size: 0.9375rem;
   color: var(--vk-text);
   border-bottom: 1px dashed var(--vk-border);
@@ -1021,7 +1022,7 @@ h4 {
 .vk-checklist li::before {
   content: "";
   position: absolute;
-  inset-inline-end: 4px;
+  inset-inline-start: 4px;
   top: 1.35rem;
   width: 8px;
   height: 8px;
@@ -1199,7 +1200,9 @@ h4 {
 
 .vk-accordion summary {
   position: relative;
-  padding: var(--vk-space-1) var(--vk-space-4) var(--vk-space-1) var(--vk-space-1);
+  padding-block: var(--vk-space-1);
+  padding-inline-start: var(--vk-space-1);
+  padding-inline-end: 40px;
   font-size: 1rem;
   font-weight: 600;
   color: var(--vk-text);
