@@ -333,6 +333,11 @@ h4 {
   transform: rotate(-6deg);
 }
 
+.vk-brand__mark svg {
+  width: 22px;
+  height: 22px;
+}
+
 .vk-brand__name {
   display: block;
   font-family: var(--vk-font-display);
