@@ -1519,6 +1519,20 @@ h4 {
   font-size: 0.875rem;
 }
 
+/* کارت نقشه درون فهرست تماس */
+.vk-contact__item.vk-map {
+  display: block;
+  border-bottom: 1px solid var(--vk-border);
+  padding: var(--vk-space-2);
+  margin-inline-start: calc(-1 * var(--vk-space-2));
+}
+
+@media (min-width: 1024px) {
+  .vk-contact__item.vk-map {
+    margin-inline-start: calc(-1 * var(--vk-space-1));
+  }
+}
+
 /* ---------- ۱۸. دکمهی شناور تماس ---------- */
 
 .vk-call {
