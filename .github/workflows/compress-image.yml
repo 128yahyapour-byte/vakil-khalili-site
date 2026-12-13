@@ -1,0 +1,52 @@
+name: Compress portrait image
+
+on:
+  push:
+    paths:
+      - "assets/img/portrait.png"
+      - ".github/workflows/compress-image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Resize and compress portrait
+        run: |
+          python - <<'PY'
+          from PIL import Image
+
+          im = Image.open("assets/img/portrait.png").convert("RGB")
+
+          # عرض ۸۰۰ پیکسل، حفظ نسبت (خروجی ~800x966)
+          width = 800
+          height = round(im.height * width / im.width)
+          im = im.resize((width, height), Image.LANCZOS)
+
+          im.save("assets/img/portrait.jpg", "JPEG", quality=82, optimize=True, progressive=True)
+          im.save("assets/img/portrait.webp", "WEBP", quality=82, method=6)
+          print("portrait:", im.size)
+          PY
+
+      - name: Remove the heavy PNG
+        run: git rm -q assets/img/portrait.png
+
+      - name: Commit compressed images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/img
+          git commit -m "فشردهسازی پرتره: WebP و JPG با عرض ۸۰۰ پیکسل" || echo "nothing to commit"
+          git push
