@@ -1345,6 +1345,44 @@ h4 {
   color: var(--vk-text-muted);
 }
 
+/* مسیر صفحه (بردکرامب) */
+
+.vk-crumbs {
+  margin: 0 0 var(--vk-space-2);
+  font-size: 0.8125rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-crumbs li {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.vk-crumbs li + li::before {
+  content: "›";
+  color: var(--vk-accent);
+}
+
+.vk-crumbs a {
+  color: var(--vk-text-muted);
+  text-decoration: none;
+  transition: color var(--vk-transition-fast);
+}
+
+.vk-crumbs a:hover,
+.vk-crumbs a:focus-visible {
+  color: var(--vk-accent-strong);
+}
+
 /* پیامرسانها و شبکههای اجتماعی */
 
 .vk-social {
