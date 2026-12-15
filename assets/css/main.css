@@ -1353,22 +1353,15 @@ h4 {
   color: var(--vk-text-muted);
 }
 
-.vk-crumbs ol {
+.vk-crumbs p {
+  margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.vk-crumbs li {
-  display: flex;
+  align-items: baseline;
   gap: 0.35rem;
 }
 
-.vk-crumbs li + li::before {
-  content: "›";
+.vk-crumbs p > span[aria-hidden] {
   color: var(--vk-accent);
 }
 
