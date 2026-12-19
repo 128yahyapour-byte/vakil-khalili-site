@@ -9,10 +9,18 @@
 1. کلید FreeModel را در مخزن GitHub به‌عنوان secret ثبت کنید:
    Settings → Secrets and variables → Actions → New repository secret
    - Name: `FREEMODEL_API_KEY`
-   - Secret: مقدار کلید (کلیدی که از freemodel.in گرفته‌اید)
-2. همین است؛ workflow روزانه (`daily-law-posts.yml`) خودش اجرا و commit و push می‌کند
-   و GitHub Pages نسخه‌ی تازه را منتشر می‌کند.
+   - Secret: مقدار کلید (کلیدی که از freemodel.in گرفته‌اید) — ثبت شده است ✔
+2. همین است؛ workflow روزانه (`daily-law-posts.yml`) خودش اجرا و commit و push می‌کند.
 3. برای آزمون بدون انتظار، در تب Actions روی workflow «Run workflow» را بزنید.
+
+## انتشار روی دامنه (لیارا)
+
+- سایت زنده‌ی `vakilkhalili.ir` روی لیارا میزبانی می‌شود (اپ nginx «nan-tart»)، نه GitHub Pages.
+- خروجی workflow در مخزن `vakil-khalili-site` ذخیره می‌شود؛ برای نشستن روی دامنه، محتوای
+  تازه باید در پوشه‌ی `vakil/` مخزن [`nan-tart`](https://github.com/128yahyapour-byte/nan-tart)
+  همگام شود: `ghanoon/*.html`، تصویرهای تازه‌ی `assets/img/ghanoon/`، `articles.html`
+  (کارت‌های جدید) و `sitemap.xml` (آدرس‌های جدید).
+- پوش به مخزن `nan-tart` استقرار لیارا را خودکار آغاز می‌کند (حدود یک دقیقه).
 
 ## محدودیت‌های برنامه‌ی رایگان FreeModel
 
