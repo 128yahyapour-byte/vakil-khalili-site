@@ -114,4 +114,22 @@
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-1101-mahr-faskh.html</loc>
+		<lastmod>2026-12-19</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qma-616-ghatl.html</loc>
+		<lastmod>2026-12-19</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-337-bey.html</loc>
+		<lastmod>2026-12-19</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
 </urlset>
