@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-19T12:59:28.033Z",
+  "items": [
+    {
+      "slug": "qrm-2-ajarenameh",
+      "passes": [
+        {
+          "pass": 1,
+          "error": "پاسخ مدل معتبر نبود"
+        },
+        {
+          "pass": 2,
+          "error": "پاسخ مدل معتبر نبود"
+        }
+      ],
+      "fixed": false
+    },
+    {
+      "slug": "qm-1133-talaq",
+      "passes": [
+        {
+          "pass": 1,
+          "error": "پاسخ مدل معتبر نبود"
+        },
+        {
+          "pass": 2,
+          "error": "پاسخ مدل معتبر نبود"
+        }
+      ],
+      "fixed": false
+    },
+    {
+      "slug": "qma-690-tasarruf",
+      "passes": [
+        {
+          "pass": 1,
+          "error": "پاسخ مدل معتبر نبود"
+        },
+        {
+          "pass": 2,
+          "error": "پاسخ مدل معتبر نبود"
+        }
+      ],
+      "fixed": false
+    }
+  ]
+}
