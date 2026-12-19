@@ -70,11 +70,20 @@ async function askChat(messages, { json = true, model = CHAT_MODEL, maxTokens = 
 
 async function downloadImage(url) {
   const res = await fetch(url, { signal: AbortSignal.timeout(180000) });
-  if (!res.ok) return null;
   const type = res.headers.get("content-type") || "";
-  if (!type.startsWith("image/")) return null;
+  if (!res.ok) {
+    console.log(`  · دانلود تصویر ناموفق: HTTP ${res.status} (${type})`);
+    return null;
+  }
+  if (!type.startsWith("image/")) {
+    console.log(`  · پاسخ تصویر نبود: ${type} (احتمالاً سقف نرخ یا مسدودی IP)`);
+    return null;
+  }
   const buffer = Buffer.from(await res.arrayBuffer());
-  if (buffer.length < 20000) return null;
+  if (buffer.length < 20000) {
+    console.log(`  · تصویر خیلی کوچک بود: ${buffer.length} بایت`);
+    return null;
+  }
   return { buffer, contentType: type.split(";")[0] };
 }
 
@@ -167,7 +176,8 @@ export async function makeArt({ subject, articleText = "", exampleText = "", raw
       let image = null;
       try {
         image = await generateImage(prompt, seed);
-      } catch {
+      } catch (err) {
+        console.log(`  · خطای رندر (دانه ${seed}): ${err.message}`);
         image = null;
       }
       if (!image) continue;
