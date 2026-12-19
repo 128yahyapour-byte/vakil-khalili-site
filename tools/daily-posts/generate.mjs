@@ -1,0 +1,584 @@
+#!/usr/bin/env node
+/**
+ * تولید مطلب روزانه‌ی ماده‌های قانونی سایت vakilkhalili.ir
+ * برای هر ۳ ماده‌ی بعدیِ صف، یک صفحه‌ی HTML با ساختار سایت + کارت فهرست + نقشه‌ی سایت ساخته می‌شود.
+ * تصویر هر مطلب جداگانه با render-image.py ساخته می‌شود.
+ * اجرا:  FREEMODEL_API_KEY=... node tools/daily-posts/generate.mjs
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(DIR, "..", "..");
+const SITE = "https://vakilkhalili.ir";
+const API_BASE = process.env.FREEMODEL_BASE_URL || "https://freemodel.in/v1";
+const MODEL = process.env.FREEMODEL_MODEL || "deepseek-v4.1-flash-1017";
+const COUNT = Number(process.env.POSTS_PER_DAY || 3);
+const KEY = process.env.FREEMODEL_API_KEY;
+
+const QUEUE = JSON.parse(fs.readFileSync(path.join(DIR, "queue.json"), "utf8")).items;
+const PUBLISHED_FILE = path.join(DIR, "published.json");
+const PENDING_IMAGES = path.join(DIR, "pending-images.json");
+
+const readJson = (file, fallback) =>
+  fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : fallback;
+
+const esc = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const faDate = (date) =>
+  new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", dateStyle: "long" }).format(date);
+
+const isoDate = (date) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran" }).format(date);
+
+const CATEGORY = {
+  khanevadeh: { label: "خانواده", guide: { href: "vakil-khanevadeh-mashhad.html", title: "وکیل خانواده در مشهد" } },
+  keifari: { label: "کیفری", guide: { href: "vakil-keifari-mashhad.html", title: "وکیل کیفری در مشهد" } },
+  hoghoghi: { label: "حقوقی و قراردادها", guide: { href: "vakil-hoghoghi-mashhad.html", title: "وکیل حقوقی و قراردادها در مشهد" } },
+  melki: { label: "ملکی و ثبتی", guide: { href: "vakil-melki-mashhad.html", title: "وکیل ملکی و ثبتی در مشهد" } },
+};
+
+/* ---------- پرسش از مدل ---------- */
+
+const SYSTEM = `تو «ویراستار محتوای حقوقی» وب‌سایت رسمی دفتر وکالت هاله خلیلی در مشهد هستی؛ حقوقدانی با تجربه‌ی طولانی در وکالت عملی که برای مردم عادی مطلب آموزشی می‌نویسد.
+
+مخاطب: شهروندی بدون دانش حقوقی که با یک مسئله‌ی واقعی (چک برگشتی، مهریه، اجاره‌نامه شفاهی و مانند آن) به سایت آمده و پاسخ روشن و عملی می‌خواهد.
+
+قاعده‌های نگارش:
+۱. فارسی روان و محاوره‌ای محترمانه؛ جمله‌های کوتاه (حداکثر ۲۰ کلمه).
+۲. اصطلاح حقوقی را فقط وقتی لازم است بیاور و در همان جمله معنایش را بده.
+۳. مستقیم برو سر اصل مطلب؛ حاشیه نرو؛ وعده نده؛ هیچ جمله‌ای نساز که خواننده فکر کند نتیجه‌ی پرونده‌اش قطعی است.
+۴. تعرفه، هزینه یا تخفیف در هیچ فیلدی ذکر نشود.
+۵. بدون ایموجی، بدون مقدمه و خداحافظی، بدون اشاره به «مدل زبانی» یا «هوش مصنوعی»، بدون حتی یک کلمه انگلیسی.
+
+قاعده‌های دقت حقوقی (حیاتی):
+۱. شماره ماده و نام قانون را عیناً همان که داده شده بکار ببر؛ هیچ‌گاه شماره را عوض نکن و ماده‌ای از قانون دیگری را به این قانون نسبت نده.
+۲. اگر متن عین‌اللفظی ماده را با اطمینان کامل نمی‌دانی، به‌جای نقل مستقیم بنویس «مفاد ماده:» و خلاصه‌ی دقیق مفاد را بیاور؛ هرگز متن ماده‌ی دیگری را به‌جای این ماده نگذار.
+۳. اگر ماده به ماده یا قانون دیگری ارجاع می‌دهد، در نکته‌های عملی به آن اشاره کن.
+۴. رویه‌ی قضایی و تاریخ تصویب را فقط اگر مطمئنی بیاور؛ در تردید، سکوت بهتر از خطاست.
+
+مثال واقعی: سناریوی ایرانی و قابل‌باور با نام‌های رایج ایرانی و مبالغ ریالی معقول؛ نشان بده این ماده در عمل چطور اعمال می‌شود، از آغاز اختلاف تا پیامد حقوقی.
+
+خروجی: فقط یک شیء JSON معتبر با فیلدهای خواسته‌شده؛ بدون هیچ متن اضافه یا بلوک کد.`;
+
+const userPrompt = (item) => `یک مطلب آموزشی برای این ماده‌ی قانونی بنویس:
+قانون: ${item.law}
+ماده: ${item.article}
+موضوع: ${item.topic}
+
+ساختار خروجی (فقط JSON):
+{
+  "slug": "${item.slug}",
+  "title": "تیتر صفحه؛ موضوع ماده، حداکثر ۶۰ کاراکتر، کلمه «ماده» در آغاز نیاید",
+  "metaDescription": "توضیح متا، حداکثر ۱۵۵ کاراکتر، با کلیدواژه‌ی اصلی",
+  "keywords": "کلیدواژه‌ها با کاما؛ شامل نام ماده، موضوع و عبارت‌های جست‌وجوی مشهد",
+  "articleText": "متن یا مفاد دقیق ماده در دو تا چهار جمله",
+  "simple": ["سه تا پنج پاراگراف کوتاه؛ هر پاراگراف حداکثر سه جمله و هر جمله حداکثر ۲۰ کلمه"],
+  "exampleTitle": "عنوان کوتاه مثال",
+  "exampleText": "مثال واقعی ایرانی، چهار تا شش جمله",
+  "points": ["سه تا پنج نکته‌ی عملی؛ هر نکته یک جمله"],
+  "faq": [{"q": "پرسش متداول کوتاه", "a": "پاسخ دو تا چهار جمله‌ای"}],
+  "cardSummary": "خلاصه‌ی یک‌خطی برای کارت فهرست راهنماها",
+  "imageCaption": "عبارت کوتاه حداکثر شش کلمه برای روی تصویر مطلب"
+}
+سه پرسش در faq بده؛ پرسش‌هایی که مردم واقعاً در گوگل می‌پرسند.`;
+
+async function askModel(messages, jsonMode = true) {
+  const body = { model: MODEL, messages, temperature: 0.4, max_tokens: 4000 };
+  if (jsonMode) body.response_format = { type: "json_object" };
+  const res = await fetch(`${API_BASE}/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
+    body: JSON.stringify(body),
+  });
+  if (res.status === 400 && jsonMode) return askModel(messages, false); // بعضی مدل‌ها response_format نمی‌پذیرند
+  if (!res.ok) throw new Error(`FreeModel ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content ?? "";
+}
+
+function parseJson(text) {
+  const match = text.match(/\{[\s\S]*\}/);
+  return JSON.parse((match ? match[0] : text).replace(/^```(?:json)?|```$/gm, "").trim());
+}
+
+async function generatePost(item) {
+  const messages = [
+    { role: "system", content: SYSTEM },
+    { role: "user", content: userPrompt(item) },
+  ];
+  const post = parseJson(await askModel(messages));
+  post.slug = item.slug;
+  post.title = post.title || `${item.topic} — ${item.article}`;
+  post.metaDescription = post.metaDescription || post.title;
+  if (!Array.isArray(post.simple) || !post.simple.length) throw new Error("پاسخ مدل ناقص بود (simple خالی)");
+  if (!post.articleText) throw new Error("پاسخ مدل ناقص بود (articleText خالی)");
+  return post;
+}
+
+/* ---------- ساخت صفحه‌ی مطلب ---------- */
+
+const OFFICE_SCHEMA = `{
+        "@type": "LegalService",
+        "@id": "https://vakilkhalili.ir/#office",
+        "name": "دفتر وکالت خلیلی — وکیل مشهد",
+        "url": "https://vakilkhalili.ir/",
+        "telephone": "+989151195197",
+        "email": "office@khalili-law.ir",
+        "image": "https://vakilkhalili.ir/assets/img/portrait.jpg",
+        "areaServed": { "@type": "City", "name": "مشهد" },
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "بلوار صیاد شیرازی، نبش صیاد ۱۳، ساختمان ایساتیس، طبقه اول",
+          "addressLocality": "مشهد",
+          "addressRegion": "خراسان رضوی",
+          "addressCountry": "IR"
+        },
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday"],
+            "opens": "09:00",
+            "closes": "18:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": "Thursday",
+            "opens": "09:00",
+            "closes": "13:00"
+          }
+        ],
+        "employee": { "@id": "https://vakilkhalili.ir/#lawyer" },
+        "sameAs": [
+          "https://www.instagram.com/vakil_khalili/",
+          "https://wa.me/halehkhalili",
+          "https://t.me/+989151195197",
+          "https://eitaa.me/09151195197",
+          "https://ble.ir/09151195197"
+        ]
+      }`;
+
+const PERSON_SCHEMA = `{
+        "@type": "Person",
+        "@id": "https://vakilkhalili.ir/#lawyer",
+        "name": "هاله خلیلی",
+        "jobTitle": "وکیل پایه یک دادگستری",
+        "image": "https://vakilkhalili.ir/assets/img/portrait.jpg",
+        "worksFor": { "@id": "https://vakilkhalili.ir/#office" },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "دانشگاه فردوسی مشهد" },
+        "hasCredential": {
+          "@type": "EducationalOccupationalCredential",
+          "credentialCategory": "license",
+          "name": "پروانه وکالت شماره ۴۸۷۶۱"
+        }
+      }`;
+
+function faqSchema(post) {
+  if (!Array.isArray(post.faq) || !post.faq.length) return "";
+  const questions = post.faq
+    .map(
+      (entry) => `          {
+            "@type": "Question",
+            "name": ${JSON.stringify(entry.q)},
+            "acceptedAnswer": { "@type": "Answer", "text": ${JSON.stringify(entry.a)} }
+          }`
+    )
+    .join(",\n");
+  return `,
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+${questions}
+        ]
+      }`;
+}
+
+function renderPage(post, item, dateISO, dateFa) {
+  const cat = CATEGORY[item.category] ?? CATEGORY.hoghoghi;
+  const title = esc(post.title);
+  const desc = esc(post.metaDescription);
+  const keywords = esc(post.keywords || `${item.article} ${item.law} ${item.topic} وکیل مشهد`);
+  const url = `${SITE}/ghanoon/${post.slug}.html`;
+  const img = `${SITE}/assets/img/ghanoon/${post.slug}.png`;
+  const simpleHtml = post.simple.map((p) => `<p class="vk-muted" style="margin-top:16px">${esc(p)}</p>`).join("\n\t\t");
+  const pointsHtml = (post.points ?? []).map((p) => `<li>${esc(p)}</li>`).join("\n\t\t\t\t");
+  const faqHtml = (post.faq ?? [])
+    .map(
+      (entry, i) => `\t\t<details${i === 0 ? " open" : ""}>
+\t\t\t<summary>${esc(entry.q)}</summary>
+\t\t\t<p>${esc(entry.a)}</p>
+\t\t</details>`
+    )
+    .join("\n");
+
+  return `<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title} | ${esc(item.article)} ${esc(item.law)} — هاله خلیلی</title>
+  <meta name="description" content="${desc}">
+  <meta name="keywords" content="${keywords}">
+  <meta name="author" content="هاله خلیلی">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="${url}">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="fa_IR">
+  <meta property="og:site_name" content="دفتر وکالت خلیلی — وکیل مشهد">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${desc}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${img}">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="${esc(post.imageCaption || post.title)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${desc}">
+  <meta name="twitter:image" content="${img}">
+  <meta name="twitter:image:alt" content="${esc(post.imageCaption || post.title)}">
+  <meta name="theme-color" content="#0c1b2e">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1524">
+  <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/main.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "${url}",
+        "url": "${url}",
+        "name": "${title}",
+        "description": "${desc}",
+        "isPartOf": { "@id": "https://vakilkhalili.ir/#office" },
+        "about": { "@id": "https://vakilkhalili.ir/#lawyer" },
+        "datePublished": "${dateISO}",
+        "dateModified": "${dateISO}",
+        "inLanguage": "fa-IR",
+        "breadcrumb": { "@id": "${url}#breadcrumb" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "${url}#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "دفتر وکالت خلیلی",
+            "item": "https://vakilkhalili.ir/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "راهنماها و مقالات حقوقی",
+            "item": "https://vakilkhalili.ir/articles.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "${esc(item.article)} ${esc(item.law)}",
+            "item": "${url}"
+          }
+        ]
+      }${faqSchema(post)},
+      ${OFFICE_SCHEMA},
+      ${PERSON_SCHEMA}
+    ]
+  }
+  </script>
+</head>
+<body id="top">
+
+<a class="vk-skip" href="#content">پرش به محتوا</a>
+
+<header class="vk-header">
+  <div class="vk-wrap vk-header__inner">
+    <a class="vk-brand" href="../index.html">
+      <span class="vk-brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M4 6h16"/><path d="M4 6l-2.2 5.5M4 6l2.2 5.5"/><path d="M1.2 11.5a2.9 2.9 0 0 0 5.6 0"/><path d="M20 6l-2.2 5.5M20 6l2.2 5.5"/><path d="M17.2 11.5a2.9 2.9 0 0 0 5.6 0"/><path d="M7.5 20h9"/><circle cx="12" cy="3.5" r="1"/></svg>
+      </span>
+      <span>
+        <span class="vk-brand__name">دفتر وکالت خلیلی</span>
+        <span class="vk-brand__tag">وکالت و مشاوره حقوقی</span>
+      </span>
+    </a>
+    <div class="vk-header__actions">
+      <a class="vk-btn vk-btn--gold" href="tel:+989151195197">تماس تلفنی</a>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+
+  <section class="vk-hero">
+    <div class="vk-wrap">
+      <div class="vk-head" style="margin-bottom:0">
+        <nav class="vk-crumbs" aria-label="مسیر صفحه">
+          <p>
+            <a href="../index.html">دفتر وکالت خلیلی</a>
+            <span aria-hidden="true">›</span>
+            <a href="../articles.html">راهنماها و مقالات حقوقی</a>
+            <span aria-hidden="true">›</span>
+            <span>${esc(item.article)} ${esc(item.law)}</span>
+          </p>
+        </nav>
+        <p class="vk-eyebrow">ماده‌های قانونی به زبان ساده — ${esc(cat.label)}</p>
+        <h1 class="vk-hero__title" style="margin-bottom:16px">${title}</h1>
+        <p class="vk-hero__lead">${desc}</p>
+        <p class="vk-hero__lead" style="font-size:0.9rem">انتشار: ${esc(dateFa)} · ${esc(item.article)} ${esc(item.law)}</p>
+        <div class="vk-hero__actions" style="margin-top:24px">
+          <a class="vk-btn vk-btn--gold" href="tel:+989151195197">مشاوره فوری: ۰۹۱۵۱۱۹۵۱۹۷</a>
+          <a class="vk-btn vk-btn--ghost" href="#faq">پرسش‌های متداول</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vk-section vk-section--navy" id="law">
+    <div class="vk-wrap">
+      <div class="vk-head vk-reveal">
+        <p class="vk-eyebrow">متن قانون</p>
+        <h2>${esc(item.article)} ${esc(item.law)}</h2>
+      </div>
+      <ul class="vk-cards">
+        <li class="vk-card vk-card--dark vk-reveal">
+          <h3>${esc(item.article)}</h3>
+          <p>${esc(post.articleText)}</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="vk-section vk-section--sand" id="simple">
+    <div class="vk-wrap">
+      <div class="vk-head vk-reveal">
+        <p class="vk-eyebrow">توضیح به زبان ساده</p>
+        <h2>این ماده در عمل چه معنایی دارد؟</h2>
+      </div>
+      ${simpleHtml}
+    </div>
+  </section>
+
+  <section class="vk-section" id="example">
+    <div class="vk-wrap vk-faq">
+      <div class="vk-reveal">
+        <p class="vk-eyebrow">مثال واقعی</p>
+        <h2>${esc(post.exampleTitle || "یک نمونه‌ی واقعی")}</h2>
+        <p class="vk-muted" style="margin-top:16px">${esc(post.exampleText || "")}</p>
+      </div>
+      <aside class="vk-panel vk-reveal">
+        <h3>نکته‌های عملی</h3>
+        <ul class="vk-checklist">
+          ${pointsHtml}
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="vk-section vk-section--sand" id="faq">
+    <div class="vk-wrap vk-faq">
+      <div class="vk-reveal">
+        <p class="vk-eyebrow">پرسش‌های متداول</p>
+        <h2>سوال‌های پرتکرار درباره‌ی ${esc(item.article)}</h2>
+        <p class="vk-muted" style="margin-top:16px">
+          اگر پاسخ سوال‌تان را نیافتید، در تماس اول راهنمایی می‌شوید.
+        </p>
+        <a class="vk-btn vk-btn--ink" href="tel:+989151195197" style="margin-top:24px">پرسش خود را بپرسید</a>
+      </div>
+      <div class="vk-accordion vk-reveal">
+${faqHtml}
+      </div>
+    </div>
+  </section>
+
+  <section class="vk-section" id="related">
+    <div class="vk-wrap">
+      <div class="vk-head vk-reveal">
+        <p class="vk-eyebrow">ادامه‌ی مسیر</p>
+        <h2>راهنماهای مرتبط در همین سایت</h2>
+        <p>برای پرونده‌ی مشخص خود، راهنمای تخصصی همین دسته را بخوانید.</p>
+      </div>
+      <p class="vk-contact__note">
+        <strong>راهنماهای مرتبط در همین سایت:</strong>
+        <a href="../${cat.guide.href}">${esc(cat.guide.title)}</a> ·
+        <a href="../articles.html">همه‌ی راهنماها و مقالات حقوقی</a> ·
+        <a href="../index.html">خدمات دفتر وکالت در مشهد</a> ·
+        <a href="../index.html#contact">تماس و نشانی دفتر</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="vk-section vk-section--sand" id="contact">
+    <div class="vk-wrap">
+      <div class="vk-head vk-reveal">
+        <p class="vk-eyebrow">تماس با دفتر</p>
+        <h2>برای مشاوره درباره‌ی ${esc(item.article)}، وقت بگیرید</h2>
+        <p>جلسات حضوری با تعیین وقت قبلی برگزار می‌شود؛ برای پرونده‌های فوری، تلفنی تماس بگیرید.</p>
+      </div>
+      <div class="vk-about">
+        <div class="vk-about__body vk-reveal">
+          <ul class="vk-contact__list">
+            <li class="vk-contact__item">
+              <span>تلفن و واتساپ</span>
+              <a href="tel:+989151195197" dir="ltr">۰۹۱۵-۱۱۹-۵۱۹۷</a>
+            </li>
+            <li class="vk-contact__item">
+              <span>رایانامه</span>
+              <a href="mailto:office@khalili-law.ir" dir="ltr">office@khalili-law.ir</a>
+            </li>
+            <li class="vk-contact__item">
+              <span>نشانی دفتر</span>
+              <strong>مشهد، بلوار صیاد شیرازی، نبش صیاد ۱۳، ساختمان ایساتیس، طبقه اول</strong>
+            </li>
+            <li class="vk-contact__item">
+              <span>ساعات کاری</span>
+              <strong>شنبه تا چهارشنبه ۹ تا ۱۸ — پنجشنبه ۹ تا ۱۳</strong>
+            </li>
+          </ul>
+          <p class="vk-contact__note">
+            این مطلب آموزشی است و جایگزین مشاوره‌ی حقوقی درباره‌ی پرونده‌ی شما نیست؛
+            متن قانون ممکن است پس از تاریخ انتشار تغییر کرده باشد.
+          </p>
+        </div>
+        <aside class="vk-panel vk-reveal">
+          <h3>در یک نگاه</h3>
+          <ul class="vk-checklist">
+            <li>کارشناسی حقوق، دانشگاه فردوسی مشهد</li>
+            <li>پروانه وکالت پایه یک، شماره ۴۸۷۶۱</li>
+            <li>بیش از ۸ سال وکالت در دعاوی حقوقی</li>
+            <li>جلسات حضوری، تلفنی یا ویدیویی</li>
+          </ul>
+          <a class="vk-btn vk-btn--gold" href="tel:+989151195197" style="margin-top:16px">تماس با دفتر</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<a class="vk-call" href="tel:+989151195197" aria-label="تماس با دفتر وکالت خلیلی">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c1 .3 1.9.6 2.9.7A2 2 0 0 1 22 16.9z"/></svg>
+  تماس با ما
+</a>
+
+<footer class="vk-footer">
+  <div class="vk-wrap">
+    <div class="vk-footer__bottom" style="border-top:0;padding-top:0">
+      <span>© <span data-vk-year>۱۴۰۴</span> دفتر وکالت خلیلی — تمامی حقوق محفوظ است.</span>
+      <span>
+        طراحی شده توسط
+        <a class="vk-footer__credit" href="https://128y.ir/" target="_blank" rel="noopener">128Y</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
+`;
+}
+
+/* ---------- فهرست راهنماها و نقشه‌ی سایت ---------- */
+
+function updateArticlesIndex() {
+  const file = path.join(ROOT, "articles.html");
+  let html = fs.readFileSync(file, "utf8");
+  const START = "<!-- daily-posts:start -->";
+  const END = "<!-- daily-posts:end -->";
+  const start = html.indexOf(START);
+  const end = html.indexOf(END);
+  if (start === -1 || end === -1) throw new Error("نشانه‌های daily-posts در articles.html پیدا نشد.");
+  const cards = [...published.posts]
+    .reverse()
+    .slice(0, 36)
+    .map(
+      (p) =>
+        `\t\t<li class="vk-card vk-reveal">\n\t\t\t<h3>${esc(p.title)}</h3>\n\t\t\t<p>${esc(p.summary)}</p>\n\t\t\t<a class="vk-link" href="ghanoon/${p.slug}.html">خواندن توضیح این ماده</a>\n\t\t</li>`
+    )
+    .join("\n\n");
+  html =
+    html.slice(0, start) +
+    `${START}\n${cards}\n\t\t${END}` +
+    html.slice(end + END.length);
+  fs.writeFileSync(file, html);
+}
+
+function updateSitemap(slug, dateISO) {
+  const file = path.join(ROOT, "sitemap.xml");
+  let xml = fs.readFileSync(file, "utf8");
+  const loc = `${SITE}/ghanoon/${slug}.html`;
+  if (xml.includes(loc)) return;
+  const entry = `\t<url>\n\t\t<loc>${loc}</loc>\n\t\t<lastmod>${dateISO}</lastmod>\n\t\t<changefreq>monthly</changefreq>\n\t\t<priority>0.6</priority>\n\t</url>\n`;
+  xml = xml.replace("</urlset>", entry + "</urlset>");
+  fs.writeFileSync(file, xml);
+}
+
+/* ---------- اجرا ---------- */
+
+async function main() {
+  if (!KEY) {
+    console.error("خطا: FREEMODEL_API_KEY تنظیم نشده است.");
+    process.exit(1);
+  }
+
+  const taken = new Set(published.posts.map((p) => p.slug));
+  const next = QUEUE.filter((item) => !taken.has(item.slug)).slice(0, COUNT);
+  if (!next.length) {
+    console.log("صف ماده‌ها تمام شده است؛ مطلب تازه‌ای برای امروز نبود. queue.json را گسترش دهید.");
+    return;
+  }
+
+  const now = new Date();
+  const dateISO = isoDate(now);
+  const dateFa = faDate(now);
+  const pendingImages = [];
+  let failures = 0;
+
+  for (const item of next) {
+    try {
+      const post = await generatePost(item);
+      fs.mkdirSync(path.join(ROOT, "ghanoon"), { recursive: true });
+      fs.writeFileSync(
+        path.join(ROOT, "ghanoon", `${post.slug}.html`),
+        renderPage(post, item, dateISO, dateFa)
+      );
+      pendingImages.push({
+        slug: post.slug,
+        title: post.title,
+        article: item.article,
+        law: item.law,
+        caption: post.imageCaption || post.title,
+      });
+      published.posts.push({ slug: post.slug, title: post.title, summary: post.cardSummary || post.title, date: dateISO });
+      updateSitemap(post.slug, dateISO);
+      console.log(`✔ ${post.slug} — ${post.title}`);
+    } catch (err) {
+      failures += 1;
+      console.error(`✖ ${item.slug}: ${err.message}`);
+    }
+  }
+
+  fs.writeFileSync(PENDING_IMAGES, JSON.stringify(pendingImages, null, 2));
+  published.lastRun = new Date().toISOString();
+  fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(published, null, 2));
+  updateArticlesIndex();
+
+  if (failures) {
+    console.error(`${failures} مطلب ساخته نشد؛ بقیه ثبت شد.`);
+    process.exit(1);
+  }
+}
+
+main();

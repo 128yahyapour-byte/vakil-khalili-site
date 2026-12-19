@@ -1,0 +1,48 @@
+name: مطلب روزانه ماده‌های قانونی
+
+# هر روز ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی) سه ماده از صف برداشته و منتشر می‌شود.
+# اجرای دستی: تب Actions همین workflow → Run workflow
+on:
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-law-posts
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: تولید مطلب‌ها با FreeModel
+        env:
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+        run: node tools/daily-posts/generate.mjs
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ساخت تصویر هر مطلب
+        run: |
+          pip install --quiet pillow arabic-reshaper python-bidi
+          python tools/daily-posts/render-image.py
+
+      - name: Commit و push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ghanoon articles.html sitemap.xml tools/daily-posts/published.json tools/daily-posts/pending-images.json
+          if [ -d assets/img/ghanoon ]; then git add assets/img/ghanoon; fi
+          git commit -m "مطلب روزانه ماده‌های قانونی: سه ماده با تصویر" || echo "nothing to commit"
+          git push
