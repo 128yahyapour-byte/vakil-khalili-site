@@ -14,9 +14,12 @@ const API_BASE = process.env.FREEMODEL_BASE_URL || "https://freemodel.in/v1";
 const CHAT_MODEL = process.env.FREEMODEL_MODEL || "deepseek-v4.1-flash-1017";
 const VISION_MODEL = process.env.FREEMODEL_VISION_MODEL || "claude-haiku-5.5";
 const KEY = process.env.FREEMODEL_API_KEY;
-const PROVIDER = process.env.IMAGE_PROVIDER || "pollinations";
+const PROVIDER = process.env.IMAGE_PROVIDER || (process.env.CLOUDFLARE_API_TOKEN ? "cloudflare" : "pollinations");
 const POLLINATIONS_TOKEN = process.env.POLLINATIONS_TOKEN || "";
 const IMAGE_MODEL = process.env.FREEMODEL_IMAGE_MODEL || "";
+const CF_TOKEN = process.env.CLOUDFLARE_API_TOKEN || "";
+const CF_ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID || "";
+const CF_MODEL = process.env.CLOUDFLARE_IMAGE_MODEL || "@cf/black-forest-labs/flux-1-schnell";
 
 const STYLE =
   "Flat editorial vector illustration, minimalist and elegant, deep navy #0c1b2e background with warm gold #c2a055 and soft cream #faf9f6 accents, clean geometric shapes, generous negative space, single centered subject, no text, no letters, no watermark";
@@ -99,6 +102,19 @@ async function pollinationsUrl(prompt, seed) {
 }
 
 async function generateImage(prompt, seed) {
+  if (PROVIDER === "cloudflare") {
+    await spaced(6000);
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/${CF_MODEL}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${CF_TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, steps: 4 }),
+    });
+    if (!res.ok) throw new Error(`Workers AI ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    const data = await res.json();
+    const b64 = data.result?.image;
+    if (!b64) throw new Error("Workers AI پاسخ تصویر نداشت");
+    return { buffer: Buffer.from(b64, "base64"), contentType: "image/jpeg" };
+  }
   if (PROVIDER === "freemodel") {
     await spaced(6000);
     const res = await fetch(`${API_BASE}/images/generations`, {

@@ -79,6 +79,9 @@ jobs:
       - name: صبر ۱۰ دقیقه پس از انتشار و بازبینی هوشمند
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          IMAGE_PROVIDER: cloudflare
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           sleep 600
           node tools/daily-posts/review.mjs

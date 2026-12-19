@@ -10,6 +10,10 @@ on:
         description: "فقط تصویر (بدون بازبینی متن)"
         type: boolean
         default: false
+      image_provider:
+        description: "ارائهدهنده تصویر (cloudflare | pollinations)"
+        type: string
+        default: "cloudflare"
 
 permissions:
   contents: write
@@ -59,6 +63,9 @@ jobs:
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
           ART_ONLY: ${{ inputs.art_only && '1' || '0' }}
+          IMAGE_PROVIDER: ${{ inputs.image_provider || 'cloudflare' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node tools/daily-posts/review.mjs
 
       - name: پردازش و بهینه‌سازی تصویرهای هنری
