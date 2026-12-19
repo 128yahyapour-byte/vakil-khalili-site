@@ -15,9 +15,13 @@ const SITE = "https://vakilkhalili.ir";
 const API_BASE = process.env.FREEMODEL_BASE_URL || "https://freemodel.in/v1";
 const MODEL = process.env.FREEMODEL_MODEL || "deepseek-v4.1-flash-1017";
 const COUNT = Number(process.env.POSTS_PER_DAY || 3);
+const MIN_QUEUE = Number(process.env.MIN_QUEUE_REMAINING || 6);
+const REFILL_COUNT = Number(process.env.QUEUE_REFILL || 12);
 const KEY = process.env.FREEMODEL_API_KEY;
 
-const QUEUE = JSON.parse(fs.readFileSync(path.join(DIR, "queue.json"), "utf8")).items;
+const QUEUE_FILE = path.join(DIR, "queue.json");
+const QUEUE_DATA = JSON.parse(fs.readFileSync(QUEUE_FILE, "utf8"));
+const QUEUE = QUEUE_DATA.items;
 const PUBLISHED_FILE = path.join(DIR, "published.json");
 const PENDING_IMAGES = path.join(DIR, "pending-images.json");
 
@@ -138,6 +142,106 @@ async function generatePost(item) {
     }
   }
   return post;
+}
+
+/* ---------- تکمیل خودکار صف ماده‌ها ---------- */
+
+const QUEUE_LAWS = [
+  "قانون مدنی",
+  "قانون مجازات اسلامی (کتاب تعزیرات)",
+  "قانون ثبت اسناد و املاک",
+  "قانون روابط موجر و مستأجر ۱۳۷۶",
+  "قانون صدور چک",
+  "قانون آیین دادرسی مدنی",
+  "قانون آیین دادرسی کیفری",
+  "قانون حمایت خانواده",
+  "قانون پیش‌فروش ساختمان",
+  "قانون تجارت",
+];
+
+const QUEUE_SYSTEM = `تو ویراستار حقوقی وب‌سایت رسمی دفتر وکالت هاله خلیلی در مشهد هستی.
+برای تولید مطلب آموزشی روزانه، فهرست ماده‌های قانونی پرکاربرد و پرجست‌وجوی ایران را پیشنهاد می‌دهی.
+
+قاعده‌ها:
+۱. فقط از این قانون‌ها ماده پیشنهاد بده: ${QUEUE_LAWS.join("، ")}.
+۲. ماده باید واقعی باشد و شماره‌اش را با اطمینان کامل بدانی؛ در تردید، ماده‌ی دیگری انتخاب کن.
+۳. هر ماده باید موضوعی روشن و کاربردی داشته باشد که مردم برایش به وکیل مراجعه می‌کنند (چک برگشتی، مهریه، طلاق، حضانت، نفقه، اجاره، ملک، قرارداد، ارث، شرکت).
+۴. دسته را دقیقاً یکی از این‌ها بگذار: khanevadeh (خانواده)، keifari (کیفری)، hoghoghi (حقوقی و قراردادها)، melki (ملکی و ثبتی).
+۵. slug لاتین کوچک و یکتا با قالب q + کد قانون + شماره‌ی ماده به رقم لاتین + موضوع کوتاه لاتین با خط تیره. کد قانون‌ها: qm=قانون مدنی، qma=قانون مجازات اسلامی، qth=قانون ثبت اسناد و املاک، qrm=روابط موجر و مستأجر، qchk=قانون صدور چک، qaadr=آیین دادرسی مدنی، qads=آیین دادرسی کیفری، qhk=حمایت خانواده، qpf=پیش‌فروش ساختمان، qtj=قانون تجارت.
+۶. law را عیناً از فهرست بالا بنویس؛ article را به شکل «ماده ۱۲۳» با رقم فارسی؛ topic را فارسی و کوتاه (حداکثر ۸ کلمه).
+خروجی: فقط یک شیء JSON معتبر با کلید items: {"items":[{"slug":"...","law":"...","article":"...","topic":"...","category":"..."}]}`;
+
+const refillPrompt = (existing, count) => `برای صف مطلب روزانه ${count} ماده‌ی قانونی تازه پیشنهاد بده.
+این ماده‌ها قبلاً در صف یا منتشر شده‌اند؛ هیچ‌کدام را تکرار نکن:
+${existing.join("\n")}
+
+خروجی فقط JSON با کلید items و همان قالب خواسته‌شده باشد.`;
+
+const slugOK = (slug) =>
+  typeof slug === "string" && slug.length <= 64 && /^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(slug);
+
+async function refillQueue(taken) {
+  const remaining = () => QUEUE.filter((item) => !taken.has(item.slug)).length;
+  if (remaining() >= MIN_QUEUE) return;
+  if (!KEY) {
+    console.error("تکمیل خودکار صف رد شد: FREEMODEL_API_KEY تنظیم نشده است.");
+    return;
+  }
+
+  const pairs = new Set(QUEUE.map((item) => `${item.law}|${item.article}`));
+  const slugs = new Set([...taken, ...QUEUE.map((item) => item.slug)]);
+  const existing = [...pairs].map((pair) => pair.replace("|", " — "));
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let content;
+    try {
+      content = await askModel([
+        { role: "system", content: QUEUE_SYSTEM },
+        { role: "user", content: refillPrompt(existing, REFILL_COUNT) },
+      ]);
+    } catch (err) {
+      console.error(`✖ تکمیل خودکار صف: ${err.message}`);
+      return;
+    }
+
+    let data = null;
+    try {
+      data = parseJson(content);
+    } catch {
+      data = null;
+    }
+
+    let added = 0;
+    for (const raw of Array.isArray(data?.items) ? data.items : []) {
+      if (added >= REFILL_COUNT) break;
+      if (!raw || typeof raw !== "object") continue;
+      const law = String(raw.law ?? "").trim();
+      const article = String(raw.article ?? "").trim();
+      const topic = String(raw.topic ?? "").trim();
+      const category = String(raw.category ?? "").trim();
+      const slug = String(raw.slug ?? "").trim().toLowerCase();
+      if (!QUEUE_LAWS.includes(law)) continue;
+      if (!/^ماده\s+[۰-۹]+$/.test(article)) continue;
+      if (topic.length < 4 || topic.length > 120) continue;
+      if (!(category in CATEGORY)) continue;
+      if (!slugOK(slug)) continue;
+      const pair = `${law}|${article}`;
+      if (pairs.has(pair) || slugs.has(slug)) continue;
+      pairs.add(pair);
+      slugs.add(slug);
+      existing.push(`${law} — ${article}`);
+      QUEUE.push({ slug, law, article, topic, category });
+      added += 1;
+    }
+
+    if (added) {
+      fs.writeFileSync(QUEUE_FILE, JSON.stringify(QUEUE_DATA, null, 2));
+      console.log(`✔ صف ماده‌ها ${added} آیتم تازه گرفت (باقی‌مانده: ${remaining()}).`);
+      return;
+    }
+  }
+
+  console.error("✖ تکمیل خودکار صف: مدل آیتم قابل‌قبولی نداد؛ صف به همان حال می‌ماند.");
 }
 
 /* ---------- ساخت صفحه‌ی مطلب ---------- */
@@ -528,7 +632,7 @@ ${faqHtml}
 
 /* ---------- فهرست راهنماها و نقشه‌ی سایت ---------- */
 
-export function updateArticlesIndex(posts = published.posts) {
+export function updateArticlesIndex(posts = published.posts, dateISO = isoDate(new Date())) {
   const file = path.join(ROOT, "articles.html");
   let html = fs.readFileSync(file, "utf8");
   const START = "<!-- daily-posts:start -->";
@@ -548,7 +652,19 @@ export function updateArticlesIndex(posts = published.posts) {
     html.slice(0, start) +
     `${START}\n${cards}\n\t\t${END}` +
     html.slice(end + END.length);
+  html = html.replace(/("dateModified":\s*")[^"]*(")/, `$1${dateISO}$2`);
   fs.writeFileSync(file, html);
+  touchSitemap(`${SITE}/articles.html`, dateISO);
+}
+
+export function touchSitemap(loc, dateISO) {
+  const file = path.join(ROOT, "sitemap.xml");
+  if (!fs.existsSync(file)) return;
+  const xml = fs.readFileSync(file, "utf8");
+  const escaped = loc.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`(<loc>${escaped}</loc>\\s*<lastmod>)[^<]*(</lastmod>)`);
+  if (!pattern.test(xml)) return;
+  fs.writeFileSync(file, xml.replace(pattern, `$1${dateISO}$2`));
 }
 
 export function updateSitemap(slug, dateISO) {
@@ -570,6 +686,11 @@ async function main() {
   }
 
   const taken = new Set(published.posts.map((p) => p.slug));
+  try {
+    await refillQueue(taken);
+  } catch (err) {
+    console.error(`✖ تکمیل خودکار صف: ${err.message}`);
+  }
   const next = QUEUE.filter((item) => !taken.has(item.slug)).slice(0, COUNT);
   if (!next.length) {
     console.log("صف ماده‌ها تمام شده است؛ مطلب تازه‌ای برای امروز نبود. queue.json را گسترش دهید.");

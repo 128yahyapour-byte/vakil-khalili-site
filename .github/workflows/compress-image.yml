@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: daily-law-posts
+  cancel-in-progress: false
+
 jobs:
   compress:
     runs-on: ubuntu-latest
@@ -50,3 +54,9 @@ jobs:
           git add assets/img
           git commit -m "فشردهسازی پرتره: WebP و JPG با عرض ۸۰۰ پیکسل" || echo "nothing to commit"
           git push
+
+      - name: هم‌گام‌سازی و انتشار روی لیارا
+        env:
+          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
+          SYNC_MESSAGE: "فشرده‌سازی پرتره و انتشار روی لیارا"
+        run: bash tools/daily-posts/sync-nantart.sh
