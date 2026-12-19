@@ -1,0 +1,76 @@
+name: بازبینی و تصویر اختصاصی مطلب‌های موجود
+
+# اجرای دستی: بازبینی هوشمند و تصویر اختصاصی برای مطلب‌های فهرست‌شده در
+# tools/daily-posts/review-queue.json (بدون تولید مطلب تازه). برای مطلب‌های
+# قدیمی‌تر که JSONشان ساخته نشده، ابتدا از خود صفحه بازسازی می‌شود.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-law-posts
+  cancel-in-progress: false
+
+jobs:
+  review-and-art:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: آوردن آخرین وضعیت مخزن
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: نصب Pillow
+        run: pip install --quiet pillow
+
+      - name: بازسازی JSON مطلب‌های فاقد فایل
+        run: |
+          node -e '
+            const fs = require("fs");
+            const queue = JSON.parse(fs.readFileSync("tools/daily-posts/review-queue.json", "utf8"));
+            for (const item of queue) {
+              if (!fs.existsSync(`tools/daily-posts/posts/${item.slug}.json`)) {
+                console.log(`بازسازی: ${item.slug}`);
+              }
+            }
+          '
+          node tools/daily-posts/extract-post.mjs qm-1092-nisf-mahr || true
+          node tools/daily-posts/extract-post.mjs qm-219-lozoom || true
+          node tools/daily-posts/extract-post.mjs qth-22-sand || true
+
+      - name: بازبینی هوشمند و سفارش تصویر
+        env:
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+        run: node tools/daily-posts/review.mjs
+
+      - name: پردازش و بهینه‌سازی تصویرهای هنری
+        run: python tools/daily-posts/finalize-art.py
+
+      - name: جای‌گذاری تصویرها در صفحه‌ها
+        run: node tools/daily-posts/patch-art.mjs
+
+      - name: Commit و push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ghanoon assets/img/ghanoon articles.html sitemap.xml tools/daily-posts
+          git commit -m "بازبینی و تصویر اختصاصی مطلب‌های موجود" || echo "nothing to commit"
+          git push
+
+      - name: انتشار روی لیارا
+        env:
+          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
+          SYNC_MESSAGE: "بازبینی تکمیلی مطلب‌های موجود"
+        run: bash tools/daily-posts/sync-nantart.sh
