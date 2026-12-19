@@ -400,6 +400,34 @@ h4 {
   gap: var(--vk-space-1);
 }
 
+.vk-header__nav {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: var(--vk-radius-pill);
+  white-space: nowrap;
+  transition: color var(--vk-transition-fast), background var(--vk-transition-fast);
+}
+
+.vk-header__nav:hover,
+.vk-header__nav:focus-visible {
+  color: var(--vk-text);
+  background: var(--vk-bg-alt);
+}
+
+.vk-header__nav[aria-current="page"] {
+  color: var(--vk-text);
+}
+
+@media (max-width: 639px) {
+  .vk-header__nav {
+    font-size: 0.8125rem;
+    padding: 5px 8px;
+  }
+}
+
 .vk-burger {
   display: none;
   flex-direction: column;
