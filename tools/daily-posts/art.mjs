@@ -22,14 +22,14 @@ const CF_ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID || "";
 const CF_MODEL = process.env.CLOUDFLARE_IMAGE_MODEL || "@cf/black-forest-labs/flux-1-schnell";
 
 const STYLE =
-  "Flat editorial vector illustration, minimalist and elegant, deep navy #0c1b2e background with warm gold #c2a055 and soft cream #faf9f6 accents, clean geometric shapes, generous negative space, single centered subject, no text, no letters, no watermark";
+  "Flat editorial vector illustration, minimalist and elegant, deep navy #0c1b2e background with warm gold #c2a055 and soft cream #faf9f6 accents, clean geometric shapes, generous negative space, single centered subject, absolutely no written words, no typography on any surface, documents decorated only with abstract placeholder lines, no watermark";
 
 const SCENE_SYSTEM = `تو کارگردان هنری یک مجله‌ی حقوقی هستی. برای یک ماده‌ی قانونی باید «یک صحنه‌ی تصویری عینی و مشخص» انگلیسی پیشنهاد دهی که مطلب را تصویر کند.
 قاعده‌ها:
 - یک صحنه‌ی واحد با اشیای مشخص (مثلاً یک سند، یک کلید، یک خودرو، یک قلم، یک ترازو) و یک مکان ساده (میز کار، دفتر، خیابان).
 - نمادین و ملموس باشد، نه انتزاعی؛ از تجمع چند روایت پرهیز کن.
 - چهره‌ی انسان‌ها دیده نشود؛ دست‌ها فقط از پشت یا بی‌جزئیات.
-- هیچ متن، حرف یا عدد خوانا در تصویر نباشد.
+- هیچ متن، حرف یا عدد خوانا در تصویر نباشد؛ سندها فقط با خطوط انتزاعی جای‌نگهدار تزئین شوند.
 خروجی: فقط JSON {"scene": "..." } با ۲۰ تا ۴۰ کلمه انگلیسی.`;
 
 const QC_SYSTEM = `تو داور کنترل کیفیت تصویر برای یک سایت رسمی حقوقی هستی.

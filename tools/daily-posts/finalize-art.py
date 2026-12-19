@@ -9,7 +9,7 @@
 import json
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont, ImageOps, features
 
 try:
     import arabic_reshaper
@@ -17,6 +17,10 @@ try:
 except Exception:  # noqa: BLE001 — بدون شکل‌دهی هم تصویر ساخته می‌شود
     arabic_reshaper = None
     get_display = None
+
+# Pillow با موتور raqm خودش چیدمان راست‌به‌چپ و اتصال حروف را انجام میدهد؛
+# در آن حالت متن خام را میدهیم وگرنه دوبار برعکس میشود.
+HAS_RAQM = features.check("raqm")
 
 DIR = Path(__file__).resolve().parent
 ROOT = DIR.parent.parent
@@ -39,9 +43,15 @@ SITE = "vakilkhalili.ir"
 
 def shape(text):
     text = str(text)
+    if HAS_RAQM:
+        return text
     if arabic_reshaper and get_display:
         return get_display(arabic_reshaper.reshape(text))
     return text
+
+
+def text_kwargs(has_raqm):
+    return {"direction": "rtl", "language": "fa"} if has_raqm else {}
 
 
 def font(name, size):
@@ -52,13 +62,13 @@ def font(name, size):
 
 
 def draw_rtl(draw, xy, text, fnt, fill):
-    draw.text(xy, shape(text), font=fnt, fill=fill, anchor="ra")
+    draw.text(xy, shape(text), font=fnt, fill=fill, anchor="ra", **text_kwargs(HAS_RAQM))
 
 
 def clip_title(text, draw, fnt, max_w):
     original = str(text).strip()
     clipped = original
-    while clipped and draw.textlength(shape(clipped), font=fnt) > max_w:
+    while clipped and draw.textlength(shape(clipped), font=fnt, **text_kwargs(HAS_RAQM)) > max_w:
         clipped = clipped[:-1]
     return clipped + "…" if clipped != original else clipped
 
