@@ -4,7 +4,12 @@ name: بازبینی و تصویر اختصاصی مطلب‌های موجود
 # tools/daily-posts/review-queue.json (بدون تولید مطلب تازه). برای مطلب‌های
 # قدیمی‌تر که JSONشان ساخته نشده، ابتدا از خود صفحه بازسازی می‌شود.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      art_only:
+        description: "فقط تصویر (بدون بازبینی متن)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,7 +38,7 @@ jobs:
           python-version: "3.12"
 
       - name: نصب Pillow
-        run: pip install --quiet pillow
+        run: pip install --quiet pillow arabic-reshaper python-bidi
 
       - name: بازسازی JSON مطلب‌های فاقد فایل
         run: |
@@ -53,6 +58,7 @@ jobs:
       - name: بازبینی هوشمند و سفارش تصویر
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          ART_ONLY: ${{ inputs.art_only && '1' || '0' }}
         run: node tools/daily-posts/review.mjs
 
       - name: پردازش و بهینه‌سازی تصویرهای هنری

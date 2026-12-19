@@ -74,7 +74,7 @@ jobs:
           python-version: "3.12"
 
       - name: نصب Pillow
-        run: pip install --quiet pillow
+        run: pip install --quiet pillow arabic-reshaper python-bidi
 
       - name: صبر ۱۰ دقیقه پس از انتشار و بازبینی هوشمند
         env:

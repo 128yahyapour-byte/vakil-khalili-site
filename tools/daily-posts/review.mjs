@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderPage, updateArticlesIndex, isoDate } from "./generate.mjs";
+import { makeArt } from "./art.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -150,6 +151,24 @@ async function main() {
       const post = readJson(postFile, null);
       if (!post) continue;
 
+      // حالت فقط-تصویر: بدون بازبینی متن، برای مطلب‌هایی که متنشان تأیید شده است
+      if (process.env.ART_ONLY === "1") {
+        const rawPath = path.join(ROOT, "assets", "img", "ghanoon", `${item.slug}-art-raw.png`);
+        const art = await makeArt({
+          subject: post.topic || item.topic || post.title,
+          articleText: post.articleText || "",
+          exampleText: post.exampleText || "",
+          rawPath,
+        });
+        if (art.ok) {
+          artManifest.push({ slug: item.slug, title: post.title, caption: post.artCaption || post.title, score: art.score });
+          console.log(`✔ تصویر هنری (${art.score}/۱۰): ${item.slug} — ${art.notes}`);
+        } else {
+          console.error(`✖ تصویر ${item.slug} ساخته نشد؛ تصویر اولیه می‌ماند.`);
+        }
+        continue;
+      }
+
       const liveText = LIVE ? await fetchLiveText(item.slug) : null;
       const localFile = path.join(ROOT, "ghanoon", `${item.slug}.html`);
       const pageText = liveText || (fs.existsSync(localFile) ? stripHtml(fs.readFileSync(localFile, "utf8")).slice(0, 7000) : "");
@@ -229,23 +248,26 @@ ${pageText}
         console.log(`✔ بدون ایراد: ${item.slug}`);
       }
 
-      // تصویر اختصاصی بر پایه‌ی متن منتشرشده
-      const subjectPrompt =
-        typeof verdict.artPrompt === "string" && verdict.artPrompt.trim().length > 20
-          ? verdict.artPrompt.trim()
-          : `Symbolic editorial scene about ${item.topic} in Iranian law, an everyday Iranian setting that shows how this article applies`;
-      const fullPrompt = `${subjectPrompt}. Flat editorial vector illustration, deep navy #0c1b2e background with warm gold #c2a055 accents, minimal, elegant, no text, no letters, no watermark, wide 16:9 composition`;
+      // تصویر اختصاصی بر پایه‌ی متن منتشرشده: صحنه → چند کاندید → داوری بینایی → بهترین
       const rawPath = path.join(ROOT, "assets", "img", "ghanoon", `${item.slug}-art-raw.png`);
-      let artOk = false;
-      for (let attempt = 0; attempt < 3 && !artOk; attempt += 1) {
-        const seed = Math.floor(Math.random() * 1e9);
-        const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=1280&height=720&model=flux&nologo=true&seed=${seed}`;
-        artOk = await downloadArt(url, rawPath);
-        if (!artOk) await new Promise((resolve) => setTimeout(resolve, 15000));
-      }
-      if (artOk) {
-        artManifest.push({ slug: item.slug, title: merged.title, caption: (typeof verdict.artCaption === "string" && verdict.artCaption.trim()) || merged.title });
-        console.log(`✔ تصویر هنری سفارش شد: ${item.slug}`);
+      const art = await makeArt({
+        slug: item.slug,
+        subject:
+          typeof verdict.artPrompt === "string" && verdict.artPrompt.trim().length > 20
+            ? verdict.artPrompt.trim()
+            : `${item.topic} — ${item.article} ${item.law}`,
+        articleText: merged.articleText || "",
+        exampleText: merged.exampleText || "",
+        rawPath,
+      });
+      if (art.ok) {
+        artManifest.push({
+          slug: item.slug,
+          title: merged.title,
+          caption: (typeof verdict.artCaption === "string" && verdict.artCaption.trim()) || merged.title,
+          score: art.score,
+        });
+        console.log(`✔ تصویر هنری (${art.score}/۱۰): ${item.slug} — ${art.notes}`);
       } else {
         console.error(`✖ تصویر ${item.slug} ساخته نشد؛ تصویر اولیه می‌ماند.`);
       }
