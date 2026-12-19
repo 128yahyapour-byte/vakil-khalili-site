@@ -20,6 +20,7 @@ const KEY = process.env.FREEMODEL_API_KEY;
 const QUEUE = JSON.parse(fs.readFileSync(path.join(DIR, "queue.json"), "utf8")).items;
 const PUBLISHED_FILE = path.join(DIR, "published.json");
 const PENDING_IMAGES = path.join(DIR, "pending-images.json");
+const published = readJson(PUBLISHED_FILE, { posts: [] });
 
 const readJson = (file, fallback) =>
   fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : fallback;
