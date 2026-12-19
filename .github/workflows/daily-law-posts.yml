@@ -46,6 +46,7 @@ jobs:
           git add ghanoon articles.html sitemap.xml tools/daily-posts
           if [ -d assets/img/ghanoon ]; then git add assets/img/ghanoon; fi
           git commit -m "مطلب روزانه ماده‌های قانونی: سه ماده با تصویر" || echo "nothing to commit"
+          git pull --rebase origin main || true
           git push
 
       - name: انتشار اولیه روی لیارا
@@ -83,6 +84,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A ghanoon articles.html sitemap.xml tools/daily-posts
           git commit -m "بازبینی دو‌پاسه متن مطلب‌های امروز" || echo "nothing to commit"
+          git pull --rebase origin main || true
           git push
 
       - name: انتشار نهایی روی لیارا

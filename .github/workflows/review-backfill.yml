@@ -1,0 +1,49 @@
+name: بازبینی تکمیلی مطلب‌های موجود
+
+# اجرای دستی: بازبینی دو‌پاسه‌ی مطلب‌های فهرست‌شده در
+# tools/daily-posts/review-queue.json (بدون تولید مطلب تازه) + انتشار روی لیارا.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-law-posts
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: آوردن آخرین وضعیت مخزن
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: بازبینی دو‌پاسه
+        env:
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          REVIEW_PASSES: "2"
+        run: node tools/daily-posts/review.mjs
+
+      - name: Commit و push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ghanoon articles.html sitemap.xml tools/daily-posts
+          git commit -m "بازبینی تکمیلی مطلب‌های موجود" || echo "nothing to commit"
+          git pull --rebase origin main || true
+          git push
+
+      - name: انتشار روی لیارا
+        env:
+          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
+          SYNC_MESSAGE: "بازبینی تکمیلی مطلب‌های موجود"
+        run: bash tools/daily-posts/sync-nantart.sh

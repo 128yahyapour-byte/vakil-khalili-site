@@ -197,14 +197,24 @@ ${pageText}
           },
         ];
 
-        let verdict = parseJsonLoose(await askModel(messages));
-        if (!verdict) {
-          verdict = parseJsonLoose(
-            await askModel([...messages.slice(0, -1), { role: "user", content: messages[1].content + "\n\nهشدار: پاسخ پیشین JSON نامعتبر بود؛ این‌بار JSON کامل و کوتاه‌تر بنویس." }])
-          );
+        let verdict = null;
+        // تلاش مجدد برای خطاهای گذرای شبکه
+        for (let attempt = 0; attempt < 2 && !verdict; attempt += 1) {
+          if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 15000));
+          const raw = await askModel(messages).catch((err) => {
+            console.log(`  · خطای شبکه در پاس ${pass} (تلاش ${attempt + 1}): ${err.message}`);
+            return null;
+          });
+          if (raw == null) continue;
+          verdict = parseJsonLoose(raw);
+          if (!verdict) {
+            verdict = parseJsonLoose(
+              await askModel([...messages.slice(0, -1), { role: "user", content: messages[1].content + "\n\nهشدار: پاسخ پیشین JSON نامعتبر بود؛ این‌بار JSON کامل و کوتاه‌تر بنویس." }]).catch(() => null)
+            );
+          }
         }
         if (!verdict || typeof verdict !== "object") {
-          passLog.push({ pass, error: "پاسخ مدل JSON معتبر نبود" });
+          passLog.push({ pass, error: "پاسخ مدل معتبر نبود" });
           continue;
         }
 
