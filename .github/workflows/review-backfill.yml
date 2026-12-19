@@ -1,19 +1,9 @@
-name: بازبینی و تصویر اختصاصی مطلب‌های موجود
+name: بازبینی تکمیلی مطلب‌های موجود
 
-# اجرای دستی: بازبینی هوشمند و تصویر اختصاصی برای مطلب‌های فهرست‌شده در
-# tools/daily-posts/review-queue.json (بدون تولید مطلب تازه). برای مطلب‌های
-# قدیمی‌تر که JSONشان ساخته نشده، ابتدا از خود صفحه بازسازی می‌شود.
+# اجرای دستی: بازبینی دو‌پاسه‌ی مطلب‌های فهرست‌شده در
+# tools/daily-posts/review-queue.json (بدون تولید مطلب تازه) + انتشار روی لیارا.
 on:
-  workflow_dispatch:
-    inputs:
-      art_only:
-        description: "فقط تصویر (بدون بازبینی متن)"
-        type: boolean
-        default: false
-      image_provider:
-        description: "ارائهدهنده تصویر (cloudflare | pollinations)"
-        type: string
-        default: "cloudflare"
+  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -23,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  review-and-art:
+  review:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,49 +27,19 @@ jobs:
         with:
           node-version: "22"
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: نصب Pillow
-        run: pip install --quiet pillow arabic-reshaper python-bidi
-
-      - name: بازسازی JSON مطلب‌های فاقد فایل
-        run: |
-          node -e '
-            const fs = require("fs");
-            const queue = JSON.parse(fs.readFileSync("tools/daily-posts/review-queue.json", "utf8"));
-            for (const item of queue) {
-              if (!fs.existsSync(`tools/daily-posts/posts/${item.slug}.json`)) {
-                console.log(`بازسازی: ${item.slug}`);
-              }
-            }
-          '
-          node tools/daily-posts/extract-post.mjs qm-1092-nisf-mahr || true
-          node tools/daily-posts/extract-post.mjs qm-219-lozoom || true
-          node tools/daily-posts/extract-post.mjs qth-22-sand || true
-
-      - name: بازبینی هوشمند و سفارش تصویر
+      - name: بازبینی دو‌پاسه
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
-          ART_ONLY: ${{ inputs.art_only && '1' || '0' }}
-          IMAGE_PROVIDER: ${{ inputs.image_provider || 'cloudflare' }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          REVIEW_PASSES: "2"
         run: node tools/daily-posts/review.mjs
-
-      - name: پردازش و بهینه‌سازی تصویرهای هنری
-        run: python tools/daily-posts/finalize-art.py
-
-      - name: جای‌گذاری تصویرها در صفحه‌ها
-        run: node tools/daily-posts/patch-art.mjs
 
       - name: Commit و push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A ghanoon assets/img/ghanoon articles.html sitemap.xml tools/daily-posts
-          git commit -m "بازبینی و تصویر اختصاصی مطلب‌های موجود" || echo "nothing to commit"
+          git add -A ghanoon articles.html sitemap.xml tools/daily-posts
+          git commit -m "بازبینی تکمیلی مطلب‌های موجود" || echo "nothing to commit"
+          git pull --rebase origin main || true
           git push
 
       - name: انتشار روی لیارا

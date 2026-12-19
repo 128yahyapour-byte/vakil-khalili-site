@@ -1,0 +1,26 @@
+name: بررسی سایت (site check)
+
+# با هر push به main (و روی پول‌ریکوئست‌ها) سلامت سایت را می‌سنجد:
+# لینک شکسته، تگ‌های سئو، اسکیمای JSON-LD، og:image، sitemap، نشانه‌های articles.html.
+# برای اجرای دستی: Actions → «بررسی سایت» → Run workflow
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: بررسی لینک‌ها، سئو، اسکیما و sitemap
+        run: node tools/agent/check-site.mjs

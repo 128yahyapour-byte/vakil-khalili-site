@@ -1,0 +1,45 @@
+name: ترمیم سئوی مطلب‌ها
+
+# اجرای دستی: اصلاح‌های سئوی یک‌باره و idempotent روی صفحه‌های مطلب
+# (لینک هدر، اسکیمای Article، لینک‌سازی هم‌دسته، لنگرنام فهرست) + انتشار روی لیارا
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-law-posts
+  cancel-in-progress: false
+
+jobs:
+  seo-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: آوردن آخرین وضعیت مخزن
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: اعمال ترمیم سئو
+        run: node tools/daily-posts/seo-patch.mjs
+
+      - name: Commit و push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ghanoon articles.html tools/daily-posts/published.json
+          git commit -m "ترمیم سئو: لینک هدر، اسکیمای Article، لینک همدسته و لنگرنام کارت‌ها" || echo "nothing to commit"
+          git push
+
+      - name: انتشار روی لیارا
+        env:
+          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
+          SYNC_MESSAGE: "ترمیم سئوی مطلب‌ها"
+        run: bash tools/daily-posts/sync-nantart.sh

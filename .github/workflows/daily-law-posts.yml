@@ -1,7 +1,7 @@
 name: مطلب روزانه ماده‌های قانونی
 
 # هر روز ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی): تولید سه ماده → انتشار اولیه روی لیارا →
-# ۱۰ دقیقه بعد بازبینی هوشمند صفحه‌ی زنده و طراحی تصویر اختصاصی → انتشار نهایی.
+# ۱۰ دقیقه بعد بازبینی دو‌پاسه‌ی متن صفحه‌ی زنده → انتشار نهایی.
 # اجرای دستی: تب Actions همین workflow → Run workflow
 on:
   schedule:
@@ -46,6 +46,7 @@ jobs:
           git add ghanoon articles.html sitemap.xml tools/daily-posts
           if [ -d assets/img/ghanoon ]; then git add assets/img/ghanoon; fi
           git commit -m "مطلب روزانه ماده‌های قانونی: سه ماده با تصویر" || echo "nothing to commit"
+          git pull --rebase origin main || true
           git push
 
       - name: انتشار اولیه روی لیارا
@@ -69,39 +70,25 @@ jobs:
         with:
           node-version: "22"
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: نصب Pillow
-        run: pip install --quiet pillow arabic-reshaper python-bidi
-
-      - name: صبر ۱۰ دقیقه پس از انتشار و بازبینی هوشمند
+      - name: صبر ۱۰ دقیقه پس از انتشار و بازبینی دو‌پاسه
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
-          IMAGE_PROVIDER: cloudflare
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          REVIEW_PASSES: "2"
         run: |
           sleep 600
           node tools/daily-posts/review.mjs
 
-      - name: پردازش و بهینه‌سازی تصویرهای هنری
-        run: python tools/daily-posts/finalize-art.py
-
-      - name: جای‌گذاری تصویرها در صفحه‌ها
-        run: node tools/daily-posts/patch-art.mjs
-
-      - name: Commit بازبینی و تصویر
+      - name: Commit بازبینی متن
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A ghanoon assets/img/ghanoon articles.html sitemap.xml tools/daily-posts
-          git commit -m "بازبینی هوشمند و تصویر اختصاصی مطلب‌های امروز" || echo "nothing to commit"
+          git add -A ghanoon articles.html sitemap.xml tools/daily-posts
+          git commit -m "بازبینی دو‌پاسه متن مطلب‌های امروز" || echo "nothing to commit"
+          git pull --rebase origin main || true
           git push
 
       - name: انتشار نهایی روی لیارا
         env:
           NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
-          SYNC_MESSAGE: "بازبینی و تصویر اختصاصی مطلب‌های روزانه"
+          SYNC_MESSAGE: "بازبینی متن مطلب‌های روزانه"
         run: bash tools/daily-posts/sync-nantart.sh

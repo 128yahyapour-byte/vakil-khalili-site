@@ -395,13 +395,15 @@ export function renderPage(post, item, dateISO, dateFa, dateModifiedISO = dateIS
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebPage",
+        "@type": ["WebPage", "Article"],
         "@id": "${url}",
         "url": "${url}",
         "name": "${title}",
         "description": "${desc}",
         "isPartOf": { "@id": "https://vakilkhalili.ir/#office" },
         "about": { "@id": "https://vakilkhalili.ir/#lawyer" },
+        "author": { "@id": "https://vakilkhalili.ir/#lawyer" },
+        "image": "${img}",
         "datePublished": "${dateISO}",
         "dateModified": "${dateModifiedISO || dateISO}",
         "inLanguage": "fa-IR",
@@ -645,7 +647,7 @@ export function updateArticlesIndex(posts = published.posts, dateISO = isoDate(n
     .slice(0, 36)
     .map(
       (p) =>
-        `\t\t<li class="vk-card vk-reveal">\n\t\t\t<h3>${esc(p.title)}</h3>\n\t\t\t<p>${esc(p.summary)}</p>\n\t\t\t<a class="vk-link" href="ghanoon/${p.slug}.html">خواندن توضیح این ماده</a>\n\t\t</li>`
+        `\t\t<li class="vk-card vk-reveal">\n\t\t\t<h3>${esc(p.title)}</h3>\n\t\t\t<p>${esc(p.summary)}</p>\n\t\t\t<a class="vk-link" href="ghanoon/${p.slug}.html">${esc(p.article ? `${p.article}: ` : "")}${esc(p.title)}</a>\n\t\t</li>`
     )
     .join("\n\n");
   html =
@@ -720,7 +722,7 @@ async function main() {
         law: item.law,
         caption: post.imageCaption || post.title,
       });
-      published.posts.push({ slug: post.slug, title: post.title, summary: post.cardSummary || post.title, date: dateISO });
+      published.posts.push({ slug: post.slug, title: post.title, summary: post.cardSummary || post.title, date: dateISO, article: item.article });
       updateSitemap(post.slug, dateISO);
       fs.mkdirSync(path.join(DIR, "posts"), { recursive: true });
       fs.writeFileSync(
