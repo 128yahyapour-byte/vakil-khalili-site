@@ -6,12 +6,10 @@
  *   status            گزارش وضعیت: صف، منتشرشده‌ها، تصویرها، تغییرات کامیت‌نشده، کلیدها
  *   check             بررسی سلامت سایت (لینک شکسته، سئو، اسکیما، sitemap، JSON)
  *   generate [n]      تولید n مطلب تازه از صف + ساخت تصویر اولیه
- *   review [slug…]    بازبینی هوشمند متن + تصویر اختصاصی + پردازش و جای‌گذاری تصویر
- *   art [slug…]       فقط تصویر اختصاصی (بدون بازبینی متن) + پردازش و جای‌گذاری
- *   finish            پردازش تصویرهای خام + جای‌گذاری در صفحه‌ها
- *   extract <slug…>   بازسازی posts/<slug>.json از روی صفحه‌ی موجود
+ *   review [slug…]    بازبینی هوشمند متن صفحه‌ها (پیش‌فرض: فهرست review-queue.json)
+ *   seo               ترمیم سئوی صفحه‌های مطلب (seo-patch.mjs)
  *   rebuild [slug…]   بازسازی صفحه‌های ghanoon/ از روی posts/*.json
- *   (هر چیز دیگر)    عیناً با bash اجرا می‌شود؛ مثال: ls ghanoon | wc -l
+ *   (هر چیز دیگر)     عیناً با bash اجرا می‌شود؛ مثال: ls ghanoon | wc -l
  *
  * متغیرها:
  *   AGENT_COMMIT=1|0  کامیت و پوش تغییرات (پیش‌فرض ۱)
@@ -153,34 +151,22 @@ function statusLines() {
       .filter((f) => /\.(png|jpg)$/i.test(f) && !f.includes("-art"))
       .map((f) => f.replace(/\.(png|jpg)$/i, ""))
   );
-  const artImages = imgFiles.filter((f) => f.endsWith("-art.webp")).map((f) => f.replace(/-art\.webp$/, ""));
-  const rawArt = imgFiles.filter((f) => f.endsWith("-art-raw.png"));
-  const artManifest = readJson(path.join(DAILY, "art-manifest.json"), []);
-  const artDone = readJson(path.join(DAILY, "art-done.json"), []);
   L.push(
-    `- صفحه‌های ghanoon/: ${pageSlugs.length} — JSON مطلب‌ها: ${postSlugs.length} — تصویر پایه: ${baseImages.size} — تصویر هنری: ${artImages.length}`
+    `- صفحه‌های ghanoon/: ${pageSlugs.length} — JSON مطلب‌ها: ${postSlugs.length} — تصویر پایه: ${baseImages.size}`
   );
   L.push(`- منتشرشده در published.json: ${publishedList.length} — آخرین اجرا: ${published.lastRun || "—"}`);
-  L.push(
-    `- art-manifest: ${Array.isArray(artManifest) ? artManifest.length : 0} — جای‌گذاری‌شده (art-done): ${
-      Array.isArray(artDone) ? artDone.length : 0
-    }`
-  );
 
   const missingPage = publishedList.filter((p) => !pageSlugs.includes(p.slug)).map((p) => p.slug);
   const missingJson = publishedList.filter((p) => !postSlugs.includes(p.slug)).map((p) => p.slug);
   const missingBase = publishedList.filter((p) => !baseImages.has(p.slug)).map((p) => p.slug);
-  const missingArt = publishedList.filter((p) => !artImages.includes(p.slug)).map((p) => p.slug);
   const orphanJson = postSlugs.filter((s) => !pageSlugs.includes(s));
   const orphanPage = pageSlugs.filter((s) => !publishedSlugs.has(s));
 
   if (missingPage.length) L.push(`- بی‌صفحه: ${missingPage.join("، ")}`);
   if (missingJson.length) L.push(`- بی‌JSON: ${missingJson.join("، ")}`);
   if (missingBase.length) L.push(`- بی‌تصویر پایه: ${missingBase.join("، ")}`);
-  if (missingArt.length) L.push(`- بی‌تصویر هنری: ${missingArt.length} — ${missingArt.join("، ")}`);
   if (orphanJson.length) L.push(`- JSON بی‌صفحه: ${orphanJson.join("، ")}`);
   if (orphanPage.length) L.push(`- صفحه‌ی بیرون از published.json: ${orphanPage.join("، ")}`);
-  if (rawArt.length) L.push(`- تصویر خام در انتظار پردازش: ${rawArt.join("، ")}`);
   L.push("");
 
   L.push("## کلیدها و تنظیم‌ها");
@@ -225,37 +211,11 @@ function doGenerate(cmdArgs) {
 function doReview(cmdArgs) {
   const slugs = cmdArgs.filter(Boolean);
   if (slugs.length && !setReviewQueue(slugs)) return 1;
-  return runAll([
-    ["node", [path.join(DAILY, "review.mjs")], {}],
-    ["python", [path.join(DAILY, "finalize-art.py")], {}],
-    ["node", [path.join(DAILY, "patch-art.mjs")], {}],
-  ]);
+  return runAll([["node", [path.join(DAILY, "review.mjs")], {}]]);
 }
 
-function doArt(cmdArgs) {
-  const slugs = cmdArgs.filter(Boolean);
-  if (slugs.length && !setReviewQueue(slugs)) return 1;
-  return runAll([
-    ["node", [path.join(DAILY, "review.mjs")], { ART_ONLY: "1" }],
-    ["python", [path.join(DAILY, "finalize-art.py")], {}],
-    ["node", [path.join(DAILY, "patch-art.mjs")], {}],
-  ]);
-}
-
-function doFinish() {
-  return runAll([
-    ["python", [path.join(DAILY, "finalize-art.py")], {}],
-    ["node", [path.join(DAILY, "patch-art.mjs")], {}],
-  ]);
-}
-
-function doExtract(cmdArgs) {
-  const slugs = cmdArgs.filter(Boolean);
-  if (!slugs.length) {
-    console.error("استفاده: extract <slug> [slug…]");
-    return 1;
-  }
-  return runAll(slugs.map((slug) => ["node", [path.join(DAILY, "extract-post.mjs"), slug], {}]));
+function doSeo() {
+  return runAll([["node", [path.join(DAILY, "seo-patch.mjs")], {}]]);
 }
 
 function doRebuild(cmdArgs) {
@@ -349,10 +309,8 @@ function printHelp() {
       "  status           گزارش وضعیت سایت و خط تولید",
       "  check            بررسی سلامت سایت (لینک، سئو، اسکیما، sitemap، JSON)",
       "  generate [n]     تولید n مطلب تازه از صف + تصویر اولیه (پیش‌فرض ۳)",
-      "  review [slug…]   بازبینی متن + تصویر اختصاصی + پردازش و جای‌گذاری",
-      "  art [slug…]      فقط تصویر اختصاصی + پردازش و جای‌گذاری",
-      "  finish           پردازش تصویرهای خام + جای‌گذاری در صفحه‌ها",
-      "  extract <slug…>  بازسازی posts/<slug>.json از روی صفحه",
+      "  review [slug…]   بازبینی هوشمند متن صفحه‌ها",
+      "  seo              ترمیم سئوی صفحه‌های مطلب (seo-patch.mjs)",
       "  rebuild [slug…]  بازسازی صفحه‌های ghanoon/ از روی posts/*.json",
       "  <bash>           هر دستور دیگری عیناً با bash اجرا می‌شود",
       "",
@@ -380,17 +338,11 @@ if (["help", "-h", "--help"].includes(name)) {
   defaultMessage = "مطلب تازه با دستور عامل";
   code = doGenerate(args);
 } else if (name === "review") {
-  defaultMessage = "بازبینی و تصویر مطلب‌ها با دستور عامل";
+  defaultMessage = "بازبینی مطلب‌ها با دستور عامل";
   code = doReview(args);
-} else if (name === "art") {
-  defaultMessage = "تصویر اختصاصی مطلب‌ها با دستور عامل";
-  code = doArt(args);
-} else if (name === "finish") {
-  defaultMessage = "پردازش و جای‌گذاری تصویرهای هنری (دستور عامل)";
-  code = doFinish();
-} else if (name === "extract") {
-  defaultMessage = "بازسازی JSON مطلب‌ها (دستور عامل)";
-  code = doExtract(args);
+} else if (name === "seo") {
+  defaultMessage = "ترمیم سئوی مطلب‌ها (دستور عامل)";
+  code = doSeo();
 } else if (name === "rebuild") {
   defaultMessage = "بازسازی صفحه‌های ماده‌ها (دستور عامل)";
   code = doRebuild(args);

@@ -218,8 +218,6 @@ const jsonShapes = [
   [path.join(DAILY, "published.json"), (d) => (d && Array.isArray(d.posts) ? null : "فیلد posts باید آرایه باشد")],
   [path.join(DAILY, "review-queue.json"), (d) => (Array.isArray(d) ? null : "باید آرایه باشد")],
   [path.join(DAILY, "pending-images.json"), (d) => (Array.isArray(d) ? null : "باید آرایه باشد")],
-  [path.join(DAILY, "art-manifest.json"), (d) => (Array.isArray(d) ? null : "باید آرایه باشد")],
-  [path.join(DAILY, "art-done.json"), (d) => (Array.isArray(d) ? null : "باید آرایه باشد")],
 ];
 for (const [file, shape] of jsonShapes) {
   if (!fs.existsSync(file)) {

@@ -137,8 +137,8 @@
 
 - ورودی‌ها: `cmd` (متن دستور)، `commit` (پیش‌فرض روشن: کامیت و پوش)، `deploy` (پیش‌فرض خاموش:
   همگام‌سازی و انتشار روی لیارا)، `message` (پیام کامیت/همگام‌سازی).
-- دستورها: `status`, `check`, `generate [n]`, `review [slug…]`, `art [slug…]`, `finish`,
-  `extract <slug…>`, `rebuild [slug…]`، و هر دستور bash دیگر (عیناً با bash اجرا می‌شود).
+- دستورها: `status`, `check`, `generate [n]`, `review [slug…]`, `seo`, `rebuild [slug…]`،
+  و هر دستور bash دیگر (عیناً با bash اجرا می‌شود).
 - گزارش `status` و `check` در `tools/agent/last-report.md` نوشته و همیشه کامیت می‌شود تا
   عامل بتواند بخواند؛ خلاصه‌اش در Step Summary همان اجرا هم هست.
 - `check` (و workflow `site-check.yml` با هر push) لینک شکسته، تگ‌های سئو، اسکیمای نامعتبر،

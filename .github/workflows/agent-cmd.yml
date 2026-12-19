@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       cmd:
-        description: "دستور: status | check | rebuild | generate | review | art | finish | extract | هر دستور bash"
+        description: "دستور: status | check | rebuild | generate | review | seo | هر دستور bash"
         type: string
         default: "status"
       commit:
@@ -59,7 +59,7 @@ jobs:
         id: need
         run: |
           case "$AGENT_CMD" in
-            generate*|review*|art*|finish*|*python*|*render-image*|*finalize-art*) echo "yes=1" >> "$GITHUB_OUTPUT" ;;
+            generate*|*python*|*render-image*|*pip *) echo "yes=1" >> "$GITHUB_OUTPUT" ;;
             *) echo "yes=0" >> "$GITHUB_OUTPUT" ;;
           esac
 

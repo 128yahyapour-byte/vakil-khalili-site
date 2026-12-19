@@ -24,8 +24,8 @@ workflow‌ی `agent-cmd.yml` («دستور عامل (agent cmd)» در تب Act
 - `check` — لینک شکسته، تگ‌های سئو، اسکیمای JSON-LD، og:image، sitemap، نشانه‌های `articles.html`،
   سلب‌مسئولیت‌ها و سلامت JSONها (همین با هر push در `site-check.yml` هم اجرا می‌شود).
 - `rebuild [slug…]` — بازسازی صفحه‌های `ghanoon/` از `posts/*.json` بعد از تغییر `renderPage`.
-- `review [slug…]` / `art [slug…]` / `finish` / `extract <slug…>` / `generate [n]` — همان گام‌های
-  خط تولید؛ دستور آزاد bash هم پذیرفته می‌شود.
+- `review [slug…]` / `seo` / `generate [n]` — همان گام‌های خط تولید (بازبینی متن، ترمیم سئو،
+  تولید مطلب)؛ دستور آزاد bash هم پذیرفته می‌شود.
 - جزئیات و مثال‌ها: `tools/agent/README.md`.
 
 ## کارهای دستی
