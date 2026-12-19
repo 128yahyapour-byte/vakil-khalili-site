@@ -20,14 +20,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: آیا پرتره‌ی PNG هست؟
+        id: has_png
+        run: |
+          if [ -f assets/img/portrait.png ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "yes=0" >> "$GITHUB_OUTPUT"; fi
+
       - uses: actions/setup-python@v5
+        if: steps.has_png.outputs.yes == '1'
         with:
           python-version: "3.12"
 
       - name: Install Pillow
+        if: steps.has_png.outputs.yes == '1'
         run: pip install pillow
 
       - name: Resize and compress portrait
+        if: steps.has_png.outputs.yes == '1'
         run: |
           python - <<'PY'
           from PIL import Image
@@ -45,9 +53,11 @@ jobs:
           PY
 
       - name: Remove the heavy PNG
+        if: steps.has_png.outputs.yes == '1'
         run: git rm -q assets/img/portrait.png
 
       - name: Commit compressed images
+        if: steps.has_png.outputs.yes == '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -56,6 +66,7 @@ jobs:
           git push
 
       - name: هم‌گام‌سازی و انتشار روی لیارا
+        if: steps.has_png.outputs.yes == '1'
         env:
           NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
           SYNC_MESSAGE: "فشرده‌سازی پرتره و انتشار روی لیارا"
