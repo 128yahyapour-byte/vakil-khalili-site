@@ -1,6 +1,7 @@
 name: مطلب روزانه ماده‌های قانونی
 
-# هر روز ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی) سه ماده از صف برداشته و منتشر می‌شود.
+# هر روز ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی): تولید سه ماده → انتشار اولیه روی لیارا →
+# ۱۰ دقیقه بعد بازبینی هوشمند صفحه‌ی زنده و طراحی تصویر اختصاصی → انتشار نهایی.
 # اجرای دستی: تب Actions همین workflow → Run workflow
 on:
   schedule:
@@ -33,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: ساخت تصویر هر مطلب
+      - name: ساخت تصویر اولیه هر مطلب
         run: |
           pip install --quiet pillow arabic-reshaper python-bidi
           python tools/daily-posts/render-image.py
@@ -42,31 +43,62 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ghanoon articles.html sitemap.xml tools/daily-posts/published.json tools/daily-posts/pending-images.json
+          git add ghanoon articles.html sitemap.xml tools/daily-posts
           if [ -d assets/img/ghanoon ]; then git add assets/img/ghanoon; fi
           git commit -m "مطلب روزانه ماده‌های قانونی: سه ماده با تصویر" || echo "nothing to commit"
           git push
 
-      - name: همگام‌سازی با مخزن nan-tart و انتشار روی لیارا
+      - name: انتشار اولیه روی لیارا
         env:
           NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
+          SYNC_MESSAGE: "انتشار اولیه مطلب روزانه"
+        run: bash tools/daily-posts/sync-nantart.sh
+
+  review-and-art:
+    needs: generate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: آوردن آخرین وضعیت مخزن (خروجی مرحله تولید)
         run: |
-          if [ -z "$NAN_TART_PAT" ]; then
-            echo "NAN_TART_PAT تنظیم نشده است؛ همگام‌سازی رد شد."
-            exit 0
-          fi
-          SRC="$GITHUB_WORKSPACE"
-          git clone --depth 1 "https://x-access-token:${NAN_TART_PAT}@github.com/128yahyapour-byte/nan-tart.git" /tmp/nan-tart
-          DST=/tmp/nan-tart/vakil
-          rm -rf "$DST"
-          mkdir -p "$DST"
-          cp "$SRC/index.html" "$SRC/articles.html" "$SRC/404.html" "$SRC/robots.txt" "$SRC/sitemap.xml" "$DST/"
-          cp -r "$SRC/assets" "$DST/assets"
-          cp -r "$SRC/ghanoon" "$DST/ghanoon"
-          for f in "$SRC"/vakil-*.html; do cp "$f" "$DST/"; done
-          cd /tmp/nan-tart
+          git fetch origin main
+          git checkout -B main origin/main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: نصب Pillow
+        run: pip install --quiet pillow
+
+      - name: صبر ۱۰ دقیقه پس از انتشار و بازبینی هوشمند
+        env:
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+        run: |
+          sleep 600
+          node tools/daily-posts/review.mjs
+
+      - name: پردازش و بهینه‌سازی تصویرهای هنری
+        run: python tools/daily-posts/finalize-art.py
+
+      - name: جای‌گذاری تصویرها در صفحه‌ها
+        run: node tools/daily-posts/patch-art.mjs
+
+      - name: Commit بازبینی و تصویر
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "همگام‌سازی خودکار سایت وکیل خلیلی از vakil-khalili-site" || echo "nothing to commit"
+          git add -A ghanoon assets/img/ghanoon articles.html sitemap.xml tools/daily-posts
+          git commit -m "بازبینی هوشمند و تصویر اختصاصی مطلب‌های امروز" || echo "nothing to commit"
           git push
+
+      - name: انتشار نهایی روی لیارا
+        env:
+          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
+          SYNC_MESSAGE: "بازبینی و تصویر اختصاصی مطلب‌های روزانه"
+        run: bash tools/daily-posts/sync-nantart.sh

@@ -7,7 +7,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -26,20 +26,20 @@ const readJson = (file, fallback) =>
 
 const published = readJson(PUBLISHED_FILE, { posts: [] });
 
-const esc = (value) =>
+export const esc = (value) =>
   String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const faDate = (date) =>
+export const faDate = (date) =>
   new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", dateStyle: "long" }).format(date);
 
-const isoDate = (date) =>
+export const isoDate = (date) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran" }).format(date);
 
-const CATEGORY = {
+export const CATEGORY = {
   khanevadeh: { label: "خانواده", guide: { href: "vakil-khanevadeh-mashhad.html", title: "وکیل خانواده در مشهد" } },
   keifari: { label: "کیفری", guide: { href: "vakil-keifari-mashhad.html", title: "وکیل کیفری در مشهد" } },
   hoghoghi: { label: "حقوقی و قراردادها", guide: { href: "vakil-hoghoghi-mashhad.html", title: "وکیل حقوقی و قراردادها در مشهد" } },
@@ -217,13 +217,15 @@ ${questions}
       }`;
 }
 
-function renderPage(post, item, dateISO, dateFa) {
+export function renderPage(post, item, dateISO, dateFa, dateModifiedISO = dateISO) {
   const cat = CATEGORY[item.category] ?? CATEGORY.hoghoghi;
   const title = esc(post.title);
   const desc = esc(post.metaDescription);
   const keywords = esc(post.keywords || `${item.article} ${item.law} ${item.topic} وکیل مشهد`);
   const url = `${SITE}/ghanoon/${post.slug}.html`;
   const img = `${SITE}/assets/img/ghanoon/${post.slug}.png`;
+  const ogImage = post.artImage || img;
+  const ogHeight = post.artImage ? "720" : "800";
   const simpleHtml = post.simple.map((p) => `<p class="vk-muted" style="margin-top:16px">${esc(p)}</p>`).join("\n\t\t");
   const pointsHtml = (post.points ?? []).map((p) => `<li>${esc(p)}</li>`).join("\n\t\t\t\t");
   const faqHtml = (post.faq ?? [])
@@ -234,6 +236,21 @@ function renderPage(post, item, dateISO, dateFa) {
 \t\t</details>`
     )
     .join("\n");
+
+  const artFigureHtml = post.artImage
+    ? `
+  <section class="vk-section vk-section--sand" id="art" style="padding-top:24px;padding-bottom:24px">
+    <div class="vk-wrap">
+      <figure class="vk-reveal" style="margin:0">
+        <picture>
+          <source srcset="${SITE}/assets/img/ghanoon/${post.slug}-art.webp" type="image/webp">
+          <img src="${SITE}/assets/img/ghanoon/${post.slug}-art.jpg" alt="${esc(post.artCaption || post.title)}" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:12px;display:block">
+        </picture>
+        <figcaption class="vk-contact__note" style="margin-top:8px">${esc(post.artCaption || "")}</figcaption>
+      </figure>
+    </div>
+  </section>`
+    : "";
 
   return `<!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -252,15 +269,15 @@ function renderPage(post, item, dateISO, dateFa) {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${desc}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${img}">
+  <meta property="og:image" content="${ogImage}">
   <meta property="og:image:width" content="1280">
-  <meta property="og:image:height" content="800">
-  <meta property="og:image:alt" content="${esc(post.imageCaption || post.title)}">
+  <meta property="og:image:height" content="${ogHeight}">
+  <meta property="og:image:alt" content="${esc(post.artCaption || post.imageCaption || post.title)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${title}">
   <meta name="twitter:description" content="${desc}">
-  <meta name="twitter:image" content="${img}">
-  <meta name="twitter:image:alt" content="${esc(post.imageCaption || post.title)}">
+  <meta name="twitter:image" content="${ogImage}">
+  <meta name="twitter:image:alt" content="${esc(post.artCaption || post.imageCaption || post.title)}">
   <meta name="theme-color" content="#0c1b2e">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a1524">
   <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
@@ -282,7 +299,7 @@ function renderPage(post, item, dateISO, dateFa) {
         "isPartOf": { "@id": "https://vakilkhalili.ir/#office" },
         "about": { "@id": "https://vakilkhalili.ir/#lawyer" },
         "datePublished": "${dateISO}",
-        "dateModified": "${dateISO}",
+        "dateModified": "${dateModifiedISO || dateISO}",
         "inLanguage": "fa-IR",
         "breadcrumb": { "@id": "${url}#breadcrumb" }
       },
@@ -363,6 +380,7 @@ function renderPage(post, item, dateISO, dateFa) {
     </div>
   </section>
 
+  ${artFigureHtml}
   <section class="vk-section vk-section--navy" id="law">
     <div class="vk-wrap">
       <div class="vk-head vk-reveal">
@@ -510,7 +528,7 @@ ${faqHtml}
 
 /* ---------- فهرست راهنماها و نقشه‌ی سایت ---------- */
 
-function updateArticlesIndex() {
+export function updateArticlesIndex(posts = published.posts) {
   const file = path.join(ROOT, "articles.html");
   let html = fs.readFileSync(file, "utf8");
   const START = "<!-- daily-posts:start -->";
@@ -518,7 +536,7 @@ function updateArticlesIndex() {
   const start = html.indexOf(START);
   const end = html.indexOf(END);
   if (start === -1 || end === -1) throw new Error("نشانه‌های daily-posts در articles.html پیدا نشد.");
-  const cards = [...published.posts]
+  const cards = [...posts]
     .reverse()
     .slice(0, 36)
     .map(
@@ -533,7 +551,7 @@ function updateArticlesIndex() {
   fs.writeFileSync(file, html);
 }
 
-function updateSitemap(slug, dateISO) {
+export function updateSitemap(slug, dateISO) {
   const file = path.join(ROOT, "sitemap.xml");
   let xml = fs.readFileSync(file, "utf8");
   const loc = `${SITE}/ghanoon/${slug}.html`;
@@ -555,6 +573,7 @@ async function main() {
   const next = QUEUE.filter((item) => !taken.has(item.slug)).slice(0, COUNT);
   if (!next.length) {
     console.log("صف ماده‌ها تمام شده است؛ مطلب تازه‌ای برای امروز نبود. queue.json را گسترش دهید.");
+    fs.writeFileSync(path.join(DIR, "review-queue.json"), "[]");
     return;
   }
 
@@ -562,6 +581,7 @@ async function main() {
   const dateISO = isoDate(now);
   const dateFa = faDate(now);
   const pendingImages = [];
+  const reviewQueue = [];
   let failures = 0;
 
   for (const item of next) {
@@ -581,6 +601,12 @@ async function main() {
       });
       published.posts.push({ slug: post.slug, title: post.title, summary: post.cardSummary || post.title, date: dateISO });
       updateSitemap(post.slug, dateISO);
+      fs.mkdirSync(path.join(DIR, "posts"), { recursive: true });
+      fs.writeFileSync(
+        path.join(DIR, "posts", `${post.slug}.json`),
+        JSON.stringify({ ...post, law: item.law, article: item.article, topic: item.topic, category: item.category, publishDate: dateISO }, null, 2)
+      );
+      reviewQueue.push({ slug: post.slug, title: post.title, law: item.law, article: item.article, topic: item.topic, category: item.category, publishDate: dateISO, dateFa });
       console.log(`✔ ${post.slug} — ${post.title}`);
     } catch (err) {
       failures += 1;
@@ -589,6 +615,7 @@ async function main() {
   }
 
   fs.writeFileSync(PENDING_IMAGES, JSON.stringify(pendingImages, null, 2));
+  fs.writeFileSync(path.join(DIR, "review-queue.json"), JSON.stringify(reviewQueue, null, 2));
   published.lastRun = new Date().toISOString();
   fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(published, null, 2));
   updateArticlesIndex();
@@ -602,4 +629,6 @@ async function main() {
   }
 }
 
-main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main();
+}
