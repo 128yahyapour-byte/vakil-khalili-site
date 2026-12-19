@@ -30,6 +30,7 @@ const SCENE_SYSTEM = `تو کارگردان هنری یک مجله‌ی حقوق
 - نمادین و ملموس باشد، نه انتزاعی؛ از تجمع چند روایت پرهیز کن.
 - چهره‌ی انسان‌ها دیده نشود؛ دست‌ها فقط از پشت یا بی‌جزئیات.
 - هیچ متن، حرف یا عدد خوانا در تصویر نباشد؛ سندها فقط با خطوط انتزاعی جای‌نگهدار تزئین شوند.
+- اگر صحنه شامل سند یا کاغذ است، یا از پشت نشان داده شود یا بدون سرصفحه؛ مگر آنکه صحنه‌ی بدون سند و کاغذ (فقط اشیا: ترازو، سکه، کلید، مهر، پوشه) ممکن باشد که مقدم است.
 خروجی: فقط JSON {"scene": "..." } با ۲۰ تا ۴۰ کلمه انگلیسی.`;
 
 const QC_SYSTEM = `تو داور کنترل کیفیت تصویر برای یک سایت رسمی حقوقی هستی.
@@ -38,6 +39,7 @@ const QC_SYSTEM = `تو داور کنترل کیفیت تصویر برای یک 
 - quality (۰ تا ۱۰): تمیزی ترکیب‌بندی، هم‌خوانی با سبک وکتور سرمقاله‌ای سرمه‌ای/طلایی، نبود متن و واترمارک و عناصر نامرتبط.
 - notes: ایرادها در یک جمله فارسی.
 - improvedPrompt: اگر نمره زیر ۸ است، یک پرامپت انگلیسی بهتر برای همان موضوع که ایرادهای یادشده را برطرف کند (۲۰ تا ۴۰ کلمه).
+قاعده سخت: اگر در تصویر واژه یا حرف لاتین خوانا دیده می‌شود، quality حداکثر ۳ باشد.
 خروجی: فقط JSON {"relevance": n, "quality": n, "notes": "...", "improvedPrompt": "..."}`;
 
 function parseLoose(text) {
@@ -186,24 +188,45 @@ export async function makeArt({ subject, articleText = "", exampleText = "", raw
   const THRESHOLD = Number(process.env.ART_THRESHOLD || 7);
 
   let best = null;
-  for (let round = 0; round < ROUNDS; round += 1) {
-    for (let candidate = 0; candidate < CANDIDATES; candidate += 1) {
+  const bestOfRound = async (scenePrompt, candidates) => {
+    for (let candidate = 0; candidate < candidates; candidate += 1) {
       const seed = Math.floor(Math.random() * 1e9);
       let image = null;
       try {
-        image = await generateImage(prompt, seed);
+        image = await generateImage(`${scenePrompt}. ${STYLE}`, seed);
       } catch (err) {
         console.log(`  · خطای رندر (دانه ${seed}): ${err.message}`);
         image = null;
       }
       if (!image) continue;
-      const qc = await qcImage(image, baseSubject);
+      const qc = await qcImage(image, scenePrompt);
       const score = qc ? (qc.relevance || 0) * 0.7 + (qc.quality || 0) * 0.3 : 5;
       if (!best || score > best.score) best = { score, buffer: image.buffer, qc };
       if (best.score >= THRESHOLD) break;
     }
+  };
+
+  for (let round = 0; round < ROUNDS; round += 1) {
+    await bestOfRound(prompt, CANDIDATES);
     if (best && best.score >= THRESHOLD) break;
     if (best?.qc?.improvedPrompt) prompt = `${best.qc.improvedPrompt}. ${STYLE}`;
+  }
+
+  // دور اضطراری: اگر بهترین هنوز زیر آستانه است، صحنهی کاملاً بدون سند و کاغذ ساخته میشود
+  if (best && best.score < THRESHOLD) {
+    try {
+      const content = await askChat([
+        { role: "system", content: SCENE_SYSTEM },
+        {
+          role: "user",
+          content: `موضوع: ${baseSubject}\n\nبرای همین موضوع صحنهای پیشنهاد بده که هیچ سند، کاغذ، دفتر یا نوشتهای در آن نباشد؛ فقط اشیای نمادین حقوقی یا اشیای مرتبط با صحنه. اگر کاغذ لازم است، فقط پشت آن دیده شود.`,
+        },
+      ]);
+      const fallbackScene = parseLoose(content)?.scene || "";
+      if (fallbackScene) await bestOfRound(fallbackScene, CANDIDATES);
+    } catch {
+      // همان بهترین قبلی نگه داشته میشود
+    }
   }
 
   if (!best) return { ok: false, score: 0, notes: "هیچ کاندیدی رندر نشد" };
