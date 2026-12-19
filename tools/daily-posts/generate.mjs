@@ -92,7 +92,7 @@ const userPrompt = (item) => `یک مطلب آموزشی برای این ماد�
 سه پرسش در faq بده؛ پرسش‌هایی که مردم واقعاً در گوگل می‌پرسند.`;
 
 async function askModel(messages, jsonMode = true) {
-  const body = { model: MODEL, messages, temperature: 0.4, max_tokens: 4000 };
+  const body = { model: MODEL, messages, temperature: 0.4, max_tokens: 8000 };
   if (jsonMode) body.response_format = { type: "json_object" };
   const res = await fetch(`${API_BASE}/chat/completions`, {
     method: "POST",
@@ -111,16 +111,32 @@ function parseJson(text) {
 }
 
 async function generatePost(item) {
-  const messages = [
+  const baseMessages = [
     { role: "system", content: SYSTEM },
     { role: "user", content: userPrompt(item) },
   ];
-  const post = parseJson(await askModel(messages));
-  post.slug = item.slug;
-  post.title = post.title || `${item.topic} — ${item.article}`;
-  post.metaDescription = post.metaDescription || post.title;
-  if (!Array.isArray(post.simple) || !post.simple.length) throw new Error("پاسخ مدل ناقص بود (simple خالی)");
-  if (!post.articleText) throw new Error("پاسخ مدل ناقص بود (articleText خالی)");
+  let post;
+  // تا سه تلاش؛ در هر تلاشِ ناموفق، یادآوری JSON معتبر به پرامپت اضافه می‌شود
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const messages = structuredClone(baseMessages);
+    if (attempt > 0) {
+      messages[1].content +=
+        "\n\nهشدار: پاسخ‌های پیشین JSON ناتمام یا نامعتبر بود. این‌بار پاسخ را کوتاه‌تر، کامل و بدون هیچ علامت نقل‌قول لاتین در متن بنویس.";
+    }
+    const content = await askModel(messages);
+    try {
+      post = parseJson(content);
+      post.slug = item.slug;
+      post.title = post.title || `${item.topic} — ${item.article}`;
+      post.metaDescription = post.metaDescription || post.title;
+      if (Array.isArray(post.simple) && post.simple.length && post.articleText) break;
+      post = null;
+      throw new Error("پاسخ مدل ناقص بود");
+    } catch {
+      post = null;
+      if (attempt === 2) throw new Error("JSON نامعتبر حتی پس از سه تلاش");
+    }
+  }
   return post;
 }
 
@@ -577,8 +593,11 @@ async function main() {
   fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(published, null, 2));
   updateArticlesIndex();
 
-  if (failures) {
-    console.error(`${failures} مطلب ساخته نشد؛ بقیه ثبت شد.`);
+  const succeeded = next.length - failures;
+  if (succeeded > 0) {
+    if (failures) console.error(`${failures} مطلب ساخته نشد؛ ${succeeded} مطلب ثبت می‌شود.`);
+  } else {
+    console.error("هیچ مطلبی ساخته نشد.");
     process.exit(1);
   }
 }
