@@ -1,7 +1,7 @@
 name: مطلب روزانه ماده‌های قانونی
 
 # هر روز ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی): تولید سه ماده → انتشار اولیه روی لیارا →
-# ۱۰ دقیقه بعد بازبینی سه‌پاسه‌ی متن صفحه‌ی زنده → انتشار نهایی.
+# ۱۰ دقیقه بعد بازبینی دو‌پاسه‌ی متن صفحه‌ی زنده → انتشار نهایی.
 # اجرای دستی: تب Actions همین workflow → Run workflow
 on:
   schedule:
@@ -69,9 +69,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: صبر ۱۰ دقیقه پس از انتشار و بازبینی سه‌پاسه
+      - name: صبر ۱۰ دقیقه پس از انتشار و بازبینی دو‌پاسه
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          REVIEW_PASSES: "2"
         run: |
           sleep 600
           node tools/daily-posts/review.mjs
@@ -81,7 +82,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A ghanoon articles.html sitemap.xml tools/daily-posts
-          git commit -m "بازبینی سه‌پاسه متن مطلب‌های امروز" || echo "nothing to commit"
+          git commit -m "بازبینی دو‌پاسه متن مطلب‌های امروز" || echo "nothing to commit"
           git push
 
       - name: انتشار نهایی روی لیارا

@@ -18,7 +18,7 @@ const API_BASE = process.env.FREEMODEL_BASE_URL || "https://freemodel.in/v1";
 const MODEL = process.env.FREEMODEL_REVIEW_MODEL || "claude-haiku-5.5";
 const KEY = process.env.FREEMODEL_API_KEY;
 const LIVE = process.env.REVIEW_LIVE !== "off";
-const PASSES = Number(process.env.REVIEW_PASSES || 3);
+const PASSES = Number(process.env.REVIEW_PASSES || 2);
 
 const readJson = (file, fallback) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : fallback);
 const writeJson = (file, data) => fs.writeFileSync(file, JSON.stringify(data, null, 2));
@@ -175,8 +175,8 @@ async function main() {
 
         const passNote =
           pass === 1
-            ? "این پاس ۱ از ۳ است."
-            : `این پاس ${pass} از ۳ است. ایرادهای گزارش‌شده در پاس‌های پیشین (باید برطرف شده باشند و تکرار نشده باشند):\n${priorIssues.length ? priorIssues.map((x) => `- ${x}`).join("\n") : "- ایرادی گزارش نشده بود."}`;
+            ? `این پاس ۱ از ${PASSES} است.`
+            : `این پاس ${pass} از ${PASSES} است. ایرادهای گزارش‌شده در پاس‌های پیشین (باید برطرف شده باشند و تکرار نشده باشند):\n${priorIssues.length ? priorIssues.map((x) => `- ${x}`).join("\n") : "- ایرادی گزارش نشده بود."}`;
 
         const messages = [
           { role: "system", content: REVIEW_SYSTEM },
@@ -219,7 +219,7 @@ ${pageText}
             fs.writeFileSync(localFile, html);
             writeJson(postFile, post);
             fixedInAnyPass = true;
-            console.log(`✔ پاس ${pass} از ۳ — اصلاح شد: ${item.slug}`);
+            console.log(`✔ پاس ${pass} از ${PASSES} — اصلاح شد: ${item.slug}`);
           } else {
             console.log(`  پاس ${pass}: ایراد اعلام شد ولی اصلاحی قابل اعمال نبود.`);
           }
