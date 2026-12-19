@@ -46,3 +46,27 @@ jobs:
           if [ -d assets/img/ghanoon ]; then git add assets/img/ghanoon; fi
           git commit -m "مطلب روزانه ماده‌های قانونی: سه ماده با تصویر" || echo "nothing to commit"
           git push
+
+      - name: همگام‌سازی با مخزن nan-tart و انتشار روی لیارا
+        env:
+          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
+        run: |
+          if [ -z "$NAN_TART_PAT" ]; then
+            echo "NAN_TART_PAT تنظیم نشده است؛ همگام‌سازی رد شد."
+            exit 0
+          fi
+          SRC="$GITHUB_WORKSPACE"
+          git clone --depth 1 "https://x-access-token:${NAN_TART_PAT}@github.com/128yahyapour-byte/nan-tart.git" /tmp/nan-tart
+          DST=/tmp/nan-tart/vakil
+          rm -rf "$DST"
+          mkdir -p "$DST"
+          cp "$SRC/index.html" "$SRC/articles.html" "$SRC/404.html" "$SRC/robots.txt" "$SRC/sitemap.xml" "$DST/"
+          cp -r "$SRC/assets" "$DST/assets"
+          cp -r "$SRC/ghanoon" "$DST/ghanoon"
+          for f in "$SRC"/vakil-*.html; do cp "$f" "$DST/"; done
+          cd /tmp/nan-tart
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "همگام‌سازی خودکار سایت وکیل خلیلی از vakil-khalili-site" || echo "nothing to commit"
+          git push

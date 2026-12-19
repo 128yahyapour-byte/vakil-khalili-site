@@ -13,14 +13,14 @@
 2. همین است؛ workflow روزانه (`daily-law-posts.yml`) خودش اجرا و commit و push می‌کند.
 3. برای آزمون بدون انتظار، در تب Actions روی workflow «Run workflow» را بزنید.
 
-## انتشار روی دامنه (لیارا)
+## انتشار روی دامنه (لیارا) — خودکار
 
 - سایت زنده‌ی `vakilkhalili.ir` روی لیارا میزبانی می‌شود (اپ nginx «nan-tart»)، نه GitHub Pages.
-- خروجی workflow در مخزن `vakil-khalili-site` ذخیره می‌شود؛ برای نشستن روی دامنه، محتوای
-  تازه باید در پوشه‌ی `vakil/` مخزن [`nan-tart`](https://github.com/128yahyapour-byte/nan-tart)
-  همگام شود: `ghanoon/*.html`، تصویرهای تازه‌ی `assets/img/ghanoon/`، `articles.html`
-  (کارت‌های جدید) و `sitemap.xml` (آدرس‌های جدید).
-- پوش به مخزن `nan-tart` استقرار لیارا را خودکار آغاز می‌کند (حدود یک دقیقه).
+- همان workflow روزانه، پس از تولید مطلب، محتوای تازه را خودکار در پوشه‌ی `vakil/` مخزن
+  [`nan-tart`](https://github.com/128yahyapour-byte/nan-tart) همگام می‌کند و پوش می‌زند؛
+  پوش به آن مخزن استقرار لیارا را آغاز می‌کند (حدود یک دقیقه) و دامنه به‌روز می‌شود.
+- این همگام‌سازی با secret `NAN_TART_PAT` (توکن fine-grained با دسترسی Contents: Read and
+  write فقط برای مخزن `nan-tart`) انجام می‌شود؛ بدون آن، گام همگام‌سازی بی‌صدا رد می‌شود.
 
 ## محدودیت‌های برنامه‌ی رایگان FreeModel
 
