@@ -379,6 +379,24 @@
     show(fallbackCopy(text) ? "کپی شد" : "کپی نشد؛ دوباره امتحان کنید.");
   }
 
+  /* ---------- اشتراک‌گذاری در واتساپ و تلگرام ---------- */
+
+  function pageUrl() {
+    var canonical = doc.querySelector('link[rel="canonical"]');
+    if (canonical && canonical.href) return canonical.href;
+    return String(window.location.href || "").split("#")[0];
+  }
+
+  function shareUrls(article) {
+    var url = pageUrl();
+    var text = summaryText(article);
+    return {
+      whatsapp: "https://wa.me/?text=" + encodeURIComponent(url ? text + "\n" + url : text),
+      telegram:
+        "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text)
+    };
+  }
+
   /* ---------- افزودن دکمه‌ها کنار کادر نتیجه‌ی هر محاسبه‌گر ---------- */
 
   [].slice.call(doc.querySelectorAll(".vk-calc")).forEach(function (article) {
@@ -401,6 +419,35 @@
     copyBtn.textContent = "کپی نتیجه";
     copyBtn.setAttribute("aria-label", "کپی خلاصه‌ی نتیجه‌ی این محاسبه");
 
+    var whatsappLink = doc.createElement("a");
+    whatsappLink.className = "vk-btn vk-btn--ghost vk-calc__action";
+    whatsappLink.textContent = "اشتراک در واتساپ";
+    whatsappLink.href = "https://wa.me/";
+    whatsappLink.target = "_blank";
+    whatsappLink.rel = "noopener";
+    whatsappLink.setAttribute("aria-label", "اشتراک نتیجه‌ی این محاسبه در واتساپ");
+
+    var telegramLink = doc.createElement("a");
+    telegramLink.className = "vk-btn vk-btn--ghost vk-calc__action";
+    telegramLink.textContent = "اشتراک در تلگرام";
+    telegramLink.href = "https://t.me/share/url";
+    telegramLink.target = "_blank";
+    telegramLink.rel = "noopener";
+    telegramLink.setAttribute("aria-label", "اشتراک نتیجه‌ی این محاسبه در تلگرام");
+
+    function refreshShare() {
+      var urls = shareUrls(article);
+      whatsappLink.href = urls.whatsapp;
+      telegramLink.href = urls.telegram;
+    }
+
+    ["pointerenter", "mouseenter", "pointerdown", "mousedown", "focus", "touchstart", "click"].forEach(
+      function (eventName) {
+        whatsappLink.addEventListener(eventName, refreshShare);
+        telegramLink.addEventListener(eventName, refreshShare);
+      }
+    );
+
     var copied = doc.createElement("p");
     copied.className = "vk-calc__copied";
     copied.setAttribute("role", "status");
@@ -417,6 +464,8 @@
 
     actions.appendChild(printBtn);
     actions.appendChild(copyBtn);
+    actions.appendChild(whatsappLink);
+    actions.appendChild(telegramLink);
     actions.appendChild(copied);
     result.parentNode.insertBefore(actions, result.nextSibling);
 
@@ -424,6 +473,7 @@
     if (window.MutationObserver) {
       new MutationObserver(function () {
         actions.hidden = result.hidden;
+        if (!result.hidden) refreshShare();
       }).observe(result, { attributes: true, attributeFilter: ["hidden"] });
     }
   });
