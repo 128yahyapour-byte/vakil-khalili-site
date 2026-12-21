@@ -2874,6 +2874,311 @@ h4 {
   }
 }
 
+/* واژه‌نامه‌ی حقوقی (vajename) */
+
+.vk-vajename__toolbar {
+  display: grid;
+  gap: var(--vk-space-2);
+  margin-bottom: var(--vk-space-5);
+  padding-bottom: var(--vk-space-3);
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-vajename__search {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 34rem;
+}
+
+.vk-vajename__status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-vajename__letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vk-vajename__letter {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.1rem;
+  padding: 4px 10px;
+  font-family: var(--vk-font-display);
+  font-size: 0.9375rem;
+  color: var(--vk-text);
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  transition: color var(--vk-transition-fast), border-color var(--vk-transition-fast),
+    background var(--vk-transition-fast);
+}
+
+.vk-vajename__letter:hover,
+.vk-vajename__letter:focus-visible {
+  color: var(--vk-accent-strong);
+  border-color: var(--vk-accent);
+}
+
+.vk-vajename__letter.is-empty {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.vk-vajename__list {
+  display: grid;
+  gap: var(--vk-space-5);
+}
+
+.vk-vajename__group {
+  scroll-margin-top: 104px;
+}
+
+.vk-vajename__group[hidden] {
+  display: none;
+}
+
+.vk-vajename__letter-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--vk-space-1);
+  margin: 0 0 var(--vk-space-2);
+  padding-bottom: var(--vk-space-1);
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-vajename__glyph {
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--vk-accent-strong);
+}
+
+.vk-vajename__letter-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+}
+
+.vk-vajename__cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--vk-space-2);
+}
+
+.vk-term {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  padding: var(--vk-space-3);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+  box-shadow: var(--vk-shadow-sm);
+}
+
+.vk-term[hidden] {
+  display: none;
+}
+
+.vk-term__title {
+  font-size: 1.125rem;
+  color: var(--vk-text);
+}
+
+.vk-term__def {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-term .vk-link {
+  justify-self: start;
+  margin-top: 2px;
+}
+
+.vk-vajename__empty {
+  margin: var(--vk-space-4) 0 0;
+  padding: var(--vk-space-3);
+  font-size: 0.9375rem;
+  color: var(--vk-text);
+  background: var(--vk-bg-alt);
+  border: 1px dashed var(--vk-border);
+  border-radius: var(--vk-radius-md);
+}
+
+.vk-vajename__empty[hidden] {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .vk-vajename__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* مسیر پرونده (masir-parvande) */
+
+.vk-masir__title {
+  margin: 0 0 var(--vk-space-2);
+  font-size: clamp(1.125rem, 2.4vw, 1.375rem);
+  color: var(--vk-text);
+}
+
+.vk-masir__cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--vk-space-1);
+  margin-bottom: var(--vk-space-4);
+}
+
+@media (min-width: 768px) {
+  .vk-masir__cats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.vk-cat-btn {
+  display: grid;
+  gap: 4px;
+  padding: var(--vk-space-2);
+  font: inherit;
+  text-align: start;
+  color: var(--vk-text);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  cursor: pointer;
+  transition: border-color var(--vk-transition-fast), background var(--vk-transition-fast), color var(--vk-transition-fast);
+}
+
+.vk-cat-btn:hover,
+.vk-cat-btn:focus-visible {
+  border-color: var(--vk-accent);
+}
+
+.vk-cat-btn[aria-selected="true"] {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-color: var(--vk-gold-600);
+}
+
+.vk-cat-btn__title {
+  font-family: var(--vk-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.vk-cat-btn__hint {
+  font-size: 0.75rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-cat-btn[aria-selected="true"] .vk-cat-btn__hint {
+  color: rgba(12, 27, 46, 0.72);
+}
+
+.vk-masir__panel[hidden] {
+  display: none;
+}
+
+.vk-masir__panel:focus-visible {
+  outline-offset: 4px;
+}
+
+.vk-masir__panel-head {
+  margin-bottom: var(--vk-space-3);
+}
+
+.vk-masir__panel-head h2 {
+  margin: 0 0 var(--vk-space-1);
+  font-size: clamp(1.375rem, 3vw, 1.777rem);
+  color: var(--vk-text);
+}
+
+.vk-masir__grid {
+  display: grid;
+  gap: var(--vk-space-5);
+  align-items: start;
+}
+
+@media (min-width: 980px) {
+  .vk-masir__grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.vk-masir__steps {
+  position: relative;
+  display: grid;
+  gap: var(--vk-space-3);
+  padding-inline-start: 28px;
+}
+
+.vk-masir__thread {
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--vk-gold-500), rgba(194, 160, 85, 0.15));
+}
+
+.vk-masir__step {
+  position: relative;
+}
+
+.vk-masir__step::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -36px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  background: var(--vk-bg);
+  border: 2px solid var(--vk-gold-500);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(194, 160, 85, 0.08);
+}
+
+.vk-masir__num {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--vk-font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+}
+
+.vk-masir__step h3 {
+  margin: 0 0 4px;
+  font-size: clamp(1.0625rem, 2vw, 1.25rem);
+  color: var(--vk-text);
+}
+
+.vk-masir__step p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-masir__aside .vk-btn {
+  width: 100%;
+  margin-top: var(--vk-space-2);
+  text-align: center;
+}
+
+.vk-masir__next {
+  display: grid;
+  gap: var(--vk-space-1);
+  justify-items: start;
+  margin-top: var(--vk-space-4);
+  padding-top: var(--vk-space-2);
+  border-top: 1px dashed var(--vk-border);
+}
+
 /* ---------- ۲۳. کاهش حرکت ---------- */
 
 @media (prefers-reduced-motion: reduce) {
