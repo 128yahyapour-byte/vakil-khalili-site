@@ -17,6 +17,7 @@ const ROOT = path.resolve(DIR, "..", "..");
 const SITE = "https://vakilkhalili.ir";
 const API_BASE = process.env.FREEMODEL_BASE_URL || "https://freemodel.in/v1";
 const MODEL = process.env.FREEMODEL_MODEL || "deepseek-v4.1-flash-1017";
+const FALLBACK_MODEL = process.env.FREEMODEL_FALLBACK_MODEL || "claude-haiku-5.5";
 const COUNT = Number(process.env.POSTS_PER_DAY || 3);
 const MIN_QUEUE = Number(process.env.MIN_QUEUE_REMAINING || 6);
 const REFILL_COUNT = Number(process.env.QUEUE_REFILL || 12);
@@ -98,18 +99,37 @@ const userPrompt = (item) => `یک مطلب آموزشی برای این ماد�
 }
 سه پرسش در faq بده؛ پرسش‌هایی که مردم واقعاً در گوگل می‌پرسند.`;
 
-async function askModel(messages, jsonMode = true) {
-  const body = { model: MODEL, messages, temperature: 0.4, max_tokens: 8000 };
+let activeModel = null;
+
+async function callModel(model, messages, jsonMode) {
+  const body = { model, messages, temperature: 0.4, max_tokens: 8000 };
   if (jsonMode) body.response_format = { type: "json_object" };
   const res = await fetch(`${API_BASE}/chat/completions`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
     body: JSON.stringify(body),
   });
-  if (res.status === 400 && jsonMode) return askModel(messages, false); // بعضی مدل‌ها response_format نمی‌پذیرند
+  if (res.status === 400 && jsonMode) return callModel(model, messages, false); // بعضی مدل‌ها response_format نمی‌پذیرند
   if (!res.ok) throw new Error(`FreeModel ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
   return data.choices?.[0]?.message?.content ?? "";
+}
+
+/** مدل اصلی را می‌پرسد؛ اگر در دسترس نبود (مثلاً در تعمیر بود)، مدل جایگزین را امتحان می‌کند. */
+async function askModel(messages, jsonMode = true) {
+  const primary = activeModel || MODEL;
+  const models = FALLBACK_MODEL && FALLBACK_MODEL !== primary ? [primary, FALLBACK_MODEL] : [primary];
+  let lastError;
+  for (const model of models) {
+    try {
+      const content = await callModel(model, messages, jsonMode);
+      activeModel = model;
+      return content;
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
 }
 
 function parseJson(text) {
@@ -844,6 +864,13 @@ async function main() {
     }
   }
 
+  // تصویرهای جامانده‌ی اجراهای پیشین که هنوز فایل ندارند در فهرست می‌مانند تا در اجرای بعدی ساخته شوند
+  const pngOf = (slug) => path.join(ROOT, "assets", "img", "ghanoon", `${slug}.png`);
+  for (const entry of readJson(PENDING_IMAGES, [])) {
+    if (!pendingImages.some((p) => p.slug === entry.slug) && !fs.existsSync(pngOf(entry.slug))) {
+      pendingImages.push(entry);
+    }
+  }
   fs.writeFileSync(PENDING_IMAGES, JSON.stringify(pendingImages, null, 2));
   fs.writeFileSync(path.join(DIR, "review-queue.json"), JSON.stringify(reviewQueue, null, 2));
   published.lastRun = new Date().toISOString();

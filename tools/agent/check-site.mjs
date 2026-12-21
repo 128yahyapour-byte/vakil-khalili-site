@@ -32,6 +32,19 @@ function warn(message) {
   warnings.push(message);
 }
 
+/* ماده‌هایی که تصویرشان هنوز در صف ساخت است: نبودن og:image برای آن‌ها خطا نیست */
+const pendingImageSlugs = new Set(
+  (() => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(DAILY, "pending-images.json"), "utf8"))
+        .map((item) => (item && item.slug) || "")
+        .filter(Boolean);
+    } catch {
+      return [];
+    }
+  })()
+);
+
 const escapeRe = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /* ---------- ابزارهای خواندن HTML ---------- */
@@ -180,6 +193,8 @@ function checkPage(file) {
       const sibling = target.replace(/\.(png|jpg)$/i, (ext) => (ext.toLowerCase() === ".png" ? ".jpg" : ".png"));
       if (target !== sibling && fs.existsSync(sibling)) {
         warn(`${rel(file)}: og:image با پسوند دیگری موجود است: ${ogImage}`);
+      } else if (pendingImageSlugs.has(path.basename(target, ".png"))) {
+        warn(`${rel(file)}: og:image هنوز ساخته نشده (در صف تصویر است): ${ogImage}`);
       } else {
         fail(`og:image وجود ندارد: ${ogImage}`, file);
       }

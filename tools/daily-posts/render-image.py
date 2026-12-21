@@ -135,6 +135,10 @@ def main():
         return
     fonts = ensure_fonts()
     for item in items:
+        target = OUT / f"{item['slug']}.png"
+        if target.exists():
+            print(f"· تصویر از قبل هست: {item['slug']}")
+            continue
         render(item, fonts)
 
 

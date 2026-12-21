@@ -3,8 +3,10 @@ name: اجرای پرظرفیت یک‌باره ماده‌های قانونی
 # اجرای خودکار یک‌باره با کل ظرفیت صف: این workflow با push اجرا می‌شود، اما فقط وقتی
 # پیام کامیتِ آخر کلمه‌ی کلیدی [full-run] داشته باشد. برای اجرا، یک کامیت با این
 # کلمه در پیامش روی main پوش کنید (مثلاً «اجرای پرظرفیت [full-run]»).
-# همان مسیر workflow روزانه است: تولید همه‌ی ماده‌های صف → تصویر هر مطلب →
+# همان مسیر workflow روزانه است، بدون تصویر: تولید همه‌ی ماده‌های صف →
 # بازبینی دو‌پاسه روی نسخه‌ی زنده → کامیت و پوش (GitHub Pages خودکار به‌روز می‌شود).
+# تصویر هر مطلب در اجرای روزانه ساخته می‌شود؛ فهرست تصویرهای جامانده در
+# pending-images.json می‌ماند و og:image نبودشان برای چک سلامت خطا نیست.
 # کاروسل اینستاگرام در این اجرا ساخته و منتشر نمی‌شود؛ صف انتشارش در اجرای روزانه
 # با سقف روزانه (INSTAGRAM_MAX) قدیمی‌ترین اول تخلیه می‌شود.
 on:
@@ -36,15 +38,6 @@ jobs:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
           POSTS_PER_DAY: "23"
         run: node tools/daily-posts/generate.mjs
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: ساخت تصویر اولیه هر مطلب
-        run: |
-          pip install --quiet pillow arabic-reshaper python-bidi
-          python tools/daily-posts/render-image.py
 
       - name: Commit و push
         run: |
