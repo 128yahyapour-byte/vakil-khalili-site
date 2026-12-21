@@ -151,11 +151,16 @@
 
     var visible = 0;
     var perCat = {};
+    var searchHits = {};
 
     entries.forEach(function (entry) {
-      var match = (!activeCat || entry.cat === activeCat) && tokens.every(function (token) {
+      var textMatch = tokens.every(function (token) {
         return entry.haystack.indexOf(token) !== -1;
       });
+      if (textMatch) {
+        searchHits[entry.cat] = (searchHits[entry.cat] || 0) + 1;
+      }
+      var match = textMatch && (!activeCat || entry.cat === activeCat);
       entry.details.hidden = !match;
       if (match) {
         visible += 1;
@@ -169,7 +174,7 @@
     });
 
     chips.forEach(function (chip) {
-      var count = perCat[chip.id] || 0;
+      var count = searchHits[chip.id] || 0;
       chip.el.textContent = chip.label + " (" + faNumber(count) + ")";
       chip.el.setAttribute("aria-pressed", activeCat === chip.id ? "true" : "false");
     });

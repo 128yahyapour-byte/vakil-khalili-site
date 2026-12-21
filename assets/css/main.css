@@ -3164,6 +3164,75 @@ h4 {
   color: var(--vk-text-muted);
 }
 
+.vk-masir__chk-count {
+  margin: 0 0 var(--vk-space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+}
+
+.vk-checklist.vk-masir__chk-list li {
+  padding-block: 0;
+  padding-inline-start: 0;
+  border-bottom: 0;
+}
+
+.vk-checklist.vk-masir__chk-list li::before {
+  display: none;
+}
+
+.vk-masir__chk {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--vk-space-1);
+  padding-block: var(--vk-space-1);
+  border-bottom: 1px dashed var(--vk-border);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--vk-text);
+  cursor: pointer;
+}
+
+.vk-masir__chk-list li:last-child .vk-masir__chk {
+  border-bottom: 0;
+}
+
+.vk-masir__chk input[type="checkbox"] {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.25rem 0 0;
+  accent-color: var(--vk-gold-600);
+  cursor: pointer;
+}
+
+.vk-masir__chk input[type="checkbox"]:checked + span {
+  color: var(--vk-text-muted);
+}
+
+.vk-masir__chk-clear {
+  margin-top: var(--vk-space-2);
+  padding: 0 0 2px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--vk-accent-strong);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  cursor: pointer;
+}
+
+.vk-masir__chk-clear:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.vk-masir__chk-note {
+  margin: var(--vk-space-1) 0 0;
+  font-size: 0.8125rem;
+  color: var(--vk-text-muted);
+}
+
 .vk-masir__aside .vk-btn {
   width: 100%;
   margin-top: var(--vk-space-2);
@@ -3698,5 +3767,254 @@ h4 {
   .vk-print .vk-calc__table tr,
   .vk-print .vk-calc__row {
     break-inside: avoid;
+  }
+}
+
+
+/* «از کجا شروع کنم؟» (shoro) */
+
+.vk-shoro__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vk-space-1);
+}
+
+.vk-shoro__num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-end: 6px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-radius: var(--vk-radius-pill);
+}
+
+#shoro-result:focus {
+  outline: none;
+}
+
+
+
+/* نمودار شاخص سالانه‌ی بانک مرکزی (cb-chart) */
+
+.vk-cbchart {
+  display: grid;
+  gap: var(--vk-space-2);
+}
+
+.vk-cbchart__scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 34px 36px 0;
+  border-bottom: 1px solid var(--vk-border);
+  direction: ltr;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.vk-cbchart__scroll[hidden] {
+  display: none;
+}
+
+.vk-cbchart__bars {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 5px;
+  min-width: max-content;
+  height: 260px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-cbchart__item {
+  display: flex;
+  flex: 0 0 28px;
+  height: 100%;
+}
+
+.vk-cbchart__bar {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--vk-radius-sm);
+  cursor: pointer;
+}
+
+.vk-cbchart__bar:focus-visible {
+  outline: 2px solid var(--vk-accent);
+  outline-offset: 3px;
+}
+
+.vk-cbchart__track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 0;
+  height: 100%;
+}
+
+.vk-cbchart__column {
+  display: block;
+  width: 100%;
+  min-height: 8px;
+  background: linear-gradient(180deg, var(--vk-neutral-500), var(--vk-neutral-700));
+  border-radius: 6px 6px 0 0;
+  transition: filter var(--vk-transition-fast);
+}
+
+.vk-cbchart__bar:hover .vk-cbchart__column,
+.vk-cbchart__bar:focus-visible .vk-cbchart__column,
+.vk-cbchart__bar.is-selected .vk-cbchart__column {
+  filter: brightness(1.08);
+}
+
+.vk-cbchart__bar.is-current .vk-cbchart__column {
+  background: linear-gradient(180deg, var(--vk-gold-400), var(--vk-gold-600));
+}
+
+.vk-cbchart__bar.is-base .vk-cbchart__column {
+  background: linear-gradient(180deg, var(--vk-seal), var(--vk-neutral-800));
+}
+
+.vk-cbchart__year {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--vk-text-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.vk-cbchart__bar.is-current .vk-cbchart__year,
+.vk-cbchart__bar.is-base .vk-cbchart__year {
+  color: var(--vk-text);
+}
+
+.vk-cbchart__value {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--h, 0%) + 6px);
+  z-index: 1;
+  padding: 2px 6px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--vk-text);
+  white-space: nowrap;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  box-shadow: var(--vk-shadow-sm);
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--vk-transition-fast);
+}
+
+.vk-cbchart__bar:hover .vk-cbchart__value,
+.vk-cbchart__bar:focus .vk-cbchart__value,
+.vk-cbchart__bar.is-selected .vk-cbchart__value {
+  opacity: 1;
+  visibility: visible;
+}
+
+.vk-cbchart__hint,
+.vk-cbchart__readout,
+.vk-cbchart__note {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+}
+
+.vk-cbchart__hint {
+  display: none;
+}
+
+.vk-cbchart__hint[hidden],
+.vk-cbchart__legend[hidden],
+.vk-cbchart__note[hidden] {
+  display: none;
+}
+
+.vk-cbchart__readout {
+  padding: var(--vk-space-1) var(--vk-space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-text);
+  text-align: center;
+  background: var(--vk-bg-alt);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-cbchart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vk-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--vk-text);
+}
+
+.vk-cbchart__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vk-cbchart__swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.vk-cbchart__swatch--current {
+  background: linear-gradient(180deg, var(--vk-gold-400), var(--vk-gold-600));
+}
+
+.vk-cbchart__swatch--base {
+  background: linear-gradient(180deg, var(--vk-seal), var(--vk-neutral-800));
+}
+
+.vk-cbchart__note strong {
+  color: var(--vk-accent-strong);
+}
+
+@media (max-width: 640px) {
+  .vk-cbchart__hint {
+    display: block;
+  }
+
+  .vk-cbchart__bars {
+    height: 210px;
+  }
+
+  .vk-cbchart__item {
+    flex-basis: 24px;
+  }
+
+  .vk-cbchart__year,
+  .vk-cbchart__value {
+    font-size: 0.625rem;
   }
 }

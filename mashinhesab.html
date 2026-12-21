@@ -741,8 +741,9 @@
         <p class="vk-eyebrow">مهلت‌های اعتراض و دادرسی</p>
         <h2>مهلت‌های قانونی</h2>
         <p class="vk-calc__intro">
-          تاریخ ابلاغ را به شمسی وارد کنید و نوع مهلت را انتخاب کنید تا آخرین روز مهلت با تاریخ کامل
-          شمسی و نام روز هفته و تعداد روزهای باقی‌مانده تا امروز نمایش داده شود.
+          تاریخ ابلاغ را به شمسی وارد کنید و نوع مهلت را انتخاب کنید؛ اگر مقیم خارج از کشور هستید،
+          گزینه‌ی آن را تیک بزنید تا آخرین روز مهلت با تاریخ کامل شمسی و نام روز هفته و تعداد
+          روزهای باقی‌مانده تا امروز نمایش داده شود.
         </p>
 
         <form class="vk-form" id="mohlat-form" novalidate>
@@ -797,6 +798,13 @@
             </div>
           </div>
 
+          <div class="vk-field vk-field--full">
+            <label class="vk-fees__check" for="mohlat-abroad">
+              <input type="checkbox" id="mohlat-abroad" name="abroad">
+              <span>مقیم خارج از کشور</span>
+            </label>
+          </div>
+
           <div class="vk-form__actions">
             <button class="vk-btn vk-btn--gold" type="submit">محاسبه</button>
           </div>
@@ -820,6 +828,63 @@
           <a href="vakil-keifari-mashhad.html">وکیل کیفری در مشهد</a>.
         </p>
       </article>
+    </div>
+  </section>
+
+  <section class="vk-section" id="cb-chart">
+    <div class="vk-wrap">
+      <div class="vk-cbchart vk-reveal">
+        <div class="vk-head" style="margin-bottom:0">
+          <p class="vk-eyebrow">داده‌ی بانک مرکزی</p>
+          <h2>نمودار شاخص سالانه</h2>
+          <p>
+            روند سالانه‌ی شاخص بهای کالاها و خدمات مصرفی؛ هر سال یک ستون است و سال‌های کم‌ارتفاع با
+            حداقل ارتفاع در یک ردیف نمایش داده می‌شوند. با لمس، کلیک یا صفحه‌کلید مقدار شاخص همان سال
+            را با ارقام فارسی ببینید.
+          </p>
+        </div>
+
+        <div class="vk-cbchart__scroll" id="cbchart-scroll" role="region" aria-label="نمودار میله‌ای شاخص سالانه‌ی بانک مرکزی">
+          <ol class="vk-cbchart__bars" id="cbchart-bars" aria-describedby="cbchart-readout"></ol>
+        </div>
+
+        <p class="vk-cbchart__hint" id="cbchart-hint">در صفحه‌ی کوچک، نمودار را افقی بکشید تا همه‌ی سال‌ها را ببینید.</p>
+        <p class="vk-cbchart__readout" id="cbchart-readout" role="status" aria-live="polite">
+          برای خواندن مقدار هر سال، روی ستون آن بزنید یا با صفحه‌کلید انتخاب کنید.
+        </p>
+
+        <ul class="vk-cbchart__legend" id="cbchart-legend" aria-label="راهنمای رنگ ستون‌ها">
+          <li>
+            <span class="vk-cbchart__swatch vk-cbchart__swatch--current" aria-hidden="true"></span>
+            <span id="cbchart-legend-current">سال جاری</span>
+          </li>
+          <li>
+            <span class="vk-cbchart__swatch vk-cbchart__swatch--base" aria-hidden="true"></span>
+            <span id="cbchart-legend-base">سال مبنای محاسبه‌ها (۱۳۹۵ = ۱۰۰)</span>
+          </li>
+        </ul>
+
+        <p class="vk-cbchart__note" id="cbchart-note" hidden></p>
+
+        <p class="vk-cbchart__note">
+          <strong>مبنای داده:</strong> شاخص بهای کالاها و خدمات مصرفی، بانک مرکزی جمهوری اسلامی ایران؛
+          سال پایه <span id="cbchart-base">۱۳۹۵ = ۱۰۰</span>؛ تاریخ به‌روزرسانی داده:
+          <span id="cbchart-updated">۱۴۰۴</span>.
+        </p>
+
+        <p class="vk-contact__note">
+          این نمودار تخمینی و آموزشی است و جایگزین شاخص رسمی بانک مرکزی و نظر کارشناس یا مشاوره‌ی
+          حقوقی درباره‌ی پرونده‌ی شما نیست. ماشین‌حساب مرتبط:
+          <a href="#mehrieh">ماشین‌حساب مهریه به نرخ روز</a>.
+        </p>
+
+        <noscript>
+          <p class="vk-cbchart__note">
+            برای دیدن نمودار شاخص سالانه، جاوااسکریپت مرورگر باید فعال باشد؛ داده‌ها در فایل محلی
+            شاخص بانک مرکزی نگهداری می‌شود و چیزی ارسال نمی‌شود.
+          </p>
+        </noscript>
+      </div>
     </div>
   </section>
 
@@ -922,5 +987,6 @@
 <script src="assets/js/installments-rules.js"></script>
 <script src="assets/js/mashinhesab.js"></script>
 <script src="assets/js/calc-actions.js"></script>
+<script src="assets/js/cb-chart.js"></script>
 </body>
 </html>
