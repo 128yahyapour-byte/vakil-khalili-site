@@ -344,9 +344,36 @@ ${questions}
       }`;
 }
 
+/* عنوان کوتاه صفحه برای نتایج جستجو: ماده و قانون و موضوع، بدون تکرار نام دفتر */
+function shortLaw(law) {
+  return String(law || "").replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+}
+
+const TITLE_TRAILERS = ["و", "یا", "با", "در", "از", "به", "که", "تا", "بر"];
+
+function clipTitle(text, max) {
+  const words = String(text || "").split(" ").filter(Boolean);
+  let out = "";
+  for (const word of words) {
+    const next = out ? `${out} ${word}` : word;
+    if (next.length > max) break;
+    out = next;
+  }
+  const parts = out.replace(/[\s،؛:.-]+$/, "").split(" ");
+  while (parts.length > 1 && TITLE_TRAILERS.includes(parts[parts.length - 1])) parts.pop();
+  return parts.join(" ").replace(/[:،؛]+$/, "").trim();
+}
+
+function pageTitle(item) {
+  const head = `${item.article} ${shortLaw(item.law)}`.trim();
+  const topic = String(item.topic || "").replace(/\s+/g, " ").trim();
+  return clipTitle(topic ? `${head}: ${topic}` : head, 64);
+}
+
 export function renderPage(post, item, dateISO, dateFa, dateModifiedISO = dateISO) {
   const cat = CATEGORY[item.category] ?? CATEGORY.hoghoghi;
   const title = esc(post.title);
+  const seoTitle = esc(pageTitle(item));
   const desc = esc(post.metaDescription);
   const keywords = esc(post.keywords || `${item.article} ${item.law} ${item.topic} وکیل مشهد`);
   const url = `${SITE}/ghanoon/${post.slug}.html`;
@@ -411,7 +438,7 @@ ${tocItems.map((t) => `        <li><a href="#${t.id}">${esc(t.label)}</a></li>`)
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title} | ${esc(item.article)} ${esc(item.law)} — هاله خلیلی</title>
+  <title>${seoTitle}</title>
   <meta name="description" content="${desc}">
   <meta name="keywords" content="${keywords}">
   <meta name="author" content="هاله خلیلی">
