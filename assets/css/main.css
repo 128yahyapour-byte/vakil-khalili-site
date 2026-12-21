@@ -3239,3 +3239,319 @@ h4 {
   font-weight: 600;
   color: var(--vk-text-muted);
 }
+
+
+
+/* اقساط محکوم‌به (ماشین‌حساب) */
+
+.vk-calc__table--aqsat {
+  table-layout: auto;
+}
+
+.vk-calc__table--aqsat th,
+.vk-calc__table--aqsat td {
+  padding: 7px 4px;
+  font-family: var(--vk-font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.7;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border-bottom: 1px dashed var(--vk-border);
+}
+
+.vk-calc__table--aqsat thead th {
+  padding-top: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-calc__table--aqsat tbody th {
+  color: var(--vk-text);
+}
+
+.vk-calc__table--aqsat tbody td {
+  font-family: var(--vk-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--vk-text);
+}
+
+.vk-calc__table--aqsat tbody tr:last-child th,
+.vk-calc__table--aqsat tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.vk-calc__table--aqsat tfoot th,
+.vk-calc__table--aqsat tfoot td {
+  padding-top: 10px;
+  font-family: var(--vk-font-body);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--vk-text);
+  border-top: 1px solid var(--vk-border);
+  border-bottom: 0;
+}
+
+.vk-calc__table--aqsat tfoot td {
+  font-family: var(--vk-font-display);
+  font-size: 1.125rem;
+}
+
+@media (max-width: 420px) {
+  .vk-calc__table--aqsat th,
+  .vk-calc__table--aqsat td {
+    font-size: 0.8125rem;
+  }
+
+  .vk-calc__table--aqsat tbody td {
+    font-size: 0.9375rem;
+  }
+}
+
+/* پرسش‌های متداول (faq) */
+
+.vk-faqpage {
+  display: grid;
+  gap: var(--vk-space-2);
+}
+
+.vk-faqpage__toolbar {
+  display: grid;
+  gap: var(--vk-space-2);
+  margin-bottom: var(--vk-space-5);
+  padding-bottom: var(--vk-space-3);
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-faqpage__search {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 34rem;
+}
+
+.vk-faqpage__list {
+  display: grid;
+  gap: var(--vk-space-5);
+}
+
+.vk-faqpage__group {
+  scroll-margin-top: 104px;
+}
+
+.vk-faqpage__group[hidden] {
+  display: none;
+}
+
+.vk-faqpage__group-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--vk-space-1);
+  margin: 0 0 var(--vk-space-2);
+  padding-bottom: var(--vk-space-1);
+  font-size: clamp(1.125rem, 2.4vw, 1.375rem);
+  color: var(--vk-text);
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-faqpage__group-count {
+  font-family: var(--vk-font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+}
+
+.vk-faqpage .vk-accordion details[hidden] {
+  display: none;
+}
+
+.vk-faqpage .vk-accordion details .vk-link {
+  display: inline-block;
+  margin: 0 var(--vk-space-3) var(--vk-space-2);
+  font-size: 0.875rem;
+}
+
+.vk-faqpage__empty {
+  margin: var(--vk-space-4) 0 0;
+  padding: var(--vk-space-3);
+  font-size: 0.9375rem;
+  color: var(--vk-text);
+  background: var(--vk-bg-alt);
+  border: 1px dashed var(--vk-border);
+  border-radius: var(--vk-radius-md);
+}
+
+.vk-faqpage__empty[hidden] {
+  display: none;
+}
+
+
+/* جستجوی سریع سراسری */
+
+.vk-search__btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--vk-text);
+  background: transparent;
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  cursor: pointer;
+  transition: border-color var(--vk-transition-fast), color var(--vk-transition-fast);
+}
+
+.vk-search__btn:hover,
+.vk-search__btn:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-search__btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.vk-search {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: start center;
+  padding: 16px;
+}
+
+.vk-search[hidden] {
+  display: none;
+}
+
+.vk-search__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 27, 46, 0.55);
+}
+
+.vk-search__panel {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  margin-top: 8vh;
+  padding: var(--vk-space-3);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-top: 3px solid var(--vk-gold-500);
+  border-radius: var(--vk-radius-md);
+  box-shadow: var(--vk-shadow-lg);
+}
+
+.vk-search__label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--vk-text);
+}
+
+.vk-search__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--vk-space-1);
+}
+
+.vk-search__input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--vk-text);
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-search__input:focus-visible {
+  border-color: var(--vk-accent);
+  outline-offset: 1px;
+}
+
+.vk-search__close {
+  padding: 0 14px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-text);
+  background: transparent;
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  cursor: pointer;
+  transition: border-color var(--vk-transition-fast), color var(--vk-transition-fast);
+}
+
+.vk-search__close:hover,
+.vk-search__close:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-search__status {
+  margin: 10px 0 0;
+  font-size: 0.8125rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-search__results {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--vk-border);
+}
+
+.vk-search__result {
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-search__link {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  color: var(--vk-text);
+  text-decoration: none;
+}
+
+.vk-search__link:hover,
+.vk-search__link:focus-visible {
+  color: var(--vk-accent-strong);
+}
+
+.vk-search__type {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+}
+
+.vk-search__title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.vk-search__snippet {
+  font-size: 0.8125rem;
+  color: var(--vk-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.vk-search__empty {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--vk-text);
+}
+
+.vk-search__empty[hidden] {
+  display: none;
+}
