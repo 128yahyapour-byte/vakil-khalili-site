@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # همگام‌سازی محتوای تازه‌ی vakil-khalili-site با پوشه‌ی vakil/ مخزن nan-tart
-# و پوش آن؛ پوش به nan-tart استقرار خودکار لیارا را آغاز می‌کند.
+# و پوش آن — nan-tart فقط «محل آماده» (staging) است، نه مسیر انتشار.
+#
+# مالکیت انتشار (قطعی): استقرار دامنه vakilkhalili.ir از ایمیج پلتفرم انجام می‌شود
+# (Cloudflare + Worker tart-router در اختیار پلتفرم است) و دیپلوی خودکار گیت‌هاب از اپ
+# قطع شده است. چت وکیل هرگز مستقیم روی دامنه استقرار نمی‌زند؛ تغییرات باید به کپی
+# store-sites/vakil در مخزن پلتفرم برسد و همگام‌سازی نهایی را چت پلتفرم انجام می‌دهد.
 # نیازمندی: secret NAN_TART_PAT (توکن fine-grained با Contents: Read and write برای nan-tart)
 set -euo pipefail
 
