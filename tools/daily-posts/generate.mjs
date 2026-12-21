@@ -814,6 +814,12 @@ async function main() {
     process.exit(1);
   }
 
+  if (COUNT <= 0) {
+    console.log("تولید مطلب خاموش است (POSTS_PER_DAY=0)؛ برای اجرا از Run workflow با ورودی count استفاده کنید.");
+    fs.writeFileSync(path.join(DIR, "review-queue.json"), "[]");
+    return;
+  }
+
   const taken = new Set(published.posts.map((p) => p.slug));
   try {
     await refillQueue(taken);

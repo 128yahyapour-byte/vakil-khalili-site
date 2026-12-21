@@ -1,7 +1,8 @@
 name: مطلب روزانه ماده‌های قانونی
 
-# هر روز ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی): تولید سه ماده → بازبینی دو‌پاسه‌ی متن روی نسخه‌ی زنده →
-# انتشار نهایی → ساخت اسلایدهای کاروسل و انتشارشان در اینستاگرام (با secret های IG_USER_ID و IG_ACCESS_TOKEN).
+# ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی): نگهداری روزانه (تصویرهای جامانده، بازبینی صف خالی).
+# تولید مطلب در اجرای زمان‌بندی‌شده خاموش است تا کلید رایگان FreeModel نسوزد؛
+# تولید فقط با Run workflow و ورودی count انجام می‌شود (مثلاً count=3 برای ریتم روزانه).
 # میزبانی فقط GitHub Pages است: هر push روی main، دامنه vakilkhalili.ir را خودکار به‌روز می‌کند.
 # اجرای دستی: تب Actions همین workflow → Run workflow
 on:
@@ -34,7 +35,8 @@ jobs:
       - name: تولید مطلب‌ها با FreeModel
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
-          POSTS_PER_DAY: ${{ inputs.count || 3 }}
+          # اجرای زمان‌بندی‌شده تولید نمی‌کند (کلید نسوزد)؛ برای تولید، Run workflow با count
+          POSTS_PER_DAY: ${{ inputs.count || 0 }}
         run: node tools/daily-posts/generate.mjs
 
       - uses: actions/setup-python@v5
