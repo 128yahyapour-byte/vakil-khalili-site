@@ -4018,3 +4018,48 @@ h4 {
     font-size: 0.625rem;
   }
 }
+
+
+
+/* نام وکیل و سایت در محتوای حقوقی */
+
+.vk-author-line {
+  margin: 0 0 var(--vk-space-2);
+  padding: var(--vk-space-1) var(--vk-space-2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.8;
+  color: var(--vk-text);
+  background: color-mix(in srgb, var(--vk-gold-500) 8%, var(--vk-surface));
+  border-inline-start: 3px solid var(--vk-gold-500);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-author-line strong {
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+}
+
+.vk-footer__author {
+  flex: 1 0 100%;
+  margin: 0;
+  padding-top: var(--vk-space-1);
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+  text-align: center;
+}
+
+.vk-footer__author a {
+  color: var(--vk-accent-strong);
+}
+
+.vk-footer__bottom {
+  justify-content: space-between;
+}
+
+
+
+.vk-footer__site {
+  color: var(--vk-accent-strong);
+}

@@ -932,4 +932,78 @@
       openSearch();
     });
   })();
+
+  /* ---------- نام وکیل و سایت در محتوای حقوقی ---------- */
+
+  (function () {
+    var name = "هاله خلیلی";
+    var siteUrl = "https://vakilkhalili.ir/";
+    var siteLabel = "vakilkhalili.ir";
+
+    if (!doc.querySelector('meta[name="author"]')) {
+      var meta = doc.createElement("meta");
+      meta.setAttribute("name", "author");
+      meta.setAttribute("content", name);
+      doc.head.appendChild(meta);
+    }
+
+    if (!doc.querySelector('link[rel="author"]')) {
+      var authorLink = doc.createElement("link");
+      authorLink.setAttribute("rel", "author");
+      authorLink.href = siteUrl;
+      doc.head.appendChild(authorLink);
+    }
+
+    var path = String(window.location.pathname || "");
+    var legalPage =
+      /\/ghanoon\//.test(path) ||
+      /\/vakil-[^/]+\.html$/.test(path) ||
+      /\/(?:articles|faq|vajename|mashinhesab|masir-parvande|shoro|ghanoon-archive)\.html$/.test(path);
+
+    var footerBottom = doc.querySelector(".vk-footer__bottom");
+
+    if (
+      footerBottom &&
+      footerBottom.textContent.indexOf(siteLabel) === -1 &&
+      !footerBottom.querySelector(".vk-footer__author")
+    ) {
+      var footerLine = doc.createElement("p");
+      footerLine.className = "vk-footer__author";
+      footerLine.appendChild(doc.createTextNode("وکیل هاله خلیلی — سایت رسمی: "));
+      var footerLink = doc.createElement("a");
+      footerLink.href = siteUrl;
+      footerLink.textContent = siteLabel;
+      footerLink.setAttribute("aria-label", "سایت رسمی وکیل هاله خلیلی");
+      footerLine.appendChild(footerLink);
+      footerBottom.appendChild(footerLine);
+    }
+
+    if (!legalPage) return;
+
+    var contact = doc.getElementById("contact");
+    var note = contact ? contact.querySelector(".vk-contact__note") : null;
+    var host = note && note.parentNode ? note.parentNode : null;
+
+    if (!host || host.querySelector(".vk-author-line")) return;
+
+    var box = doc.createElement("p");
+    box.className = "vk-author-line";
+    box.appendChild(doc.createTextNode("نویسنده و وکیل: "));
+    var strong = doc.createElement("strong");
+    strong.textContent = name;
+    box.appendChild(strong);
+    box.appendChild(
+      doc.createTextNode("، وکیل پایه یک دادگستری در مشهد — سایت رسمی وکیل هاله خلیلی: ")
+    );
+    var siteLink = doc.createElement("a");
+    siteLink.className = "vk-link";
+    siteLink.href = siteUrl;
+    siteLink.textContent = siteLabel;
+    siteLink.setAttribute("aria-label", "سایت رسمی وکیل هاله خلیلی");
+    box.appendChild(siteLink);
+    box.appendChild(doc.createTextNode("."));
+
+    if (note) host.insertBefore(box, note);
+    else host.appendChild(box);
+  })();
 })();

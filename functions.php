@@ -94,8 +94,10 @@ function vakil_seo_meta() {
 	$phone       = '+989151195197';
 
 	printf( '<meta name="description" content="%s">' . "\n", esc_attr( $description ) );
-	printf( '<meta name="keywords" content="%s">' . "\n", esc_attr( 'وکیل مشهد، وکیل زن مشهد، بهترین وکیل مشهد، وکیل پایه یک مشهد، وکیل خانواده مشهد، وکیل کیفری مشهد' ) );
+	printf( '<meta name="author" content="هاله خلیلی">' . "\n" );
+	printf( '<meta name="keywords" content="%s">' . "\n", esc_attr( 'وکیل مشهد، وکیل زن مشهد، وکیل هاله خلیلی، هاله خلیلی، بهترین وکیل مشهد، وکیل پایه یک مشهد، وکیل خانواده مشهد، وکیل کیفری مشهد' ) );
 	printf( '<link rel="canonical" href="%s">' . "\n", esc_url( $url ) );
+	printf( '<link rel="author" href="%s">' . "\n", esc_url( $url ) );
 	printf( '<meta property="og:type" content="website">' . "\n" );
 	printf( '<meta property="og:locale" content="fa_IR">' . "\n" );
 	printf( '<meta property="og:site_name" content="%s">' . "\n", esc_attr( $name ) );
@@ -127,6 +129,9 @@ function vakil_seo_meta() {
 					'addressRegion'   => 'خراسان رضوی',
 					'addressCountry'  => 'IR',
 				),
+				'employee'    => array(
+					'@id' => $url . '#lawyer',
+				),
 			),
 			array(
 				'@type'    => 'Person',
@@ -136,6 +141,9 @@ function vakil_seo_meta() {
 				'alumniOf' => array(
 					'@type' => 'CollegeOrUniversity',
 					'name'  => 'دانشگاه فردوسی مشهد',
+				),
+				'worksFor' => array(
+					'@id' => $url . '#office',
 				),
 			),
 		),
