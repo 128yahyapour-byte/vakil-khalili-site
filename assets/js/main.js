@@ -3,6 +3,46 @@
   "use strict";
 
   var doc = document;
+
+  /* ---------- رمزگشایی متن صفحه‌ها (برای دیدن واضح در گوشی) ---------- */
+
+  (function () {
+    var KEY = [
+      23, 71, 12, 44, 95, 8, 133, 61, 17, 202, 54, 9, 76, 180, 33, 6,
+      141, 88, 25, 194, 3, 167, 59, 14, 112, 204, 47, 82, 19, 129, 66, 35
+    ];
+
+    function decode(text) {
+      try {
+        var binary = window.atob(String(text || ""));
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i += 1) {
+          bytes[i] = binary.charCodeAt(i) ^ KEY[i % KEY.length];
+        }
+        if (window.TextDecoder) return new TextDecoder("utf-8").decode(bytes);
+        var out = "";
+        for (var k = 0; k < bytes.length; k += 1) out += String.fromCharCode(bytes[k]);
+        return decodeURIComponent(escape(out));
+      } catch (error) {
+        return "";
+      }
+    }
+
+    var nodes = doc.querySelectorAll(".vk-x[data-x]");
+    for (var n = 0; n < nodes.length; n += 1) {
+      if (!nodes[n].textContent) nodes[n].textContent = decode(nodes[n].getAttribute("data-x"));
+    }
+
+    var attrs = ["placeholder", "title", "alt", "aria-label"];
+    for (var a = 0; a < attrs.length; a += 1) {
+      var attr = attrs[a];
+      var list = doc.querySelectorAll("[data-x-" + attr + "]");
+      for (var j = 0; j < list.length; j += 1) {
+        list[j].setAttribute(attr, decode(list[j].getAttribute("data-x-" + attr)));
+      }
+    }
+  })();
+
   var root = doc.documentElement;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -294,6 +334,145 @@
     moreLists.push({ wrap: wrap, update: updateMore });
   });
 
+  /* ---------- ذخیره برای خواندن بعدی: کلید جدا برای هر صفحه، بدون ارسال داده ---------- */
+
+  var SAVED_PREFIX = "vk-saved-page:";
+  var SAVED_UNAVAILABLE =
+    "مرورگر اجازه‌ی ذخیره‌ی محلی را نمی‌دهد؛ این مطلب فقط تا بستن همین صفحه در حافظه می‌ماند و پس از بستن پاک می‌شود.";
+  var savedMemory = {};
+  var savedStore = (function () {
+    try {
+      var store = window.localStorage;
+      var test = SAVED_PREFIX + "test";
+      store.setItem(test, "1");
+      store.removeItem(test);
+      return store;
+    } catch (error) {
+      return null;
+    }
+  })();
+
+  function savedNormalizeId(value) {
+    var clean = String(value || "").split("?")[0].split("#")[0];
+    var at = clean.indexOf("/ghanoon/");
+    if (at !== -1) return "ghanoon/" + clean.slice(at + "/ghanoon/".length);
+    var guide = clean.match(/(?:^|\/)(vakil-[^\/]+\.html)$/);
+    if (guide) return guide[1];
+    return clean.replace(/^\/+/, "");
+  }
+
+  function savedIs(id) {
+    if (!id) return false;
+    if (Object.prototype.hasOwnProperty.call(savedMemory, id)) return savedMemory[id];
+    if (!savedStore) return false;
+    try {
+      return savedStore.getItem(SAVED_PREFIX + id) === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function savedWrite(id, on) {
+    if (!id) return false;
+    if (!savedStore) {
+      savedMemory[id] = on;
+      return false;
+    }
+    try {
+      if (on) savedStore.setItem(SAVED_PREFIX + id, "1");
+      else savedStore.removeItem(SAVED_PREFIX + id);
+      delete savedMemory[id];
+      return true;
+    } catch (error) {
+      savedMemory[id] = on;
+      return false;
+    }
+  }
+
+  function savedCardId(card) {
+    if (!card || !card.querySelectorAll) return "";
+    var links = card.querySelectorAll("a[href]");
+    for (var i = 0; i < links.length; i += 1) {
+      var href = links[i].getAttribute("href") || "";
+      if (!/\.html(?:[?#]|$)/.test(href)) continue;
+      var id = savedNormalizeId(href);
+      if (/^vakil-[^\/]+\.html$/.test(id) || /^ghanoon\/[^\/]+\.html$/.test(id)) return id;
+    }
+    return "";
+  }
+
+  function savedNumber(value) {
+    try {
+      return Number(value).toLocaleString("fa-IR");
+    } catch (error) {
+      return String(value);
+    }
+  }
+
+  /* دکمه‌ی «ذخیره برای بعد» کنار عنوان صفحه‌های راهنما و ماده */
+
+  (function () {
+    var canonical = doc.querySelector('link[rel="canonical"]');
+    var url = canonical && canonical.href ? canonical.href : window.location.href;
+    var path = "";
+    try {
+      path = savedNormalizeId(new URL(url, window.location.href).pathname);
+    } catch (error) {
+      path = savedNormalizeId(window.location.pathname || "");
+    }
+    if (!/^(?:vakil-[^\/]+\.html|ghanoon\/[^\/]+\.html)$/.test(path)) return;
+
+    var title = doc.querySelector(".vk-hero__title");
+    if (!title) return;
+
+    var box = doc.createElement("div");
+    box.className = "vk-save";
+
+    var button = doc.createElement("button");
+    button.type = "button";
+    button.className = "vk-save__btn";
+    button.setAttribute("aria-pressed", "false");
+    button.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>' +
+      '<span class="vk-save__label"></span>';
+
+    var label = button.querySelector(".vk-save__label");
+    var message = doc.createElement("p");
+    message.className = "vk-save__msg";
+    message.setAttribute("role", "status");
+    message.setAttribute("aria-live", "polite");
+    message.hidden = true;
+
+    function paint() {
+      var on = savedIs(path);
+      button.setAttribute("aria-pressed", on ? "true" : "false");
+      label.textContent = on ? "ذخیره شد" : "ذخیره برای بعد";
+    }
+
+    if (!savedStore) {
+      message.hidden = false;
+      message.textContent = SAVED_UNAVAILABLE;
+    }
+
+    button.addEventListener("click", function () {
+      var stored = savedWrite(path, !savedIs(path));
+      message.hidden = stored;
+      if (!stored) message.textContent = SAVED_UNAVAILABLE;
+      paint();
+    });
+
+    paint();
+    box.appendChild(button);
+    box.appendChild(message);
+
+    var actions = doc.querySelector(".vk-hero__actions");
+    if (actions && actions.parentNode) {
+      actions.parentNode.insertBefore(box, actions.nextSibling);
+    } else if (title.parentNode) {
+      title.parentNode.insertBefore(box, title.nextSibling);
+    }
+  })();
+
   /* ---------- جستجو و فیلتر مقاله‌ها: راهنماها و ماده‌های قانونی ---------- */
 
   var filterBar = doc.querySelector("[data-vk-filter]");
@@ -305,6 +484,17 @@
     var filterSections = ["daily-posts", "guides"]
       .map(function (id) { return doc.getElementById(id); })
       .filter(function (section) { return !!section; });
+    var savedToggle = filterBar.querySelector("[data-vk-saved-toggle]");
+    var savedNum = savedToggle ? savedToggle.querySelector("[data-vk-saved-count]") : null;
+    var savedOnly = false;
+
+    function countSaved() {
+      var count = 0;
+      filterCards.forEach(function (entry) {
+        if (savedIs(entry.id)) count += 1;
+      });
+      return count;
+    }
 
     function normalizeFa(text) {
       return String(text || "")
@@ -353,6 +543,7 @@
       return {
         card: card,
         section: card.closest ? card.closest("section") : null,
+        id: savedCardId(card),
         cats: rawCategory.split(/\s+/).filter(Boolean),
         text: normalizeFa(card.textContent)
       };
@@ -362,9 +553,12 @@
 
     function applyFilter() {
       var tokens = normalizeFa(filterInput ? filterInput.value : "").split(" ").filter(Boolean);
-      var active = tokens.length > 0 || activeCategory !== "all";
+      var active = tokens.length > 0 || activeCategory !== "all" || savedOnly;
       var matches = 0;
       var hits = {};
+
+      if (savedNum) savedNum.textContent = faNumber(countSaved());
+      if (savedToggle) savedToggle.setAttribute("aria-pressed", savedOnly ? "true" : "false");
 
       filterCards.forEach(function (entry) {
         var sameCategory =
@@ -372,7 +566,8 @@
         var sameText = tokens.every(function (token) {
           return entry.text.indexOf(token) !== -1;
         });
-        var hit = sameCategory && sameText;
+        var sameSaved = !savedOnly || savedIs(entry.id);
+        var hit = sameCategory && sameText && sameSaved;
 
         entry.card.classList.toggle("vk-card--filter-out", !hit);
         entry.card.classList.toggle("vk-card--filter-open", hit && active);
@@ -399,11 +594,32 @@
           filterStatus.textContent = "";
         } else if (matches) {
           filterStatus.textContent = faNumber(matches) + " نتیجه پیدا شد";
+        } else if (savedOnly && !savedStore) {
+          filterStatus.textContent =
+            "مرورگر اجازه‌ی ذخیره‌ی محلی را نمی‌دهد؛ ذخیره‌شده‌ای در این مرورگر نگه داشته نمی‌شود.";
+        } else if (savedOnly && countSaved() === 0) {
+          filterStatus.textContent = "";
+          filterStatus.appendChild(doc.createTextNode("هنوز مطلبی ذخیره نکرده‌اید؛ "));
+          var guideLink = doc.createElement("a");
+          guideLink.className = "vk-link";
+          guideLink.href = "articles.html#guides";
+          guideLink.textContent = "راهنماهای حقوقی";
+          filterStatus.appendChild(guideLink);
+          filterStatus.appendChild(
+            doc.createTextNode(" را ببینید و با دکمه‌ی «ذخیره برای بعد» ذخیره کنید.")
+          );
         } else {
           filterStatus.textContent =
             "موردی با این جستجو پیدا نشد؛ عبارت دیگری را امتحان کنید.";
         }
       }
+    }
+
+    if (savedToggle) {
+      savedToggle.addEventListener("click", function () {
+        savedOnly = !savedOnly;
+        applyFilter();
+      });
     }
 
     filterChips.forEach(function (chip) {
@@ -424,6 +640,95 @@
     filterBar.hidden = false;
     applyFilter();
   }
+
+  /* ---------- فیلتر «ذخیره‌شده‌ها» در آرشیو ماده‌های قانونی ---------- */
+
+  (function () {
+    var bar = doc.querySelector("[data-vk-saved-bar]");
+    if (!bar) return;
+
+    var toggle = bar.querySelector("[data-vk-saved-toggle]");
+    var num = toggle ? toggle.querySelector("[data-vk-saved-count]") : null;
+    var status = bar.querySelector("[data-vk-saved-status]");
+    if (!toggle) return;
+
+    var items = [].slice.call(doc.querySelectorAll(".vk-archive__item")).map(function (item) {
+      var link = item.querySelector("a[href]");
+      return {
+        item: item,
+        id: link ? savedNormalizeId(link.getAttribute("href")) : "",
+        section: item.closest ? item.closest("section") : null
+      };
+    }).filter(function (entry) { return !!entry.id; });
+
+    var sections = [];
+    items.forEach(function (entry) {
+      if (entry.section && sections.indexOf(entry.section) === -1) sections.push(entry.section);
+    });
+
+    var savedOnly = false;
+
+    function countSaved() {
+      var total = 0;
+      items.forEach(function (entry) {
+        if (savedIs(entry.id)) total += 1;
+      });
+      return total;
+    }
+
+    function applySaved() {
+      var total = countSaved();
+      var matched = 0;
+      var hits = {};
+
+      items.forEach(function (entry) {
+        var on = savedIs(entry.id);
+        entry.item.hidden = savedOnly && !on;
+        if (savedOnly && on) {
+          matched += 1;
+          if (entry.section) hits[entry.section.id] = true;
+        }
+      });
+
+      sections.forEach(function (section) {
+        section.hidden = savedOnly && !hits[section.id];
+      });
+
+      if (num) num.textContent = savedNumber(total);
+      toggle.setAttribute("aria-pressed", savedOnly ? "true" : "false");
+
+      if (status) {
+        status.textContent = "";
+        status.hidden = !savedOnly;
+        if (!savedOnly) return;
+
+        if (!savedStore) {
+          status.textContent =
+            "مرورگر اجازه‌ی ذخیره‌ی محلی را نمی‌دهد؛ ذخیره‌شده‌ای در این مرورگر نگه داشته نمی‌شود.";
+        } else if (!total) {
+          status.appendChild(doc.createTextNode("هنوز مطلبی ذخیره نکرده‌اید؛ "));
+          var guideLink = doc.createElement("a");
+          guideLink.className = "vk-link";
+          guideLink.href = "articles.html";
+          guideLink.textContent = "راهنماهای حقوقی";
+          status.appendChild(guideLink);
+          status.appendChild(
+            doc.createTextNode(" را ببینید و با دکمه‌ی «ذخیره برای بعد» ذخیره کنید.")
+          );
+        } else {
+          status.textContent = savedNumber(matched) + " مطلب ذخیره‌شده نمایش داده شد";
+        }
+      }
+    }
+
+    toggle.addEventListener("click", function () {
+      savedOnly = !savedOnly;
+      applySaved();
+    });
+
+    bar.hidden = false;
+    applySaved();
+  })();
 
   /* ---------- فهرست مطالب: اسکرول نرم و مشخص کردن بخش جاری ---------- */
 
@@ -939,6 +1244,21 @@
     var name = "هاله خلیلی";
     var siteUrl = "https://vakilkhalili.ir/";
     var siteLabel = "vakilkhalili.ir";
+    var scriptEl = doc.currentScript;
+    var rootUrl = scriptEl && scriptEl.src
+      ? scriptEl.src.replace(/assets\/js\/main\.js(?:[?#].*)?$/, "")
+      : "";
+
+    if (!rootUrl) {
+      var canonical = doc.querySelector('link[rel="canonical"]');
+      if (canonical && canonical.href) {
+        try {
+          rootUrl = new URL("/", canonical.href).href;
+        } catch (error) {
+          rootUrl = "";
+        }
+      }
+    }
 
     if (!doc.querySelector('meta[name="author"]')) {
       var meta = doc.createElement("meta");
@@ -978,6 +1298,24 @@
       footerBottom.appendChild(footerLine);
     }
 
+    if (footerBottom && !footerBottom.querySelector(".vk-footer__keywords")) {
+      var keywordLine = doc.createElement("p");
+      keywordLine.className = "vk-footer__keywords";
+      keywordLine.appendChild(doc.createTextNode("جستجوهای پرتکرار: "));
+      [
+        { href: rootUrl + "index.html", label: "وکیل مشهد" },
+        { href: rootUrl + "vakil-khan-mashhad.html", label: "وکیل زن مشهد" },
+        { href: rootUrl + "vakil-khan-mashhad.html", label: "وکیل خانم مشهد" }
+      ].forEach(function (item, index) {
+        if (index) keywordLine.appendChild(doc.createTextNode(" · "));
+        var link = doc.createElement("a");
+        link.href = item.href;
+        link.textContent = item.label;
+        keywordLine.appendChild(link);
+      });
+      footerBottom.appendChild(keywordLine);
+    }
+
     if (!legalPage) return;
 
     var contact = doc.getElementById("contact");
@@ -1005,5 +1343,24 @@
 
     if (note) host.insertBefore(box, note);
     else host.appendChild(box);
+  })();
+
+  /* ---------- جلوگیری از استفاده و رونوشت از متن صفحه ---------- */
+
+  (function () {
+    var content = doc.querySelector("main");
+    if (!content) return;
+
+    content.addEventListener("copy", function (event) {
+      var target = event.target;
+      if (target && target.closest && target.closest("input, textarea, select")) return;
+      event.preventDefault();
+    });
+
+    content.addEventListener("contextmenu", function (event) {
+      var target = event.target;
+      if (target && target.closest && target.closest("input, textarea, select")) return;
+      event.preventDefault();
+    });
   })();
 })();

@@ -321,6 +321,13 @@ ${tabs}
     </div>
   </nav>
 
+  <div class="vk-wrap vk-saved-filter" data-vk-saved-bar hidden>
+    <div class="vk-filter__chips" role="group" aria-label="فیلتر صفحه‌های ذخیره‌شده">
+      <button class="vk-chip" type="button" data-vk-saved-toggle aria-pressed="false">ذخیره‌شده‌ها <span class="vk-chip__num" data-vk-saved-count>۰</span></button>
+    </div>
+    <p class="vk-filter__status" data-vk-saved-status aria-live="polite" hidden></p>
+  </div>
+
 ${sections}</main>
 
 <a class="vk-call" href="tel:+989151195197" aria-label="تماس با دفتر وکالت خلیلی">

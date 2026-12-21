@@ -583,6 +583,79 @@ h4 {
   background: color-mix(in srgb, var(--vk-gold-300) 30%, transparent);
 }
 
+/* دکمه‌ی «ذخیره برای بعد» کنار عنوان صفحه‌های راهنما و ماده */
+
+.vk-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vk-space-1);
+  margin-top: var(--vk-space-3);
+}
+
+.vk-save__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--vk-text);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  cursor: pointer;
+  transition: border-color var(--vk-transition-fast), color var(--vk-transition-fast),
+    background var(--vk-transition-fast);
+}
+
+.vk-save__btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.vk-save__btn:hover,
+.vk-save__btn:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-save__btn[aria-pressed="true"] {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-color: var(--vk-gold-600);
+}
+
+.vk-save__msg {
+  margin: 0;
+  max-width: 34em;
+  font-size: 0.8125rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-save__msg[hidden] {
+  display: none;
+}
+
+.vk-chip__num {
+  display: inline-block;
+  margin-inline-start: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.vk-saved-filter {
+  padding-bottom: var(--vk-space-2);
+}
+
+.vk-saved-filter[hidden] {
+  display: none;
+}
+
 /* ---------- ۷. هیرو ---------- */
 
 .vk-hero {
@@ -4062,4 +4135,144 @@ h4 {
 
 .vk-footer__site {
   color: var(--vk-accent-strong);
+}
+
+
+/* متن صفحه‌ها: در کد HTML نامفهوم (data-x) و در گوشی روشن؛ رونوشت از متن صفحه گرفته نمی‌شود */
+
+.vk-x {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+main .vk-x,
+main p,
+main h1,
+main h2,
+main h3,
+main h4,
+main li,
+main summary,
+main figcaption,
+main blockquote {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+main input,
+main textarea,
+main select,
+main option {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+
+
+.vk-footer__keywords {
+  flex: 1 0 100%;
+  margin: 0;
+  padding-top: var(--vk-space-1);
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+  text-align: center;
+}
+
+.vk-footer__keywords a {
+  color: var(--vk-accent-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vk-footer__keywords a:hover,
+.vk-footer__keywords a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+
+/* نقشه‌ی صفحه‌های سایت */
+
+.vk-sitemap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--vk-space-3);
+}
+
+.vk-sitemap__group {
+  padding: var(--vk-space-3);
+}
+
+.vk-sitemap__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--vk-space-1);
+  margin-bottom: var(--vk-space-2);
+  padding-bottom: var(--vk-space-1);
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-sitemap__head h2 {
+  margin: 0;
+  font-size: clamp(1.125rem, 2.4vw, 1.375rem);
+  color: var(--vk-text);
+}
+
+.vk-sitemap__count {
+  font-family: var(--vk-font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+  white-space: nowrap;
+}
+
+.vk-sitemap__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-sitemap__list li {
+  padding-block: 10px;
+  border-bottom: 1px dashed var(--vk-border);
+}
+
+.vk-sitemap__list li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.vk-sitemap__list a {
+  display: inline-block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--vk-text);
+  text-decoration: none;
+}
+
+.vk-sitemap__list a:hover,
+.vk-sitemap__list a:focus-visible {
+  color: var(--vk-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vk-sitemap__list p {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+}
+
+@media (min-width: 820px) {
+  .vk-sitemap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
 }
