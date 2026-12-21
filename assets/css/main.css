@@ -3555,3 +3555,148 @@ h4 {
 .vk-search__empty[hidden] {
   display: none;
 }
+
+/* چاپ و کپی نتیجه‌ی ماشین‌حساب‌ها */
+
+.vk-calc__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vk-space-1);
+  margin-top: var(--vk-space-2);
+}
+
+.vk-calc__actions[hidden] {
+  display: none;
+}
+
+.vk-calc__action {
+  padding: 8px 16px;
+  font-size: 0.875rem;
+}
+
+.vk-calc__copied {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+}
+
+.vk-calc__copied[hidden] {
+  display: none;
+}
+
+.vk-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+
+  html.vk-printing,
+  html.vk-printing body {
+    background: #ffffff;
+  }
+
+  html.vk-printing body > *:not(.vk-print) {
+    display: none !important;
+  }
+
+  html.vk-printing .vk-print {
+    display: block !important;
+    color: #111111;
+  }
+
+  .vk-print__kicker {
+    margin: 0 0 4px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #444444;
+  }
+
+  .vk-print__title {
+    margin: 0 0 16px;
+    padding-bottom: 8px;
+    font-size: 1.375rem;
+    color: #111111;
+    border-bottom: 1px solid #999999;
+  }
+
+  .vk-print__inputs {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 16px;
+    padding: 0;
+  }
+
+  .vk-print__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.9375rem;
+    break-inside: avoid;
+  }
+
+  .vk-print__row dt {
+    margin: 0;
+    color: #444444;
+  }
+
+  .vk-print__row dt::after {
+    content: ":";
+  }
+
+  .vk-print__row dd {
+    margin: 0;
+    font-weight: 700;
+    color: #111111;
+  }
+
+  .vk-print .vk-calc__result {
+    margin: 0;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid #999999;
+    border-radius: 4px;
+  }
+
+  .vk-print__date {
+    margin: 16px 0 0;
+    font-size: 0.8125rem;
+    color: #444444;
+  }
+
+  .vk-print__note {
+    margin: 6px 0 0;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    color: #444444;
+  }
+
+  .vk-print a {
+    color: #111111;
+    text-decoration: none;
+  }
+
+  .vk-print .vk-calc__note,
+  .vk-print .vk-calc__label,
+  .vk-print .vk-calc__row dt,
+  .vk-print .vk-calc__table th {
+    color: #333333 !important;
+  }
+
+  .vk-print .vk-calc__table td,
+  .vk-print .vk-calc__row dd,
+  .vk-print .vk-calc__label,
+  .vk-print strong {
+    color: #111111 !important;
+  }
+
+  .vk-print .vk-calc__table tr,
+  .vk-print .vk-calc__row {
+    break-inside: avoid;
+  }
+}
