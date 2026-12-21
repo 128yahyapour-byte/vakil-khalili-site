@@ -218,6 +218,11 @@ const jsonShapes = [
   [path.join(DAILY, "published.json"), (d) => (d && Array.isArray(d.posts) ? null : "فیلد posts باید آرایه باشد")],
   [path.join(DAILY, "review-queue.json"), (d) => (Array.isArray(d) ? null : "باید آرایه باشد")],
   [path.join(DAILY, "pending-images.json"), (d) => (Array.isArray(d) ? null : "باید آرایه باشد")],
+  [path.join(DAILY, "instagram-pending.json"), (d) => (Array.isArray(d) ? null : "باید آرایه باشد")],
+  [
+    path.join(DAILY, "instagram-published.json"),
+    (d) => (d && Array.isArray(d.posts) ? null : "فیلد posts باید آرایه باشد"),
+  ],
 ];
 for (const [file, shape] of jsonShapes) {
   if (!fs.existsSync(file)) {
@@ -300,7 +305,7 @@ if (!fs.existsSync(sitemapFile)) {
       .replace(/^\/+/, "");
     const target = clean ? path.join(ROOT, clean) : path.join(ROOT, "index.html");
     if (!fs.existsSync(target)) fail(`sitemap: فایل مقصد وجود ندارد: ${loc}`);
-    else if (clean && !clean.endsWith(".html")) warn(`sitemap: مقصد صفحه‌ی html نیست: ${loc}`);
+    else if (clean && !/\.(html|xml|txt)$/i.test(clean)) warn(`sitemap: مقصد صفحه‌ی html نیست: ${loc}`);
   }
   for (const name of articlePages) {
     if (!xml.includes(`${SITE}/ghanoon/${name}`)) fail(`صفحه‌ی ghanoon/${name} در sitemap.xml نیست.`);

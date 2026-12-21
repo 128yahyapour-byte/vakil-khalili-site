@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderPage, updateArticlesIndex, isoDate } from "./generate.mjs";
+import { updateRelated } from "./related.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -257,6 +258,7 @@ ${pageText}
   writeJson(PUBLISHED_FILE, published);
   writeJson(REPORT_FILE, { at: new Date().toISOString(), items: report });
   const fixedCount = report.filter((r) => r.fixed).length;
+  if (fixedCount) updateRelated();
   console.log(`بازبینی ${PASSES} پاسه تمام شد: ${fixedCount} مطلب اصلاح شد.`);
 }
 

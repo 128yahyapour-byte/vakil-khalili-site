@@ -3,25 +3,21 @@ name: دستور عامل (agent cmd)
 # اجرای دستی هر دستور روی این مخزن، بدون ترمینال:
 # تب Actions → «دستور عامل (agent cmd)» → Run workflow → دستور را بنویس
 # (مثلاً status یا check) → اگر «کامیت و پوش» روشن باشد تغییرات کامیت و پوش می‌شود
-# و اگر «انتشار روی لیارا» روشن باشد سایت روی دامنه هم به‌روز می‌شود.
+# و GitHub Pages دامنه vakilkhalili.ir را خودکار به‌روز می‌کند.
 # فهرست دستورها و مثال‌ها: tools/agent/README.md
 on:
   workflow_dispatch:
     inputs:
       cmd:
-        description: "دستور: status | check | rebuild | generate | review | seo | هر دستور bash"
+        description: "دستور: status | check | rebuild | generate | review | seo | instagram | هر دستور bash"
         type: string
         default: "status"
       commit:
         description: "کامیت و پوش تغییرات (گزارش status و check همیشه کامیت می‌شود)"
         type: boolean
         default: true
-      deploy:
-        description: "همگام‌سازی و انتشار روی لیارا (nan-tart)"
-        type: boolean
-        default: false
       message:
-        description: "پیام کامیت و همگام‌سازی (اختیاری)"
+        description: "پیام کامیت (اختیاری)"
         type: string
         default: ""
 
@@ -39,7 +35,6 @@ jobs:
     env:
       AGENT_CMD: ${{ inputs.cmd }}
       AGENT_COMMIT: ${{ inputs.commit && '1' || '0' }}
-      AGENT_DEPLOY: ${{ inputs.deploy && '1' || '0' }}
       AGENT_MESSAGE: ${{ inputs.message }}
     steps:
       - uses: actions/checkout@v4
@@ -59,7 +54,7 @@ jobs:
         id: need
         run: |
           case "$AGENT_CMD" in
-            generate*|*python*|*render-image*|*pip *) echo "yes=1" >> "$GITHUB_OUTPUT" ;;
+            generate*|*python*|*render-image*|*render-instagram*|*pip *) echo "yes=1" >> "$GITHUB_OUTPUT" ;;
             *) echo "yes=0" >> "$GITHUB_OUTPUT" ;;
           esac
 
@@ -75,8 +70,10 @@ jobs:
       - name: اجرای دستور
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
-          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
           IMAGE_PROVIDER: cloudflare
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
         run: node tools/agent/cmd.mjs

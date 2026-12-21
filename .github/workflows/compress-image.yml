@@ -65,9 +65,3 @@ jobs:
           git commit -m "فشردهسازی پرتره: WebP و JPG با عرض ۸۰۰ پیکسل" || echo "nothing to commit"
           git push
 
-      - name: هم‌گام‌سازی و انتشار روی لیارا
-        if: steps.has_png.outputs.yes == '1'
-        env:
-          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
-          SYNC_MESSAGE: "فشرده‌سازی پرتره و انتشار روی لیارا"
-        run: bash tools/daily-posts/sync-nantart.sh

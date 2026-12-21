@@ -14,24 +14,23 @@
 ## نسخه‌ی منتشرشده
 
 - **نسخه‌ی زنده:** <https://vakilkhalili.ir/>
-- **میزبانی:** لیارا — اپ nginx «nan-tart» (مخزن [`nan-tart`](https://github.com/128yahyapour-byte/nan-tart))؛
-  پوشه‌ی `vakil/` در آن مخزن کپی همین سایت است و پوش به مخزن `nan-tart` استقرار روی لیارا را آغاز می‌کند.
-- **منبع محتوا:** همین مخزن است. بعد از هر تغییر اینجا، فایل‌های سایت را در پوشه‌ی `vakil/`
-  مخزن `nan-tart` همگام کنید: `index.html`، `articles.html`، `404.html`، `robots.txt`،
-  `sitemap.xml`، `assets/`، `ghanoon/` و صفحه‌های `vakil-*.html`.
-- GitHub Pages دیگر مسیر نشر نیست: DNS دامنه‌ها در زون لیارا مدیریت می‌شود، گواهی SSL را
-  لیارا می‌سازد و رکوردهای `185.199.x.x` و `CNAME` مخزن، تاریخچه‌ی قدیمی‌اند.
+- **میزبانی: GitHub Pages** — همین مخزن، شاخه‌ی `main`، ریشهٔ پروژه. فایل `CNAME` (مقدار
+  `vakilkhalili.ir`) دامنه را تعیین می‌کند و GitHub گواهی SSL را خودش صادر می‌کند.
+- **انتشار:** با هر push روی `main` خودکار انجام می‌شود؛ کار دیگری لازم نیست.
+- **منبع محتوا:** همین مخزن است (سایت استاتیک + خط تولید مطلب روزانه). هیچ مخزن یا سرور
+  دیگری برای نشر لازم نیست.
 
 ---
 
-## میزبانی و دامنه (لیارا)
+## میزبانی و دامنه (GitHub Pages)
 
-- **دامنه:** `vakilkhalili.ir` و `www.vakilkhalili.ir` در زون لیارا (ns1/ns2.liara.zone) هستند و
-  در پنل لیارا به اپ `nan-tart` وصل‌اند؛ گواهی SSL آن‌ها را لیارا صادر می‌کند.
-- **ریدایرکت:** `halehkhalili.ir` هم در پنل لیارا به اپ `nan-tart` وصل است و با کد ۳۰۱ به
-  `https://vakilkhalili.ir/` می‌رود.
-- **ساختار:** در اپ `nan-tart`، هر سایت استاتیک یک پوشه و یک بلوک `server_name` جدا دارد
-  (`nginx.conf`)؛ سایت وکیل از پوشه‌ی `vakil/` سرو می‌شود.
+- **دامنه:** `vakilkhalili.ir` با رکوردهای A/AAAA گیت‌هاب و `www` با CNAME به
+  `128yahyapour-byte.github.io` (زون DNS روی Cloudflare، هر دو رکورد DNS-only تا گواهی
+  گیت‌هاب صادر شود).
+- **ریدایرکت:** `halehkhalili.ir` باید به `https://vakilkhalili.ir/` برود؛ اگر به لیارا
+  اشاره می‌کند، در Cloudflare با Redirect Rule جایگزین شود.
+- **تنظیم‌های گیت‌هاب:** Settings → Pages: منبع `main` / ریشه، دامنه‌ی سفارشی
+  `vakilkhalili.ir` و «Enforce HTTPS» روشن.
 
 ---
 

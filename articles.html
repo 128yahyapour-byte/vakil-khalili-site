@@ -179,6 +179,7 @@
     </a>
     <div class="vk-header__actions">
       <a class="vk-header__nav" href="articles.html" aria-current="page">مقالات قانونی</a>
+      <a class="vk-header__nav" href="ghanoon-archive.html">آرشیو ماده‌ها</a>
       <a class="vk-btn vk-btn--gold" href="tel:+989151195197">تماس تلفنی</a>
     </div>
   </div>
@@ -216,6 +217,27 @@
     </div>
   </section>
 
+  <section class="vk-section vk-filter" id="articles-filter" aria-label="جستجو و فیلتر مقاله‌ها">
+    <div class="vk-wrap">
+      <div class="vk-filter__bar" data-vk-filter hidden>
+        <div class="vk-filter__search">
+          <label class="vk-filter__label" for="articles-search">جستجو در راهنماها و ماده‌های قانونی</label>
+          <input class="vk-filter__input" id="articles-search" type="search" placeholder="مثلاً مهریه، چک، تخلیه ملک…" autocomplete="off" data-vk-filter-input aria-controls="daily-posts-list guides-list">
+        </div>
+        <div class="vk-filter__chips" role="group" aria-label="فیلتر بر اساس دسته">
+          <button class="vk-chip" type="button" data-vk-filter-cat="all" aria-pressed="true">همه</button>
+          <button class="vk-chip" type="button" data-vk-filter-cat="khanevadeh" aria-pressed="false">خانواده</button>
+          <button class="vk-chip" type="button" data-vk-filter-cat="keifari" aria-pressed="false">کیفری</button>
+          <button class="vk-chip" type="button" data-vk-filter-cat="hoghoghi" aria-pressed="false">حقوقی و قراردادها</button>
+          <button class="vk-chip" type="button" data-vk-filter-cat="melki" aria-pressed="false">ملکی و ثبتی</button>
+        </div>
+        <p class="vk-filter__status" data-vk-filter-status aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- فیلتر و جستجوی زنده‌ی همین صفحه: با اسکریپت assets/js/main.js کار می‌کند -->
+
   <section class="vk-section" id="daily-posts">
     <div class="vk-wrap">
       <div class="vk-head vk-reveal">
@@ -225,9 +247,12 @@
           هر روز سه ماده از قوانین ایران انتخاب و منتشر می‌شود: متن ماده، توضیح به زبان ساده،
           یک مثال واقعی و پرسش‌های متداول. کارت‌های زیر همین مطالب‌اند.
         </p>
+        <p>
+          <a class="vk-link" href="ghanoon-archive.html">آرشیو همه‌ی ماده‌های قانونی به تفکیک دسته</a>
+        </p>
       </div>
 
-      <ul class="vk-cards">
+      <ul class="vk-cards" id="daily-posts-list">
         <!-- daily-posts:start -->
 		<li class="vk-card vk-reveal">
 			<h3>تصرف عدوانی ملک؛ مجازات و راه‌های شکایت</h3>
@@ -338,6 +363,11 @@
 		</li>
 		<!-- daily-posts:end -->
       </ul>
+
+      <div class="vk-more" data-vk-more="daily-posts-list" hidden>
+        <button class="vk-btn vk-btn--ghost" type="button" data-vk-more-btn>نمایش ماده‌های بیشتر</button>
+        <p class="vk-more__status" data-vk-more-status aria-live="polite"></p>
+      </div>
     </div>
   </section>
 
@@ -351,8 +381,8 @@
         </p>
       </div>
 
-      <ul class="vk-cards">
-        <li class="vk-card vk-reveal">
+      <ul class="vk-cards" id="guides-list">
+        <li class="vk-card vk-reveal" data-category="khanevadeh keifari hoghoghi melki">
           <h3>وکیل خانم در مشهد</h3>
           <p>
             راهنمای انتخاب وکیل زن در مشهد؛ تجربه‌ی دفتر در دعاوی خانواده، طلاق، مهریه، حضانت و
@@ -361,7 +391,7 @@
           <a class="vk-link" href="vakil-khan-mashhad.html">خواندن راهنمای وکیل خانم</a>
         </li>
 
-        <li class="vk-card vk-reveal">
+        <li class="vk-card vk-reveal" data-category="khanevadeh">
           <h3>وکیل خانواده در مشهد</h3>
           <p>
             طلاق توافقی و یک‌طرفه، مهریه، نفقه، حضانت و ملاقات فرزند و اموال مشترک؛ مسیر قانونی،
@@ -370,7 +400,7 @@
           <a class="vk-link" href="vakil-khanevadeh-mashhad.html">خواندن راهنمای وکیل خانواده</a>
         </li>
 
-        <li class="vk-card vk-reveal">
+        <li class="vk-card vk-reveal" data-category="keifari">
           <h3>وکیل کیفری در مشهد</h3>
           <p>
             دفاع در پرونده‌های چک و سفته، کلاهبرداری، خیانت در امانت، ضرب و جرح و حوادث رانندگی؛
@@ -379,7 +409,7 @@
           <a class="vk-link" href="vakil-keifari-mashhad.html">خواندن راهنمای وکیل کیفری</a>
         </li>
 
-        <li class="vk-card vk-reveal">
+        <li class="vk-card vk-reveal" data-category="hoghoghi">
           <h3>وکیل حقوقی و قراردادها در مشهد</h3>
           <p>
             مطالبه وجه، الزام به تنظیم سند، فسخ و ابطال قرارداد، مطالبه خسارت و دعاوی شرکت‌ها و
@@ -388,7 +418,7 @@
           <a class="vk-link" href="vakil-hoghoghi-mashhad.html">خواندن راهنمای وکیل حقوقی</a>
         </li>
 
-        <li class="vk-card vk-reveal">
+        <li class="vk-card vk-reveal" data-category="melki">
           <h3>وکیل ملکی و ثبتی در مشهد</h3>
           <p>
             الزام به تنظیم سند، خلع ید و تخلیه، مشارکت در ساخت، رهن و اجاره و دعاوی ثبتی؛ بررسی
@@ -428,6 +458,7 @@
   <div class="vk-wrap">
     <div class="vk-footer__bottom" style="border-top:0;padding-top:0">
       <span>© <span data-vk-year>۱۴۰۴</span> دفتر وکالت خلیلی — تمامی حقوق محفوظ است.</span>
+      <a class="vk-footer__rss" href="rss.xml">فید RSS</a>
       <span>
         طراحی شده توسط
         <a class="vk-footer__credit" href="https://128y.ir/" target="_blank" rel="noopener">128Y</a>
@@ -436,6 +467,7 @@
   </div>
 </footer>
 
+<script type="application/json" id="daily-categories">{"qma-690-tasarruf":"keifari","qm-1133-talaq":"khanevadeh","qrm-2-ajarenameh":"melki","qm-337-bey":"hoghoghi","qma-616-ghatl":"keifari","qm-1101-mahr-faskh":"khanevadeh","qth-117-khale-yad":"melki","qm-249-elzam":"hoghoghi","qma-614-zarb":"keifari","qm-1092-nisf-mahr":"khanevadeh","qth-22-sand":"melki","qm-219-lozoom":"hoghoghi","qma-740-kolahbordari":"keifari","qm-1085-mohralsaiqa":"khanevadeh","qm-10-azadi":"hoghoghi","qth-46-47-48-sabt":"melki","qma-674-kheyanat":"keifari","qm-1082-mehr":"khanevadeh"}</script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

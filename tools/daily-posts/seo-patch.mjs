@@ -94,15 +94,25 @@ let articlesHtml = fs.readFileSync(articlesFile, "utf8");
 const start = articlesHtml.indexOf(START);
 const end = articlesHtml.indexOf(END);
 if (start !== -1 && end !== -1) {
+  const INDEX_BATCH = 12;
+  const categoryOf = (slug) => queue.find((entry) => entry.slug === slug)?.category || "";
+  const categories = {};
   const cards = [...published.posts]
     .reverse()
-    .slice(0, 36)
-    .map((post) => {
+    .map((post, index) => {
       const label = post.article ? `${esc(post.article)}: ` : "";
-      return `\t\t<li class="vk-card vk-reveal">\n\t\t\t<h3>${esc(post.title)}</h3>\n\t\t\t<p>${esc(post.summary)}</p>\n\t\t\t<a class="vk-link" href="ghanoon/${post.slug}.html">${label}${esc(post.title)}</a>\n\t\t</li>`;
+      const more = index >= INDEX_BATCH ? " vk-card--more" : "";
+      const category = categoryOf(post.slug);
+      if (category) categories[post.slug] = category;
+      const catAttr = category ? ` data-category="${category}"` : "";
+      return `\t\t<li class="vk-card vk-reveal${more}"${catAttr}>\n\t\t\t<h3>${esc(post.title)}</h3>\n\t\t\t<p>${esc(post.summary)}</p>\n\t\t\t<a class="vk-link" href="ghanoon/${post.slug}.html">${label}${esc(post.title)}</a>\n\t\t</li>`;
     })
     .join("\n\n");
-  const next = articlesHtml.slice(0, start) + `${START}\n${cards}\n\t\t${END}` + articlesHtml.slice(end + END.length);
+  let next = articlesHtml.slice(0, start) + `${START}\n${cards}\n\t\t${END}` + articlesHtml.slice(end + END.length);
+  next = next.replace(
+    /(<script type="application\/json" id="daily-categories">)[\s\S]*?(<\/script>)/,
+    `$1${JSON.stringify(categories)}$2`
+  );
   if (next !== articlesHtml) {
     fs.writeFileSync(articlesFile, next);
     console.log("✔ لنگرنام کارت‌های articles.html به‌روز شد.");

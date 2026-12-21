@@ -1,7 +1,7 @@
 name: بازبینی تکمیلی مطلب‌های موجود
 
 # اجرای دستی: بازبینی دو‌پاسه‌ی مطلب‌های فهرست‌شده در
-# tools/daily-posts/review-queue.json (بدون تولید مطلب تازه) + انتشار روی لیارا.
+# tools/daily-posts/review-queue.json (بدون تولید مطلب تازه)؛ انتشار با push روی GitHub Pages انجام می‌شود.
 on:
   workflow_dispatch: {}
 
@@ -37,13 +37,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A ghanoon articles.html sitemap.xml tools/daily-posts
+          git add -A ghanoon ghanoon-archive.html articles.html sitemap.xml rss.xml vakil-*.html tools/daily-posts
           git commit -m "بازبینی تکمیلی مطلب‌های موجود" || echo "nothing to commit"
           git pull --rebase origin main || true
           git push
 
-      - name: انتشار روی لیارا
-        env:
-          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
-          SYNC_MESSAGE: "بازبینی تکمیلی مطلب‌های موجود"
-        run: bash tools/daily-posts/sync-nantart.sh

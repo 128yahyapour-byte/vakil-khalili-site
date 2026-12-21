@@ -11,7 +11,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderPage, updateArticlesIndex, updateSitemap, isoDate, faDate } from "../daily-posts/generate.mjs";
+import { renderPage, updateArticlesIndex, updateSitemap, updateRss, isoDate, faDate } from "../daily-posts/generate.mjs";
+import { updateRelated } from "../daily-posts/related.mjs";
+import { updateArchive } from "../daily-posts/archive.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -82,6 +84,9 @@ for (const slug of slugs) {
 if (rebuilt) {
   fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(published, null, 2));
   updateArticlesIndex(published.posts);
+  updateRss(published.posts, today);
+  updateRelated();
+  updateArchive();
 }
 console.log(`بازسازی صفحه‌ها تمام شد: ${rebuilt} از ${slugs.length}`);
 if (!rebuilt && args.length) process.exit(1);

@@ -237,6 +237,293 @@
     }
   }
 
+  /* ---------- فهرست ماده‌های قانونی: نمایش تدریجی با دکمه‌ی «بیشتر» ---------- */
+
+  var MORE_BATCH = 12; // هم‌راستا با INDEX_BATCH در tools/daily-posts/generate.mjs
+  var moreLists = [];
+
+  [].slice.call(doc.querySelectorAll("[data-vk-more]")).forEach(function (wrap) {
+    var list = doc.getElementById(wrap.getAttribute("data-vk-more"));
+    var button = wrap.querySelector("[data-vk-more-btn]");
+    var status = wrap.querySelector("[data-vk-more-status]");
+    if (!list || !button) return;
+
+    var cards = [].slice.call(list.querySelectorAll(".vk-card"));
+
+    /* کارت‌های بعد از دسته‌ی اول فقط با جاوااسکریپت پنهان می‌شوند؛ بدون آن همه دیده می‌شوند */
+    cards.forEach(function (card, index) {
+      if (index >= MORE_BATCH) card.classList.add("vk-card--more");
+    });
+
+    if (!list.querySelector(".vk-card--more")) return;
+
+    function faCount(value) {
+      try {
+        return value.toLocaleString("fa-IR");
+      } catch (error) {
+        return String(value);
+      }
+    }
+
+    function updateMore() {
+      var remaining = list.querySelectorAll(".vk-card--more").length;
+      var shown = cards.length - remaining;
+      if (status) {
+        status.textContent =
+          "نمایش " + faCount(shown) + " از " + faCount(cards.length) + " ماده";
+        status.hidden = remaining === 0;
+      }
+      button.hidden = remaining === 0;
+    }
+
+    button.addEventListener("click", function () {
+      var next = [].slice.call(list.querySelectorAll(".vk-card--more")).slice(0, MORE_BATCH);
+      next.forEach(function (card) {
+        card.classList.remove("vk-card--more");
+        if (revealObserver) revealObserver.observe(card);
+      });
+      updateMore();
+      if (button.hidden && next.length) {
+        var link = next[0].querySelector("a");
+        if (link) link.focus();
+      }
+    });
+
+    wrap.hidden = false;
+    updateMore();
+    moreLists.push({ wrap: wrap, update: updateMore });
+  });
+
+  /* ---------- جستجو و فیلتر مقاله‌ها: راهنماها و ماده‌های قانونی ---------- */
+
+  var filterBar = doc.querySelector("[data-vk-filter]");
+
+  if (filterBar) {
+    var filterInput = filterBar.querySelector("[data-vk-filter-input]");
+    var filterChips = [].slice.call(filterBar.querySelectorAll("[data-vk-filter-cat]"));
+    var filterStatus = filterBar.querySelector("[data-vk-filter-status]");
+    var filterSections = ["daily-posts", "guides"]
+      .map(function (id) { return doc.getElementById(id); })
+      .filter(function (section) { return !!section; });
+
+    function normalizeFa(text) {
+      return String(text || "")
+        .toLowerCase()
+        .replace(/[يى]/g, "ی")
+        .replace(/ك/g, "ک")
+        .replace(/[ةۀ]/g, "ه")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); })
+        .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+        .replace(/[\u064B-\u065F\u0670]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function faNumber(value) {
+      try {
+        return value.toLocaleString("fa-IR");
+      } catch (error) {
+        return String(value);
+      }
+    }
+
+    var dailyCategories = {};
+    var categoryData = doc.getElementById("daily-categories");
+
+    if (categoryData) {
+      try {
+        dailyCategories = JSON.parse(categoryData.textContent || "{}") || {};
+      } catch (error) {
+        dailyCategories = {};
+      }
+    }
+
+    function slugOf(card) {
+      var link = card.querySelector('a[href*="ghanoon/"]');
+      if (!link) return "";
+      var href = link.getAttribute("href") || "";
+      return href.slice(href.lastIndexOf("/") + 1).replace(/\.html$/, "");
+    }
+
+    var filterCards = [].slice.call(
+      doc.querySelectorAll("#daily-posts-list .vk-card, #guides-list .vk-card")
+    ).map(function (card) {
+      var rawCategory = card.getAttribute("data-category") || dailyCategories[slugOf(card)] || "";
+      return {
+        card: card,
+        section: card.closest ? card.closest("section") : null,
+        cats: rawCategory.split(/\s+/).filter(Boolean),
+        text: normalizeFa(card.textContent)
+      };
+    });
+
+    var activeCategory = "all";
+
+    function applyFilter() {
+      var tokens = normalizeFa(filterInput ? filterInput.value : "").split(" ").filter(Boolean);
+      var active = tokens.length > 0 || activeCategory !== "all";
+      var matches = 0;
+      var hits = {};
+
+      filterCards.forEach(function (entry) {
+        var sameCategory =
+          activeCategory === "all" || entry.cats.indexOf(activeCategory) !== -1;
+        var sameText = tokens.every(function (token) {
+          return entry.text.indexOf(token) !== -1;
+        });
+        var hit = sameCategory && sameText;
+
+        entry.card.classList.toggle("vk-card--filter-out", !hit);
+        entry.card.classList.toggle("vk-card--filter-open", hit && active);
+        if (hit && active) entry.card.classList.add("is-in");
+
+        if (hit) {
+          matches += 1;
+          if (entry.section) hits[entry.section.id] = true;
+        }
+      });
+
+      filterSections.forEach(function (section) {
+        section.hidden = active && !hits[section.id];
+      });
+
+      moreLists.forEach(function (item) {
+        item.wrap.hidden = active;
+        if (!active) item.update();
+      });
+
+      if (filterStatus) {
+        filterStatus.hidden = !active;
+        if (!active) {
+          filterStatus.textContent = "";
+        } else if (matches) {
+          filterStatus.textContent = faNumber(matches) + " نتیجه پیدا شد";
+        } else {
+          filterStatus.textContent =
+            "موردی با این جستجو پیدا نشد؛ عبارت دیگری را امتحان کنید.";
+        }
+      }
+    }
+
+    filterChips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        activeCategory = chip.getAttribute("data-vk-filter-cat") || "all";
+        filterChips.forEach(function (other) {
+          other.setAttribute("aria-pressed", other === chip ? "true" : "false");
+        });
+        applyFilter();
+      });
+    });
+
+    if (filterInput) {
+      filterInput.addEventListener("input", applyFilter);
+      filterInput.addEventListener("search", applyFilter);
+    }
+
+    filterBar.hidden = false;
+    applyFilter();
+  }
+
+  /* ---------- فهرست مطالب: اسکرول نرم و مشخص کردن بخش جاری ---------- */
+
+  [].slice.call(doc.querySelectorAll(".vk-toc")).forEach(function (toc) {
+    var links = [].slice.call(toc.querySelectorAll('a[href^="#"]'));
+    if (!links.length) return;
+
+    var sections = links
+      .map(function (link) {
+        return doc.getElementById(link.getAttribute("href").slice(1));
+      })
+      .filter(function (el) { return el; });
+
+    function paintToc() {
+      var current = null;
+      sections.forEach(function (section) {
+        if (section.getBoundingClientRect().top <= 120) current = section;
+      });
+      links.forEach(function (link) {
+        var on = current && link.getAttribute("href") === "#" + current.id;
+        if (on) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
+
+    var tocQueued = false;
+    function queueToc() {
+      if (tocQueued) return;
+      tocQueued = true;
+      window.requestAnimationFrame(function () {
+        tocQueued = false;
+        paintToc();
+      });
+    }
+
+    links.forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        var id = link.getAttribute("href").slice(1);
+        var target = doc.getElementById(id);
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        if (history.pushState) history.pushState(null, "", "#" + id);
+      });
+    });
+
+    window.addEventListener("scroll", queueToc, { passive: true });
+    window.addEventListener("resize", queueToc);
+    paintToc();
+  });
+
+  /* ---------- دکمه‌های اشتراک‌گذاری: کپی لینک با پیام چند ثانیه‌ای ---------- */
+
+  [].slice.call(doc.querySelectorAll('[data-vk-share="copy"]')).forEach(function (button) {
+    var label = button.getAttribute("data-vk-share-label") || "لینک کپی شد";
+    var original = button.textContent;
+    var timer = null;
+
+    function showCopied() {
+      button.textContent = label;
+      button.classList.add("is-copied");
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(function () {
+        button.textContent = original;
+        button.classList.remove("is-copied");
+        timer = null;
+      }, 2500);
+    }
+
+    function fallbackCopy(text) {
+      var field = doc.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.top = "-1000px";
+      field.style.opacity = "0";
+      doc.body.appendChild(field);
+      field.select();
+      var ok = false;
+      try {
+        ok = doc.execCommand("copy");
+      } catch (error) {
+        ok = false;
+      }
+      doc.body.removeChild(field);
+      if (ok) showCopied();
+    }
+
+    button.addEventListener("click", function () {
+      var text = button.getAttribute("data-vk-share-url") || window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopied, function () {
+          fallbackCopy(text);
+        });
+      } else {
+        fallbackCopy(text);
+      }
+    });
+  });
+
   /* ---------- فرم درخواست مشاوره: ساخت متن و ارسال با واتساپ یا تلگرام ---------- */
 
   var consultForm = doc.getElementById("consult-form");

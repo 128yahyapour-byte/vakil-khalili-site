@@ -8,13 +8,15 @@
  *   generate [n]      تولید n مطلب تازه از صف + ساخت تصویر اولیه
  *   review [slug…]    بازبینی هوشمند متن صفحه‌ها (پیش‌فرض: فهرست review-queue.json)
  *   seo               ترمیم سئوی صفحه‌های مطلب (seo-patch.mjs)
+ *   related           مطالب مرتبط دوطرفه در صفحه‌های ماده و راهنما (related.mjs)
+ *   archive           بازسازی آرشیو دسته‌بندی‌شده‌ی ماده‌ها (archive.mjs)
  *   rebuild [slug…]   بازسازی صفحه‌های ghanoon/ از روی posts/*.json
+ *   instagram [publish] [slug…]  ساخت اسلایدهای کاروسل اینستاگرام و انتشار در پیج
  *   (هر چیز دیگر)     عیناً با bash اجرا می‌شود؛ مثال: ls ghanoon | wc -l
  *
  * متغیرها:
- *   AGENT_COMMIT=1|0  کامیت و پوش تغییرات (پیش‌فرض ۱)
- *   AGENT_DEPLOY=1|0  همگام‌سازی و انتشار روی لیارا (پیش‌فرض ۰)
- *   AGENT_MESSAGE     پیام کامیت و همگام‌سازی
+ *   AGENT_COMMIT=1|0  کامیت و پوش تغییرات (پیش‌فرض ۱)؛ انتشار با GitHub Pages خودکار است
+ *   AGENT_MESSAGE     پیام کامیت
  *
  * گزارش‌های status و check در tools/agent/last-report.md نوشته و همیشه کامیت می‌شوند
  * تا عامل (agent) بتواند آن‌ها را بخواند.
@@ -30,7 +32,6 @@ const DAILY = path.join(ROOT, "tools", "daily-posts");
 const REPORT = path.join(DIR, "last-report.md");
 
 const COMMIT = process.env.AGENT_COMMIT !== "0";
-const DEPLOY = process.env.AGENT_DEPLOY === "1";
 const MESSAGE = (process.env.AGENT_MESSAGE || "").trim();
 
 const ARG_CMD = process.argv.slice(2).join(" ").trim();
@@ -171,10 +172,27 @@ function statusLines() {
 
   L.push("## کلیدها و تنظیم‌ها");
   L.push(`- FREEMODEL_API_KEY: ${process.env.FREEMODEL_API_KEY ? "✔ تنظیم شده" : "— تنظیم نشده"}`);
-  L.push(`- NAN_TART_PAT: ${process.env.NAN_TART_PAT ? "✔ تنظیم شده" : "— تنظیم نشده"}`);
+  L.push(
+    `- میزبانی: GitHub Pages (دامنه vakilkhalili.ir از فایل CNAME) — هر push روی main منتشر می‌شود`
+  );
   L.push(
     `- CLOUDFLARE_API_TOKEN: ${process.env.CLOUDFLARE_API_TOKEN ? "✔" : "—"} — CLOUDFLARE_ACCOUNT_ID: ${
       process.env.CLOUDFLARE_ACCOUNT_ID ? "✔" : "—"
+    }`
+  );
+  L.push(
+    `- IG_USER_ID: ${process.env.IG_USER_ID ? "✔ تنظیم شده" : "— تنظیم نشده"} — IG_ACCESS_TOKEN: ${
+      process.env.IG_ACCESS_TOKEN ? "✔ تنظیم شده" : "— تنظیم نشده"
+    }`
+  );
+
+  const igState = readJson(path.join(DAILY, "instagram-published.json"), { posts: [] });
+  const igList = Array.isArray(igState.posts) ? igState.posts : [];
+  const igPending = readJson(path.join(DAILY, "instagram-pending.json"), []);
+  const igPendingList = Array.isArray(igPending) ? igPending.map((i) => i.slug) : [];
+  L.push(
+    `- اینستاگرام: ${igList.length} کاروسل منتشرشده — در انتظار انتشار: ${igPendingList.length}${
+      igPendingList.length ? ` — ${igPendingList.join("، ")}` : ""
     }`
   );
   L.push(
@@ -218,8 +236,30 @@ function doSeo() {
   return runAll([["node", [path.join(DAILY, "seo-patch.mjs")], {}]]);
 }
 
+function doRelated() {
+  return runAll([["node", [path.join(DAILY, "related.mjs")], {}]]);
+}
+
+function doArchive() {
+  return runAll([["node", [path.join(DAILY, "archive.mjs")], {}]]);
+}
+
 function doRebuild(cmdArgs) {
   return runAll([["node", [path.join(DIR, "rebuild-pages.mjs"), ...cmdArgs.filter(Boolean)], {}]]);
+}
+
+/** ساخت اسلایدهای اینستاگرام (و با publish، انتشار کاروسل در پیج). */
+function doInstagram(cmdArgs) {
+  const rest = cmdArgs.filter(Boolean);
+  const publish = rest.includes("publish");
+  const slugs = rest.filter((a) => a !== "publish");
+  const slidesEnv = slugs.length ? { INSTAGRAM_SLUGS: slugs.join(",") } : {};
+  const steps = [["python", [path.join(DAILY, "render-instagram.py")], slidesEnv]];
+  if (publish) {
+    // تصویرها باید کمی بعد از push روی دامنه در دسترس باشند؛ instagram.mjs خودش صبر می‌کند.
+    steps.push(["node", [path.join(DAILY, "instagram.mjs")], {}]);
+  }
+  return runAll(steps);
 }
 
 /** دستور آزاد: عیناً با bash اجرا می‌شود (با دسترسی به secret‌ها). */
@@ -296,12 +336,6 @@ function commitAndPush(message, onlyReport = false) {
   return true;
 }
 
-function deploy() {
-  return runStep("bash", [path.join(DAILY, "sync-nantart.sh")], {
-    SYNC_MESSAGE: MESSAGE || "انتشار با دستور عامل",
-  });
-}
-
 function printHelp() {
   console.log(
     [
@@ -311,10 +345,13 @@ function printHelp() {
       "  generate [n]     تولید n مطلب تازه از صف + تصویر اولیه (پیش‌فرض ۳)",
       "  review [slug…]   بازبینی هوشمند متن صفحه‌ها",
       "  seo              ترمیم سئوی صفحه‌های مطلب (seo-patch.mjs)",
+      "  related          مطالب مرتبط دوطرفه در صفحه‌های ماده و راهنما (related.mjs)",
+      "  archive          بازسازی آرشیو دسته‌بندی‌شده‌ی ماده‌ها (archive.mjs)",
       "  rebuild [slug…]  بازسازی صفحه‌های ghanoon/ از روی posts/*.json",
+      "  instagram [publish] [slug…]  اسلایدهای کاروسل اینستاگرام (با publish: انتشار در پیج)",
       "  <bash>           هر دستور دیگری عیناً با bash اجرا می‌شود",
       "",
-      "متغیرها: AGENT_COMMIT=1|0، AGENT_DEPLOY=1|0، AGENT_MESSAGE=…",
+      "متغیرها: AGENT_COMMIT=1|0، AGENT_MESSAGE=…",
     ].join("\n")
   );
 }
@@ -343,9 +380,18 @@ if (["help", "-h", "--help"].includes(name)) {
 } else if (name === "seo") {
   defaultMessage = "ترمیم سئوی مطلب‌ها (دستور عامل)";
   code = doSeo();
+} else if (name === "related") {
+  defaultMessage = "مطالب مرتبط دوطرفه (دستور عامل)";
+  code = doRelated();
+} else if (name === "archive") {
+  defaultMessage = "بازسازی آرشیو دسته‌بندی‌شده‌ی ماده‌ها (دستور عامل)";
+  code = doArchive();
 } else if (name === "rebuild") {
   defaultMessage = "بازسازی صفحه‌های ماده‌ها (دستور عامل)";
   code = doRebuild(args);
+} else if (name === "instagram") {
+  defaultMessage = "اسلایدهای کاروسل اینستاگرام";
+  code = doInstagram(args);
 } else {
   defaultMessage = "تغییرات دستور عامل";
   code = doRaw();
@@ -361,15 +407,6 @@ if (REPORT_PRESETS.has(name)) {
     if (!commitAndPush(finalMessage, false)) code = 1;
   } else {
     console.log("دستور با خطا تمام شد؛ تغییری کامیت نشد.");
-  }
-}
-
-if (DEPLOY) {
-  if (code === 0) {
-    const deployed = deploy();
-    if (deployed !== 0) code = deployed;
-  } else {
-    console.log("دستور با خطا تمام شد؛ انتشاری انجام نشد.");
   }
 }
 

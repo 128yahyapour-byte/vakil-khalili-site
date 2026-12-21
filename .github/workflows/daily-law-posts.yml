@@ -1,7 +1,8 @@
 name: مطلب روزانه ماده‌های قانونی
 
-# هر روز ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی): تولید سه ماده → انتشار اولیه روی لیارا →
-# ۱۰ دقیقه بعد بازبینی دو‌پاسه‌ی متن صفحه‌ی زنده → انتشار نهایی.
+# هر روز ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی): تولید سه ماده → بازبینی دو‌پاسه‌ی متن روی نسخه‌ی زنده →
+# انتشار نهایی → ساخت اسلایدهای کاروسل و انتشارشان در اینستاگرام (با secret های IG_USER_ID و IG_ACCESS_TOKEN).
+# میزبانی فقط GitHub Pages است: هر push روی main، دامنه vakilkhalili.ir را خودکار به‌روز می‌کند.
 # اجرای دستی: تب Actions همین workflow → Run workflow
 on:
   schedule:
@@ -43,17 +44,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ghanoon articles.html sitemap.xml tools/daily-posts
+          git add ghanoon ghanoon-archive.html articles.html sitemap.xml rss.xml vakil-*.html tools/daily-posts
           if [ -d assets/img/ghanoon ]; then git add assets/img/ghanoon; fi
           git commit -m "مطلب روزانه ماده‌های قانونی: سه ماده با تصویر" || echo "nothing to commit"
           git pull --rebase origin main || true
           git push
-
-      - name: انتشار اولیه روی لیارا
-        env:
-          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
-          SYNC_MESSAGE: "انتشار اولیه مطلب روزانه"
-        run: bash tools/daily-posts/sync-nantart.sh
 
   review-and-art:
     needs: generate
@@ -82,13 +77,48 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A ghanoon articles.html sitemap.xml tools/daily-posts
+          git add -A ghanoon ghanoon-archive.html articles.html sitemap.xml rss.xml vakil-*.html tools/daily-posts
           git commit -m "بازبینی دو‌پاسه متن مطلب‌های امروز" || echo "nothing to commit"
           git pull --rebase origin main || true
           git push
 
-      - name: انتشار نهایی روی لیارا
+      - name: ساخت اسلایدهای کاروسل اینستاگرام
+        id: ig_slides
+        run: |
+          pip install --quiet pillow arabic-reshaper python-bidi
+          rm -rf assets/img/instagram
+          python tools/daily-posts/render-instagram.py
+          if [ -d assets/img/instagram ] && [ -n "$(ls -A assets/img/instagram 2>/dev/null)" ]; then
+            echo "made=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "made=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit اسلایدهای اینستاگرام
+        if: steps.ig_slides.outputs.made == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/img/instagram tools/daily-posts/instagram-pending.json
+          git commit -m "اسلایدهای کاروسل اینستاگرام مطلب‌های امروز" || echo "nothing to commit"
+          git pull --rebase origin main || true
+          git push || true
+
+      - name: انتشار کاروسل در اینستاگرام
+        id: ig_post
+        if: steps.ig_slides.outputs.made == '1'
         env:
-          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
-          SYNC_MESSAGE: "بازبینی متن مطلب‌های روزانه"
-        run: bash tools/daily-posts/sync-nantart.sh
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_GRAPH_BASE: ${{ vars.IG_GRAPH_BASE }}
+        run: node tools/daily-posts/instagram.mjs
+
+      - name: Commit ثبت انتشار اینستاگرام
+        if: always() && steps.ig_post.outcome != 'skipped' && steps.ig_slides.outputs.made == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/daily-posts/instagram-published.json tools/daily-posts/instagram-pending.json || true
+          git commit -m "ثبت انتشار اینستاگرام مطلب‌های امروز" || echo "nothing to commit"
+          git pull --rebase origin main || true
+          git push || true

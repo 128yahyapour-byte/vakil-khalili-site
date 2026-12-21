@@ -8,6 +8,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { updateRelated } from "./related.mjs";
+import { updateArchive } from "./archive.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -356,6 +358,33 @@ export function renderPage(post, item, dateISO, dateFa, dateModifiedISO = dateIS
   </section>`
     : "";
 
+  /* فهرست مطالب از روی سرفصل‌های صفحه؛ بعد از تصویر هنری می‌آید */
+  const tocItems = [
+    { id: "law", label: `${item.article} ${item.law}` },
+    { id: "simple", label: "این ماده در عمل چه معنایی دارد؟" },
+    { id: "example", label: post.exampleTitle || "یک نمونه‌ی واقعی" },
+    { id: "faq", label: `سوال‌های پرتکرار درباره‌ی ${item.article}` },
+    { id: "related", label: "راهنماهای مرتبط در همین سایت" },
+    { id: "contact", label: `برای مشاوره درباره‌ی ${item.article}، وقت بگیرید` },
+  ];
+  const tocHtml = `
+  <nav class="vk-section vk-toc" id="toc" aria-label="فهرست مطالب">
+    <div class="vk-wrap">
+      <h2 class="vk-toc__title">فهرست مطالب</h2>
+      <ol class="vk-toc__list">
+${tocItems.map((t) => `        <li><a href="#${t.id}">${esc(t.label)}</a></li>`).join("\n")}
+      </ol>
+    </div>
+  </nav>`;
+
+  /* دکمه‌های اشتراک‌گذاری کنار عنوان؛ لینک‌ها نشانی کامل و canonical همان صفحه‌اند */
+  const shareUrl = encodeURIComponent(url);
+  const shareHtml = `<div class="vk-share" aria-label="اشتراک‌گذاری این مطلب">
+          <a class="vk-share__btn" href="https://wa.me/?text=${shareUrl}" target="_blank" rel="noopener" data-vk-share="whatsapp">واتساپ</a>
+          <a class="vk-share__btn" href="https://t.me/share/url?url=${shareUrl}" target="_blank" rel="noopener" data-vk-share="telegram">تلگرام</a>
+          <button class="vk-share__btn" type="button" data-vk-share="copy" data-vk-share-url="${url}" data-vk-share-label="لینک کپی شد">کپی لینک</button>
+        </div>`;
+
   return `<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -482,11 +511,12 @@ export function renderPage(post, item, dateISO, dateFa, dateModifiedISO = dateIS
           <a class="vk-btn vk-btn--gold" href="tel:+989151195197">مشاوره فوری: ۰۹۱۵۱۱۹۵۱۹۷</a>
           <a class="vk-btn vk-btn--ghost" href="#faq">پرسش‌های متداول</a>
         </div>
+        ${shareHtml}
       </div>
     </div>
   </section>
 
-  ${artFigureHtml}
+  ${artFigureHtml}${tocHtml}
   <section class="vk-section vk-section--navy" id="law">
     <div class="vk-wrap">
       <div class="vk-head vk-reveal">
@@ -618,6 +648,7 @@ ${faqHtml}
   <div class="vk-wrap">
     <div class="vk-footer__bottom" style="border-top:0;padding-top:0">
       <span>© <span data-vk-year>۱۴۰۴</span> دفتر وکالت خلیلی — تمامی حقوق محفوظ است.</span>
+      <a class="vk-footer__rss" href="../rss.xml">فید RSS</a>
       <span>
         طراحی شده توسط
         <a class="vk-footer__credit" href="https://128y.ir/" target="_blank" rel="noopener">128Y</a>
@@ -642,18 +673,30 @@ export function updateArticlesIndex(posts = published.posts, dateISO = isoDate(n
   const start = html.indexOf(START);
   const end = html.indexOf(END);
   if (start === -1 || end === -1) throw new Error("نشانه‌های daily-posts در articles.html پیدا نشد.");
+  // همه‌ی ماده‌های منتشرشده می‌آیند؛ ۱۲ کارت اول دیده می‌شوند و بقیه با دکمه‌ی
+  // «نمایش ماده‌های بیشتر» در assets/js/main.js باز می‌شوند (MORE_BATCH آن‌جا هم ۱۲ است).
+  const INDEX_BATCH = 12;
+  const categoryOf = (slug) => QUEUE.find((item) => item.slug === slug)?.category || "";
+  const categories = {};
   const cards = [...posts]
     .reverse()
-    .slice(0, 36)
-    .map(
-      (p) =>
-        `\t\t<li class="vk-card vk-reveal">\n\t\t\t<h3>${esc(p.title)}</h3>\n\t\t\t<p>${esc(p.summary)}</p>\n\t\t\t<a class="vk-link" href="ghanoon/${p.slug}.html">${esc(p.article ? `${p.article}: ` : "")}${esc(p.title)}</a>\n\t\t</li>`
-    )
+    .map((p, index) => {
+      const category = categoryOf(p.slug);
+      if (category) categories[p.slug] = category;
+      const more = index >= INDEX_BATCH ? " vk-card--more" : "";
+      const catAttr = category ? ` data-category="${category}"` : "";
+      return `\t\t<li class="vk-card vk-reveal${more}"${catAttr}>\n\t\t\t<h3>${esc(p.title)}</h3>\n\t\t\t<p>${esc(p.summary)}</p>\n\t\t\t<a class="vk-link" href="ghanoon/${p.slug}.html">${esc(p.article ? `${p.article}: ` : "")}${esc(p.title)}</a>\n\t\t</li>`;
+    })
     .join("\n\n");
   html =
     html.slice(0, start) +
     `${START}\n${cards}\n\t\t${END}` +
     html.slice(end + END.length);
+  // نقشه‌ی slug به دسته برای جستجو و فیلتر articles.html (پشتیبان کارت‌های بدون data-category)
+  html = html.replace(
+    /(<script type="application\/json" id="daily-categories">)[\s\S]*?(<\/script>)/,
+    `$1${JSON.stringify(categories)}$2`
+  );
   html = html.replace(/("dateModified":\s*")[^"]*(")/, `$1${dateISO}$2`);
   fs.writeFileSync(file, html);
   touchSitemap(`${SITE}/articles.html`, dateISO);
@@ -677,6 +720,69 @@ export function updateSitemap(slug, dateISO) {
   const entry = `\t<url>\n\t\t<loc>${loc}</loc>\n\t\t<lastmod>${dateISO}</lastmod>\n\t\t<changefreq>monthly</changefreq>\n\t\t<priority>0.6</priority>\n\t</url>\n`;
   xml = xml.replace("</urlset>", entry + "</urlset>");
   fs.writeFileSync(file, xml);
+}
+
+/* ---------- فید RSS مطالب روزانه ---------- */
+
+const RSS_TITLE = "دفتر وکالت خلیلی — ماده‌های قانونی به زبان ساده";
+const RSS_DESC =
+  "توضیح ساده و مثال واقعی ماده‌های قانون پرکاربرد، نوشته‌ی هاله خلیلی، وکیل پایه یک دادگستری در مشهد.";
+const RSS_LIMIT = 50;
+
+const xmlEsc = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
+const rfc822 = (iso) => {
+  const date = new Date(`${iso}T09:00:00+03:30`);
+  return Number.isNaN(date.getTime()) ? new Date().toUTCString() : date.toUTCString();
+};
+
+/** rss.xml ریشه را از روی مطالب منتشرشده می‌سازد؛ با هر مطلب تازه به‌روز می‌شود. */
+export function updateRss(posts = published.posts, dateISO = isoDate(new Date())) {
+  const items = posts
+    .map((post, index) => ({ post, index }))
+    .sort((a, b) => {
+      const byDate = String(b.post.date || "").localeCompare(String(a.post.date || ""));
+      return byDate !== 0 ? byDate : b.index - a.index;
+    })
+    .slice(0, RSS_LIMIT)
+    .map((entry) => entry.post);
+
+  const itemXml = items
+    .map((post) => {
+      const link = `${SITE}/ghanoon/${post.slug}.html`;
+      const title = post.article ? `${post.article}: ${post.title}` : post.title;
+      return [
+        "    <item>",
+        `      <title>${xmlEsc(title)}</title>`,
+        `      <link>${link}</link>`,
+        `      <guid isPermaLink="true">${link}</guid>`,
+        `      <pubDate>${rfc822(post.date || dateISO)}</pubDate>`,
+        `      <description>${xmlEsc(post.summary || post.title)}</description>`,
+        "    </item>",
+      ].join("\n");
+    })
+    .join("\n");
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>${xmlEsc(RSS_TITLE)}</title>
+    <link>${SITE}/</link>
+    <atom:link href="${SITE}/rss.xml" rel="self" type="application/rss+xml" />
+    <description>${xmlEsc(RSS_DESC)}</description>
+    <language>fa</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+${itemXml}
+  </channel>
+</rss>
+`;
+  fs.writeFileSync(path.join(ROOT, "rss.xml"), xml);
+  touchSitemap(`${SITE}/rss.xml`, dateISO);
 }
 
 /* ---------- اجرا ---------- */
@@ -742,6 +848,9 @@ async function main() {
   published.lastRun = new Date().toISOString();
   fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(published, null, 2));
   updateArticlesIndex();
+  updateRss();
+  updateRelated();
+  updateArchive();
 
   const succeeded = next.length - failures;
   if (succeeded > 0) {

@@ -1,7 +1,7 @@
 name: ترمیم سئوی مطلب‌ها
 
 # اجرای دستی: اصلاح‌های سئوی یک‌باره و idempotent روی صفحه‌های مطلب
-# (لینک هدر، اسکیمای Article، لینک‌سازی هم‌دسته، لنگرنام فهرست) + انتشار روی لیارا
+# (لینک هدر، اسکیمای Article، لینک‌سازی هم‌دسته، لنگرنام فهرست)؛ انتشار با push روی GitHub Pages انجام می‌شود.
 on:
   workflow_dispatch: {}
 
@@ -38,8 +38,3 @@ jobs:
           git commit -m "ترمیم سئو: لینک هدر، اسکیمای Article، لینک همدسته و لنگرنام کارت‌ها" || echo "nothing to commit"
           git push
 
-      - name: انتشار روی لیارا
-        env:
-          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
-          SYNC_MESSAGE: "ترمیم سئوی مطلب‌ها"
-        run: bash tools/daily-posts/sync-nantart.sh

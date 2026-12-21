@@ -544,6 +544,45 @@ h4 {
   transform: translateY(-2px);
 }
 
+/* دکمه‌های اشتراک‌گذاری صفحه‌های ماده */
+
+.vk-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vk-space-1);
+  margin-top: var(--vk-space-3);
+}
+
+.vk-share__btn {
+  display: inline-block;
+  padding: 6px 16px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--vk-text);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--vk-transition-fast), color var(--vk-transition-fast),
+    background var(--vk-transition-fast);
+}
+
+.vk-share__btn:hover,
+.vk-share__btn:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-share__btn.is-copied {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+  background: color-mix(in srgb, var(--vk-gold-300) 30%, transparent);
+}
+
 /* ---------- ۷. هیرو ---------- */
 
 .vk-hero {
@@ -979,6 +1018,129 @@ h4 {
 .vk-card--dark .vk-link:focus-visible {
   color: var(--vk-neutral-50);
   border-color: var(--vk-neutral-50);
+}
+
+/* کارت‌های بیشتر فهرست ماده‌ها: فقط با جاوااسکریپت پنهان می‌شوند */
+.vk-js .vk-card--more {
+  display: none;
+}
+
+/* با فیلتر یا جستجوی فعال، کارت‌های منطبق — حتی در دسته‌ی «بیشتر» — دیده می‌شوند */
+.vk-js .vk-card--more.vk-card--filter-open {
+  display: grid;
+}
+
+.vk-js .vk-card--filter-out {
+  display: none;
+}
+
+.vk-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vk-space-1) var(--vk-space-2);
+  padding-top: var(--vk-space-3);
+}
+
+.vk-more[hidden],
+.vk-more [hidden] {
+  display: none;
+}
+
+.vk-more__status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--vk-text-muted);
+}
+
+/* ---------- جستجو و فیلتر مقاله‌ها ---------- */
+
+.vk-filter {
+  padding-block: 0 var(--vk-space-4);
+}
+
+.vk-filter__bar {
+  display: grid;
+  gap: var(--vk-space-2);
+}
+
+.vk-filter__bar[hidden] {
+  display: none;
+}
+
+.vk-filter__search {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.vk-filter__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text);
+}
+
+.vk-filter__input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--vk-text);
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  transition: border-color var(--vk-transition-fast);
+}
+
+.vk-filter__input:focus-visible {
+  border-color: var(--vk-accent);
+  outline-offset: 1px;
+}
+
+.vk-filter__input::placeholder {
+  color: var(--vk-text-muted);
+  opacity: 0.7;
+}
+
+.vk-filter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vk-space-1);
+}
+
+.vk-chip {
+  padding: 6px 16px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-text);
+  background: transparent;
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  cursor: pointer;
+  transition: background var(--vk-transition-fast), border-color var(--vk-transition-fast), color var(--vk-transition-fast);
+}
+
+.vk-chip:hover,
+.vk-chip:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-chip[aria-pressed="true"] {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-color: var(--vk-gold-600);
+}
+
+.vk-filter__status {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-filter__status[hidden] {
+  display: none;
 }
 
 /* ---------- ۱۲. درباره ---------- */
@@ -1882,6 +2044,104 @@ h4 {
   color: var(--vk-gold-300);
 }
 
+.vk-footer__rss {
+  color: var(--vk-gold-400);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color var(--vk-transition-fast);
+}
+
+.vk-footer__rss:hover,
+.vk-footer__rss:focus-visible {
+  color: var(--vk-gold-300);
+}
+
+/* ---------- آرشیو دسته‌بندی‌شده‌ی ماده‌ها ---------- */
+
+.vk-archive__tabs {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--vk-bg) 92%, transparent);
+  border-bottom: 1px solid var(--vk-border);
+  backdrop-filter: blur(8px);
+}
+
+.vk-archive__tabs-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vk-space-1);
+  padding-block: var(--vk-space-2);
+}
+
+.vk-archive__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--vk-text);
+  text-decoration: none;
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  transition: background var(--vk-transition-fast), border-color var(--vk-transition-fast), color var(--vk-transition-fast);
+}
+
+.vk-archive__tab:hover,
+.vk-archive__tab:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-archive__count {
+  min-width: 24px;
+  padding: 2px 8px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-radius: var(--vk-radius-pill);
+}
+
+.vk-section[id^="daste-"] {
+  scroll-margin-top: 88px;
+}
+
+.vk-archive__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--vk-border);
+}
+
+.vk-archive__item {
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-archive__item a {
+  display: block;
+  padding: var(--vk-space-2) 0;
+  color: var(--vk-text);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color var(--vk-transition-fast);
+}
+
+.vk-archive__item a strong {
+  color: var(--vk-accent);
+}
+
+.vk-archive__item a:hover,
+.vk-archive__item a:focus-visible {
+  color: var(--vk-accent-strong);
+}
+
+.vk-archive__more {
+  margin-top: var(--vk-space-3);
+}
+
 /* ---------- ۲۰. سازگاری با الگوهای وردپرس ---------- */
 
 .vk-portrait {
@@ -2179,6 +2439,438 @@ h4 {
 
   .vk-cta__actions {
     justify-content: center;
+  }
+}
+
+/* فهرست مطالب صفحه‌های ماده (ghanoon) */
+
+.vk-toc {
+  padding-block: var(--vk-space-3);
+  border-bottom: 1px solid var(--vk-border);
+  background: var(--vk-bg);
+}
+
+.vk-toc__title {
+  margin: 0 0 var(--vk-space-1);
+  font-size: 1rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-toc__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2px 0;
+  font-size: 0.9375rem;
+}
+
+.vk-toc__list a {
+  display: block;
+  padding-block: 4px;
+  color: var(--vk-text);
+  text-decoration: none;
+  transition: color var(--vk-transition-fast);
+}
+
+.vk-toc__list a:hover,
+.vk-toc__list a:focus-visible,
+.vk-toc__list a[aria-current="true"] {
+  color: var(--vk-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* مقصد پرش هر بخش، بدون پنهان شدن زیر لبه‌ی بالا */
+#law,
+#simple,
+#example,
+#faq,
+#related,
+#contact {
+  scroll-margin-top: var(--vk-space-3);
+}
+
+@media (min-width: 640px) {
+  .vk-toc__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--vk-space-3);
+  }
+}
+
+@media (min-width: 980px) {
+  .vk-toc__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ماشین‌حساب‌های حقوقی (mashinhesab) */
+
+.vk-calc {
+  --vk-form-error: #9c4a33;
+
+  padding: var(--vk-space-3);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-top: 3px solid var(--vk-gold-500);
+  border-radius: var(--vk-radius-md);
+  box-shadow: var(--vk-shadow-sm);
+}
+
+@media (prefers-color-scheme: dark) {
+  .vk-calc {
+    --vk-form-error: #f2b9a4;
+  }
+}
+
+.vk-calc h2 {
+  margin: 0 0 var(--vk-space-1);
+  font-size: clamp(1.375rem, 2.6vw, 1.777rem);
+  color: var(--vk-text);
+}
+
+.vk-calc__intro {
+  margin: 0 0 var(--vk-space-2);
+  font-size: 0.9375rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-calc .vk-form {
+  margin-top: var(--vk-space-2);
+}
+
+.vk-field__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text);
+}
+
+.vk-field__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--vk-space-1);
+}
+
+.vk-field__pair > div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.vk-field__pair label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+}
+
+.vk-calc .vk-form__actions .vk-btn {
+  min-width: 9rem;
+}
+
+.vk-calc__result {
+  margin-top: var(--vk-space-3);
+  padding: var(--vk-space-2) var(--vk-space-1);
+  background: color-mix(in srgb, var(--vk-gold-500) 10%, var(--vk-surface));
+  border: 1px solid var(--vk-border-inverse);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-calc__result[hidden] {
+  display: none;
+}
+
+.vk-calc__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.vk-calc__table th {
+  padding-bottom: var(--vk-space-1);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+  text-align: center;
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-calc__table td {
+  padding-top: var(--vk-space-1);
+  font-family: var(--vk-font-display);
+  font-size: clamp(0.95rem, 3.4vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--vk-text);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.vk-calc__note {
+  margin: var(--vk-space-1) 0 0;
+  font-size: 0.8125rem;
+  color: var(--vk-text-muted);
+  text-align: center;
+}
+
+.vk-calc__formula {
+  margin: var(--vk-space-3) 0 0;
+  padding-top: var(--vk-space-2);
+  border-top: 1px dashed var(--vk-border);
+  font-size: 0.875rem;
+  color: var(--vk-text);
+}
+
+.vk-calc__formula strong {
+  color: var(--vk-accent-strong);
+}
+
+/* هزینه‌ی دادرسی (ماشین‌حساب) */
+
+.vk-calc .vk-fees__stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--vk-space-1);
+}
+
+.vk-calc .vk-fees__stage {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.vk-calc .vk-fees__stage input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.vk-calc .vk-fees__stage span {
+  display: block;
+  padding: 10px 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--vk-text);
+  background: transparent;
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  transition: background var(--vk-transition-fast), border-color var(--vk-transition-fast), color var(--vk-transition-fast);
+}
+
+.vk-calc .vk-fees__stage input:checked + span {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-color: var(--vk-gold-600);
+}
+
+.vk-calc .vk-fees__stage input:focus-visible + span {
+  outline: 2px solid var(--vk-accent);
+  outline-offset: 2px;
+}
+
+.vk-calc .vk-fees__check {
+  display: flex;
+  align-items: center;
+  gap: var(--vk-space-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-text);
+  cursor: pointer;
+}
+
+.vk-calc .vk-fees__check input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--vk-gold-600);
+}
+
+#fees-amount:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vk-calc__rows {
+  margin: 0;
+  padding: 0;
+}
+
+.vk-calc__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--vk-space-2);
+  align-items: baseline;
+  padding: var(--vk-space-1) 0;
+  border-bottom: 1px dashed var(--vk-border);
+}
+
+.vk-calc__row dt {
+  font-size: 0.875rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-calc__row dd {
+  margin: 0;
+  font-family: var(--vk-font-display);
+  font-size: clamp(0.95rem, 3vw, 1.25rem);
+  font-weight: 700;
+  color: var(--vk-text);
+}
+
+.vk-calc__row--total {
+  padding-top: var(--vk-space-2);
+  border-bottom: 0;
+}
+
+.vk-calc__row--total dt {
+  font-weight: 600;
+  color: var(--vk-text);
+}
+
+.vk-calc__row--total dd {
+  font-size: clamp(1.1rem, 4vw, 1.6rem);
+  color: var(--vk-accent-strong);
+}
+
+/* سهم‌الارث (ماشین‌حساب) */
+
+.vk-ers__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vk-space-1);
+}
+
+.vk-ers__counters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--vk-space-2);
+}
+
+.vk-ers__counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vk-space-1);
+  padding: 6px 10px;
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-ers__counter > span {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-text);
+}
+
+.vk-ers__stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vk-ers__stepper button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--vk-text);
+  background: transparent;
+  border: 1px solid var(--vk-border);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: border-color var(--vk-transition-fast), color var(--vk-transition-fast),
+    background var(--vk-transition-fast);
+}
+
+.vk-ers__stepper button:hover,
+.vk-ers__stepper button:focus-visible {
+  color: var(--vk-accent-strong);
+  border-color: var(--vk-accent);
+}
+
+.vk-ers__stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.vk-ers__stepper output {
+  min-width: 2ch;
+  font-family: var(--vk-font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--vk-text);
+}
+
+.vk-calc__table--shares {
+  table-layout: auto;
+}
+
+.vk-calc__table--shares th,
+.vk-calc__table--shares td {
+  padding-inline: 4px;
+  font-family: var(--vk-font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.7;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.vk-calc__table--shares thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+}
+
+.vk-calc__table--shares tbody th,
+.vk-calc__table--shares tbody td {
+  padding-block: 10px;
+  border-bottom: 1px dashed var(--vk-border);
+}
+
+.vk-calc__table--shares tbody tr:last-child th,
+.vk-calc__table--shares tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.vk-calc__table--shares tbody th {
+  color: var(--vk-text);
+}
+
+.vk-calc__table--shares tbody td {
+  font-family: var(--vk-font-display);
+  font-size: 1rem;
+  color: var(--vk-text);
+}
+
+.vk-calc__table--shares th:nth-child(2),
+.vk-calc__table--shares td:nth-child(2),
+.vk-calc__table--shares th:nth-child(3),
+.vk-calc__table--shares td:nth-child(3) {
+  text-align: center;
+}
+
+.vk-calc__table--shares th:last-child,
+.vk-calc__table--shares td:last-child {
+  text-align: end;
+}
+
+@media (max-width: 420px) {
+  .vk-ers__counters {
+    grid-template-columns: 1fr;
   }
 }
 
