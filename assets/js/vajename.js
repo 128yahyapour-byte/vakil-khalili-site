@@ -34,7 +34,7 @@
       .replace(/[٠-٩]/g, function (d) { return String(AR_DIGITS.indexOf(d)); });
   }
 
-  /* برای جستجو: یکسان‌سازی ی/ک، حذف اعراب و نیم‌فاصله و فاصله‌ها */
+  /* برای جستجو: یکسان‌سازی ی/ک، حذف اعراب، نشانه‌ها و نیم‌فاصله و فاصله‌ها */
   function normalize(text) {
     return toEnglishDigits(text)
       .toLowerCase()
@@ -43,6 +43,7 @@
       .replace(/[ةۀ]/g, "ه")
       .replace(/[أإآ]/g, "ا")
       .replace(/[\u064B-\u065F\u0670]/g, "")
+      .replace(/[.,،؛:!?؟«»"'()\[\]{}]/g, "")
       .replace(/[\s\u200c\u200e\u200f]+/g, "");
   }
 
@@ -170,8 +171,8 @@
     var tokens = query
       .trim()
       .split(/[\s\u200c]+/)
-      .filter(Boolean)
-      .map(normalize);
+      .map(normalize)
+      .filter(Boolean);
 
     var visible = 0;
     var lettersWithHits = {};
@@ -196,9 +197,13 @@
       if (!link || !groups[letter]) return;
       var empty = !lettersWithHits[letter];
       link.classList.toggle("is-empty", empty);
-      link.setAttribute("aria-disabled", empty ? "true" : "false");
-      if (empty) link.setAttribute("tabindex", "-1");
-      else link.removeAttribute("tabindex");
+      if (empty) {
+        link.setAttribute("aria-disabled", "true");
+        link.setAttribute("tabindex", "-1");
+      } else {
+        link.removeAttribute("aria-disabled");
+        link.removeAttribute("tabindex");
+      }
     });
 
     if (statusEl) {
@@ -209,6 +214,15 @@
 
     if (emptyEl) emptyEl.hidden = visible !== 0;
   }
+
+  /* پرش به حرف هنگام خالی بودن گروه (با جستجوی فعال) جلوگیری شود */
+  ALPHABET.forEach(function (letter) {
+    var link = letterLinks[letter];
+    if (!link) return;
+    link.addEventListener("click", function (event) {
+      if (link.classList.contains("is-empty")) event.preventDefault();
+    });
+  });
 
   if (searchInput) {
     searchInput.addEventListener("input", applyFilter);

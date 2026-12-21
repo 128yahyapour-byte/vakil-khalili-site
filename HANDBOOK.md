@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | `vakil-khalili-site` | **مخزن اصلی، منبع محتوا و تنها محل میزبانی.** سایت استاتیک وکیل + قالب بلوکی وردپرس (FSE) + خط تولید مطلب روزانه | `https://vakilkhalili.ir/` (GitHub Pages) |
 | `nan-tart` | مخزن قدیمی استقرار روی لیارا — **دیگر برای سایت وکیل استفاده نمی‌شود**؛ فقط سایت‌های دیگر (یادبود حاج محمود، حسین یحیی‌پور، دکتر نهال) در آن می‌مانند | `https://nan-tart.liara.run` |
-| `halehkhalili-redirect` | ریدایرکت `halehkhalili.ir` → `https://vakilkhalili.ir/` | `https://halehkhalili.ir/` |
+| `halehkhalili-redirect` | ریدایرکت `halehkhalili.ir` → `https://vakilkhalili.ir/` (اکنون با Redirect Rule در Cloudflare؛ مخزن ریدایرکت دیگر لازم نیست) | `https://halehkhalili.ir/` |
 | `Lawyer Site` | پروفایل GitHub Pages (`128yahyapour-byte.github.io`) — عمداً از سایت وکیل جدا شده؛ **مسیر نشر سایت نیست** | `https://128yahyapour-byte.github.io/` |
 
 **مسیر انتشار «طلایی» (خیلی مهم):**

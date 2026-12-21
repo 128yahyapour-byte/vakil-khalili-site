@@ -847,4 +847,216 @@
       }
     });
   }
+
+  /* ---------- مهلت‌های قانونی ---------- */
+
+  var mohlatForm = doc.getElementById("mohlat-form");
+
+  if (mohlatForm) {
+    var mohlatData = window.VK_LEGAL_DEADLINES || {};
+    var mohlatTypes = mohlatData.types || [];
+    var mohlatYear = doc.getElementById("mohlat-year");
+    var mohlatMonth = doc.getElementById("mohlat-month");
+    var mohlatDay = doc.getElementById("mohlat-day");
+    var mohlatError = doc.getElementById("mohlat-date-error");
+    var mohlatResult = doc.getElementById("mohlat-result");
+    var mohlatDateOut = doc.getElementById("mohlat-date");
+    var mohlatRemainOut = doc.getElementById("mohlat-remain");
+    var mohlatBasisOut = doc.getElementById("mohlat-basis");
+    var mohlatGuideOut = doc.getElementById("mohlat-guide");
+
+    /* تبدیل تاریخ جلالی به میلادی (الگوریتم jalaali-js) */
+    function mlDiv(a, b) { return ~~(a / b); }
+    function mlMod(a, b) { return a - ~~(a / b) * b; }
+    var ML_BREAKS = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+
+    function mlJalCal(jy) {
+      var bl = ML_BREAKS.length;
+      var gy = jy + 621;
+      var leapJ = -14;
+      var jp = ML_BREAKS[0];
+      var jump = 0;
+      if (jy < jp || jy >= ML_BREAKS[bl - 1]) return null;
+      for (var i = 1; i < bl; i += 1) {
+        var jm = ML_BREAKS[i];
+        jump = jm - jp;
+        if (jy < jm) break;
+        leapJ = leapJ + mlDiv(jump, 33) * 8 + mlDiv(mlMod(jump, 33), 4);
+        jp = jm;
+      }
+      var n = jy - jp;
+      leapJ = leapJ + mlDiv(n, 33) * 8 + mlDiv(mlMod(n, 33) + 3, 4);
+      if (mlMod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+      var leapG = mlDiv(gy, 4) - mlDiv((mlDiv(gy, 100) + 1) * 3, 4) - 150;
+      var march = 20 + leapJ - leapG;
+      if (jump - n < 6) n = n - jump + mlDiv(jump + 4, 33) * 33;
+      var leap = mlMod(mlMod(n + 1, 33) - 1, 4);
+      if (leap === -1) leap = 4;
+      return { leap: leap, gy: gy, march: march };
+    }
+
+    function mlG2d(gy, gm, gd) {
+      var d = mlDiv((gy + mlDiv(gm - 8, 6) + 100100) * 1461, 4) + mlDiv(153 * mlMod(gm + 9, 12) + 2, 5) + gd - 34840408;
+      return d - mlDiv(mlDiv(gy + 100100 + mlDiv(gm - 8, 6), 100) * 3, 4) + 752;
+    }
+
+    function mlJ2d(jy, jm, jd) {
+      var cal = mlJalCal(jy);
+      if (!cal) return NaN;
+      return mlG2d(cal.gy, 3, cal.march) + (jm - 1) * 31 - mlDiv(jm, 7) * (jm - 7) + jd - 1;
+    }
+
+    function mlD2g(jdn) {
+      var j = 4 * jdn + 139361631;
+      j = j + mlDiv(mlDiv(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+      var i = mlDiv(mlMod(j, 1461), 4) * 5 + 308;
+      var gd = mlDiv(mlMod(i, 153), 5) + 1;
+      var gm = mlMod(mlDiv(i, 153), 12) + 1;
+      var gy = mlDiv(j, 1461) - 100100 + mlDiv(8 - gm, 6);
+      return { gy: gy, gm: gm, gd: gd };
+    }
+
+    function mlMonthDays(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      var cal = mlJalCal(jy);
+      return cal && cal.leap === 0 ? 30 : 29;
+    }
+
+    function mlTodayJdn() {
+      try {
+        var parts = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+          year: "numeric",
+          month: "numeric",
+          day: "numeric",
+          timeZone: "Asia/Tehran"
+        }).formatToParts(new Date());
+        var y = NaN;
+        var m = NaN;
+        var d = NaN;
+        parts.forEach(function (part) {
+          if (part.type === "year") y = parseInt(toEnDigits(part.value), 10);
+          if (part.type === "month") m = parseInt(toEnDigits(part.value), 10);
+          if (part.type === "day") d = parseInt(toEnDigits(part.value), 10);
+        });
+        if (isNaN(y) || isNaN(m) || isNaN(d)) return NaN;
+        return mlJ2d(y, m, d);
+      } catch (error) {
+        return NaN;
+      }
+    }
+
+    function mohlatSetError(message) {
+      if (mohlatError) {
+        mohlatError.textContent = message || "";
+        mohlatError.hidden = !message;
+      }
+      [mohlatYear, mohlatMonth, mohlatDay].forEach(function (field) {
+        if (field) field.setAttribute("aria-invalid", message ? "true" : "false");
+      });
+    }
+
+    mohlatForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      mohlatSetError("");
+
+      var year = mohlatYear ? readYear(mohlatYear) : NaN;
+      var month = mohlatMonth ? parseInt(mohlatMonth.value, 10) : NaN;
+      var dayRaw = toEnDigits(mohlatDay ? mohlatDay.value : "").trim();
+      var day = /^\d{1,2}$/.test(dayRaw) ? parseInt(dayRaw, 10) : NaN;
+      var cal = !isNaN(year) ? mlJalCal(year) : null;
+      var message = "";
+      var focusField = mohlatYear;
+
+      if (!mohlatYear || !mohlatMonth || !mohlatDay) {
+        message = "خانه‌های تاریخ ابلاغ بارگذاری نشد؛ صفحه را دوباره باز کنید.";
+      } else if (!cal) {
+        message = "سال ابلاغ را به عدد چهاررقمی شمسی و در بازه‌ی جدول وارد کنید؛ مثلاً ۱۴۰۵.";
+      } else if (isNaN(month) || month < 1 || month > 12) {
+        message = "ماه ابلاغ را از فهرست انتخاب کنید.";
+        focusField = mohlatMonth;
+      } else if (isNaN(day) || day < 1 || day > mlMonthDays(year, month)) {
+        message = "روز ابلاغ معتبر نیست؛ در این ماه بین ۱ تا " + faNumber(mlMonthDays(year, month)) + " باشد.";
+        focusField = mohlatDay;
+      }
+
+      if (message) {
+        mohlatSetError(message);
+        if (mohlatResult) mohlatResult.hidden = true;
+        if (focusField) focusField.focus();
+        return;
+      }
+
+      var typeKey = "tajdid";
+      var checked = mohlatForm.querySelector("input[name='mohlat-type']:checked");
+      if (checked) typeKey = checked.value;
+      var type = null;
+      for (var t = 0; t < mohlatTypes.length; t += 1) {
+        if (mohlatTypes[t].key === typeKey) type = mohlatTypes[t];
+      }
+      if (!type || typeof type.days !== "number") {
+        if (mohlatResult) mohlatResult.hidden = true;
+        return;
+      }
+
+      var reportJdn = mlJ2d(year, month, day);
+      var lastJdn = reportJdn + type.days;
+      var lastGreg = mlD2g(lastJdn);
+      var lastDate = new Date(Date.UTC(lastGreg.gy, lastGreg.gm - 1, lastGreg.gd, 12));
+      var fullDate;
+      try {
+        fullDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+          dateStyle: "full",
+          timeZone: "Asia/Tehran"
+        }).format(lastDate);
+      } catch (error) {
+        try {
+          var weekday = new Intl.DateTimeFormat("fa-IR", {
+            weekday: "long",
+            timeZone: "Asia/Tehran"
+          }).format(lastDate);
+          var jalaliDate = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+            timeZone: "Asia/Tehran"
+          }).format(lastDate);
+          fullDate = weekday + " " + jalaliDate;
+        } catch (error2) {
+          var monthLabel = mohlatMonth.options[mohlatMonth.selectedIndex]
+            ? mohlatMonth.options[mohlatMonth.selectedIndex].text
+            : faNumber(month);
+          fullDate =
+            faNumber(day) + " " + monthLabel + " " + faYear(year) + " به‌اضافه‌ی " + faNumber(type.days) + " روز";
+        }
+      }
+      if (mohlatDateOut) mohlatDateOut.textContent = fullDate;
+
+      var todayJdn = mlTodayJdn();
+      if (mohlatRemainOut) {
+        if (isNaN(todayJdn)) {
+          mohlatRemainOut.textContent = "تعداد روزهای باقی‌مانده تا امروز محاسبه نشد.";
+        } else {
+          var remain = lastJdn - todayJdn;
+          if (remain > 0) {
+            mohlatRemainOut.textContent = faNumber(remain) + " روز تا آخرین روز مهلت باقی است.";
+          } else if (remain === 0) {
+            mohlatRemainOut.textContent = "امروز آخرین روز مهلت است.";
+          } else {
+            mohlatRemainOut.textContent = "مهلت گذشته است؛ " + faNumber(-remain) + " روز از آخرین روز مهلت.";
+          }
+        }
+      }
+      if (mohlatBasisOut) mohlatBasisOut.textContent = type.basis || "";
+      if (mohlatGuideOut) {
+        mohlatGuideOut.setAttribute("href", type.guide || "articles.html");
+        mohlatGuideOut.textContent = type.guideTitle || "راهنماها و مقالات حقوقی";
+      }
+
+      if (mohlatResult) {
+        mohlatResult.hidden = false;
+        mohlatResult.focus();
+      }
+    });
+  }
 })();

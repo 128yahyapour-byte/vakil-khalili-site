@@ -3137,7 +3137,7 @@ h4 {
   top: 6px;
   width: 14px;
   height: 14px;
-  background: var(--vk-bg);
+  background: var(--vk-bg-alt);
   border: 2px solid var(--vk-gold-500);
   border-radius: 50%;
   box-shadow: 0 0 0 4px rgba(194, 160, 85, 0.08);
@@ -3218,4 +3218,24 @@ h4 {
   .vk-idcard__photo {
     opacity: 1;
   }
+}
+
+
+/* مهلت‌های قانونی (ماشین‌حساب) */
+
+.vk-field__triple {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr) minmax(0, 0.8fr);
+  gap: var(--vk-space-1);
+}
+
+.vk-field__triple > div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.vk-field__triple label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
 }

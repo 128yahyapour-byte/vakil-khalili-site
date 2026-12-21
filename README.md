@@ -30,8 +30,8 @@
 - **دامنه:** `vakilkhalili.ir` با رکوردهای A/AAAA گیت‌هاب و `www` با CNAME به
   `128yahyapour-byte.github.io` (زون DNS روی Cloudflare، هر دو رکورد DNS-only تا گواهی
   گیت‌هاب صادر شود).
-- **ریدایرکت:** `halehkhalili.ir` باید به `https://vakilkhalili.ir/` برود؛ اگر به لیارا
-  اشاره می‌کند، در Cloudflare با Redirect Rule جایگزین شود.
+- **ریدایرکت:** `halehkhalili.ir` با یک Redirect Rule در Cloudflare (۳۰۱) به `https://vakilkhalili.ir/` می‌رود؛
+  رکورد DNS آن یک A پروکسی‌شده است و به مبدأیی وصل نیست.
 - **تنظیم‌های گیت‌هاب:** Settings → Pages: منبع `main` / ریشه، دامنه‌ی سفارشی
   `vakilkhalili.ir` و «Enforce HTTPS» روشن.
 
