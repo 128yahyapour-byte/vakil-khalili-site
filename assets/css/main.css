@@ -3283,8 +3283,15 @@ h4 {
   color: var(--vk-text-muted);
 }
 
-.vk-masir__chk-clear {
+.vk-masir__chk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vk-space-1);
   margin-top: var(--vk-space-2);
+}
+
+.vk-masir__chk-clear {
   padding: 0 0 2px;
   font: inherit;
   font-size: 0.875rem;
@@ -3298,6 +3305,29 @@ h4 {
 .vk-masir__chk-clear:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+.vk-masir__chk-send {
+  display: inline-block;
+  padding: 6px 16px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--vk-text);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--vk-transition-fast), color var(--vk-transition-fast),
+    background var(--vk-transition-fast);
+}
+
+.vk-masir__chk-send:hover,
+.vk-masir__chk-send:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
 }
 
 .vk-masir__chk-note {
@@ -4274,5 +4304,138 @@ main option {
   .vk-sitemap {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
+  }
+}
+
+
+
+/* چیدمان رسپانسیو سربرگ، آیتم‌های بالا و سایه‌ی کارت‌ها */
+
+.vk-header__nav {
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  box-shadow: var(--vk-shadow-sm);
+}
+
+.vk-header__nav:hover,
+.vk-header__nav:focus-visible {
+  background: var(--vk-bg-alt);
+}
+
+.vk-search__btn {
+  background: var(--vk-surface);
+  box-shadow: var(--vk-shadow-sm);
+}
+
+.vk-cards {
+  display: grid;
+  gap: var(--vk-space-2);
+  border-top: 0;
+}
+
+.vk-card {
+  margin: 0;
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+  box-shadow: var(--vk-shadow-sm);
+}
+
+.vk-card:not(.vk-card--dark) {
+  background: var(--vk-surface);
+}
+
+@media (max-width: 767px) {
+  .vk-header__inner {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    min-height: 0;
+    padding-block: 8px;
+  }
+
+  .vk-brand {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+
+  .vk-header__actions {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .vk-header__nav {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 12rem;
+    padding: 7px 6px;
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .vk-header__actions .vk-btn {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .vk-header__nav {
+    padding: 6px 4px;
+    font-size: 0.75rem;
+  }
+
+  .vk-brand__tag {
+    display: none;
+  }
+}
+
+/* مبلغ به حروف زیر کادر مبلغ */
+
+.vk-amount-words {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+}
+
+.vk-amount-words[hidden] {
+  display: none;
+}
+
+
+
+@media (max-width: 639px) {
+  .vk-topbar__inner {
+    gap: 8px;
+  }
+
+  .vk-topbar__links {
+    gap: 12px;
+  }
+
+  .vk-topbar__links a {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .vk-hero__meta-item {
+    min-width: 0;
+    padding-top: var(--vk-space-1);
+  }
+
+  .vk-hero__meta-item strong {
+    font-size: 1.125rem;
+  }
+
+  .vk-hero__meta-item span {
+    display: block;
+    font-size: 0.6875rem;
+    line-height: 1.6;
+  }
+
+  .vk-hero__meta-item + .vk-hero__meta-item {
+    padding-inline-start: 6px;
   }
 }

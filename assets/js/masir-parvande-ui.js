@@ -184,7 +184,10 @@
     return (
       '<p class="vk-masir__chk-count" data-masir-count aria-live="polite"></p>' +
       '<ul class="vk-checklist vk-masir__chk-list">' + items + "</ul>" +
+      '<div class="vk-masir__chk-actions">' +
       '<button class="vk-masir__chk-clear" type="button" data-masir-clear>پاک‌کردن تیک‌ها</button>' +
+      '<a class="vk-masir__chk-send" data-masir-send-wa href="https://wa.me/" target="_blank" rel="noopener" aria-label="ارسال چک‌لیست مدارک این دسته در واتساپ">ارسال چک‌لیست در واتساپ</a>' +
+      "</div>" +
       '<p class="vk-masir__chk-note" data-masir-storage-note hidden>' +
       "مرورگر اجازه‌ی ذخیره‌ی محلی نمی‌دهد؛ تیک‌ها ذخیره نمی‌شوند و با بستن صفحه پاک می‌شوند." +
       "</p>"
@@ -197,6 +200,7 @@
     var countEl = panel.querySelector("[data-masir-count]");
     var clearBtn = panel.querySelector("[data-masir-clear]");
     var note = panel.querySelector("[data-masir-storage-note]");
+    var sendLink = panel.querySelector("[data-masir-send-wa]");
 
     function checkedIndexes() {
       var list = [];
@@ -206,6 +210,40 @@
       return list;
     }
 
+    function checklistText() {
+      var checked = checkedIndexes();
+      var lines = [
+        "چک‌لیست مدارک «" + (category.title || category.label) + "» — مسیر پرونده",
+        faNum(checked.length) + " از " + faNum(documents.length) + " مدرک آماده",
+        ""
+      ];
+
+      documents.forEach(function (item, index) {
+        lines.push(
+          faNum(index + 1) + ". " + item + " — " +
+          (checked.indexOf(index) !== -1 ? "آماده" : "باقی‌مانده")
+        );
+      });
+
+      var canonical = doc.querySelector('link[rel="canonical"]');
+      var url =
+        canonical && canonical.href
+          ? canonical.href
+          : String(window.location.href || "").split("#")[0];
+
+      if (url) {
+        lines.push("");
+        lines.push(url);
+      }
+
+      return lines.join("\n");
+    }
+
+    function refreshSend() {
+      if (!sendLink) return;
+      sendLink.href = "https://wa.me/?text=" + encodeURIComponent(checklistText());
+    }
+
     function update() {
       var list = checkedIndexes();
       if (countEl) {
@@ -213,6 +251,7 @@
       }
       if (clearBtn) clearBtn.disabled = list.length === 0;
       if (note) note.hidden = storageOk;
+      refreshSend();
     }
 
     boxes.forEach(function (box) {
@@ -230,6 +269,14 @@
         saveChecked(category.id, []);
         update();
       });
+    }
+
+    if (sendLink) {
+      ["pointerenter", "mouseenter", "pointerdown", "mousedown", "focus", "touchstart", "click"].forEach(
+        function (eventName) {
+          sendLink.addEventListener(eventName, refreshSend);
+        }
+      );
     }
 
     update();
