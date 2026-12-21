@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { updateRelated } from "./related.mjs";
 import { updateArchive } from "./archive.mjs";
+import { updateSearchIndex } from "./search-index.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -851,6 +852,7 @@ async function main() {
   updateRss();
   updateRelated();
   updateArchive();
+  updateSearchIndex();
 
   const succeeded = next.length - failures;
   if (succeeded > 0) {

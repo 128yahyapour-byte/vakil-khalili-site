@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { renderPage, updateArticlesIndex, updateSitemap, updateRss, isoDate, faDate } from "../daily-posts/generate.mjs";
 import { updateRelated } from "../daily-posts/related.mjs";
 import { updateArchive } from "../daily-posts/archive.mjs";
+import { updateSearchIndex } from "../daily-posts/search-index.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -87,6 +88,7 @@ if (rebuilt) {
   updateRss(published.posts, today);
   updateRelated();
   updateArchive();
+  updateSearchIndex();
 }
 console.log(`بازسازی صفحه‌ها تمام شد: ${rebuilt} از ${slugs.length}`);
 if (!rebuilt && args.length) process.exit(1);

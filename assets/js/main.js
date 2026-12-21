@@ -616,4 +616,320 @@
       }
     });
   }
+
+  /* ---------- جستجوی سریع سراسری (بدون کتابخانه‌ی بیرونی) ---------- */
+
+  (function () {
+    var actions = doc.querySelector(".vk-header__actions");
+    if (!actions || !doc.body) return;
+
+    var script = doc.currentScript;
+    var base = "";
+    if (script && script.src) {
+      base = script.src.replace(/assets\/js\/main\.js(?:[?#].*)?$/, "");
+    }
+
+    function el(tag, className, text) {
+      var node = doc.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function faNum(value) {
+      try {
+        return Number(value).toLocaleString("fa-IR");
+      } catch (error) {
+        return String(value);
+      }
+    }
+
+    /* ---------- دکمه‌ی ذره‌بین کنار لینک «مقالات قانونی» ---------- */
+
+    var button = doc.createElement("button");
+    button.type = "button";
+    button.className = "vk-search__btn";
+    button.setAttribute("aria-label", "جستجوی سریع در سایت");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", "vk-search");
+    button.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+
+    var navLink = actions.querySelector(".vk-header__nav");
+    if (navLink && navLink.nextSibling) {
+      actions.insertBefore(button, navLink.nextSibling);
+    } else if (navLink) {
+      actions.appendChild(button);
+    } else {
+      actions.insertBefore(button, actions.firstChild);
+    }
+
+    /* ---------- پنل کشویی جستجو ---------- */
+
+    var panel = el("div", "vk-search");
+    panel.id = "vk-search";
+    panel.hidden = true;
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "vk-search-label");
+
+    var backdrop = el("div", "vk-search__backdrop");
+    backdrop.setAttribute("data-vk-search-close", "");
+
+    var box = el("div", "vk-search__panel");
+    var form = el("form", "vk-search__form");
+    form.setAttribute("role", "search");
+    form.setAttribute("novalidate", "");
+
+    var label = el("label", "vk-search__label", "جستجوی سریع در سایت");
+    label.id = "vk-search-label";
+    label.setAttribute("for", "vk-search-input");
+
+    var row = el("div", "vk-search__row");
+    var input = el("input", "vk-search__input");
+    input.id = "vk-search-input";
+    input.type = "search";
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("spellcheck", "false");
+    input.setAttribute("placeholder", "مثلاً مهریه، خسارت تأخیر، تجدیدنظر…");
+    input.setAttribute("aria-describedby", "vk-search-status");
+
+    var closeBtn = el("button", "vk-search__close", "بستن");
+    closeBtn.type = "button";
+    closeBtn.setAttribute("data-vk-search-close", "");
+
+    row.appendChild(input);
+    row.appendChild(closeBtn);
+    form.appendChild(label);
+    form.appendChild(row);
+
+    var status = el("p", "vk-search__status");
+    status.id = "vk-search-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+
+    var results = el("ul", "vk-search__results");
+    results.id = "vk-search-results";
+
+    var empty = el("p", "vk-search__empty");
+    empty.id = "vk-search-empty";
+    empty.hidden = true;
+    empty.appendChild(doc.createTextNode("چیزی با این عبارت پیدا نشد؛ عبارت دیگری را امتحان کنید یا "));
+    var contact = el("a", "", "با دفتر تماس بگیرید");
+    contact.href = "tel:+989151195197";
+    empty.appendChild(contact);
+    empty.appendChild(doc.createTextNode("."));
+
+    box.appendChild(form);
+    box.appendChild(status);
+    box.appendChild(results);
+    box.appendChild(empty);
+    panel.appendChild(backdrop);
+    panel.appendChild(box);
+    doc.body.appendChild(panel);
+
+    /* ---------- فهرست و جستجو ---------- */
+
+    var index = null;
+    var loading = false;
+    var waiting = [];
+
+    function ensureIndex(after) {
+      if (index) {
+        after(index);
+        return;
+      }
+      waiting.push(after);
+      if (loading) return;
+      loading = true;
+      var scriptNode = doc.createElement("script");
+      scriptNode.src = base + "assets/js/search-index.js";
+      scriptNode.async = true;
+      scriptNode.onload = function () {
+        loading = false;
+        index = window.VK_SEARCH_INDEX || { items: [] };
+        var callbacks = waiting;
+        waiting = [];
+        callbacks.forEach(function (callback) {
+          callback(index);
+        });
+      };
+      scriptNode.onerror = function () {
+        loading = false;
+        index = { items: [] };
+        var callbacks = waiting;
+        waiting = [];
+        callbacks.forEach(function (callback) {
+          callback(index);
+        });
+      };
+      doc.head.appendChild(scriptNode);
+    }
+
+    var FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+    var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+
+    /* یک‌به‌یک حرف‌ها را هم‌شکل می‌کند تا جای متن پیدا شده هم‌جای خودش بماند */
+    function normalize(text) {
+      return String(text || "")
+        .toLowerCase()
+        .replace(/ي/g, "ی")
+        .replace(/ى/g, "ی")
+        .replace(/ك/g, "ک")
+        .replace(/ة/g, "ه")
+        .replace(/ۀ/g, "ه")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/[\u200c\u200d\u200e\u200f]/g, " ")
+        .replace(/[۰-۹]/g, function (d) {
+          return String(FA_DIGITS.indexOf(d));
+        })
+        .replace(/[٠-٩]/g, function (d) {
+          return String(AR_DIGITS.indexOf(d));
+        })
+        .replace(/\s/g, " ");
+    }
+
+    function tokensOf(query) {
+      return normalize(query).split(" ").filter(Boolean);
+    }
+
+    function titleMatches(item, tokens) {
+      var title = normalize(item.title || "");
+      for (var i = 0; i < tokens.length; i += 1) {
+        if (title.indexOf(tokens[i]) === -1) return false;
+      }
+      return true;
+    }
+
+    function itemMatches(item, tokens) {
+      var title = normalize(item.title || "");
+      var text = normalize(item.text || "");
+      for (var i = 0; i < tokens.length; i += 1) {
+        if (title.indexOf(tokens[i]) === -1 && text.indexOf(tokens[i]) === -1) return false;
+      }
+      return true;
+    }
+
+    function snippetOf(item, tokens) {
+      var text = String(item.text || "");
+      var norm = normalize(text);
+      var at = -1;
+      for (var i = 0; i < tokens.length; i += 1) {
+        var found = norm.indexOf(tokens[i]);
+        if (found !== -1 && (at === -1 || found < at)) at = found;
+      }
+      if (at === -1) {
+        return text.length > 130 ? text.slice(0, 130) + "…" : text;
+      }
+      var start = Math.max(0, at - 50);
+      var end = Math.min(text.length, at + 90);
+      return (start > 0 ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : "");
+    }
+
+    function clearResults() {
+      while (results.firstChild) results.removeChild(results.firstChild);
+    }
+
+    function render(items, tokens) {
+      clearResults();
+      if (!tokens.length) {
+        status.textContent = "";
+        empty.hidden = true;
+        return;
+      }
+      if (!items.length) {
+        status.textContent = "نتیجه‌ای پیدا نشد.";
+        empty.hidden = false;
+        return;
+      }
+      empty.hidden = true;
+      var shown = items.slice(0, 10);
+      status.textContent =
+        faNum(items.length) +
+        " نتیجه پیدا شد" +
+        (items.length > shown.length ? "؛ نخستین " + faNum(shown.length) + " مورد نمایش داده می‌شود" : "") +
+        ".";
+      shown.forEach(function (item) {
+        var li = el("li", "vk-search__result");
+        var link = el("a", "vk-search__link");
+        link.href = base + item.url;
+        link.appendChild(el("span", "vk-search__type", item.typeLabel || ""));
+        link.appendChild(el("strong", "vk-search__title", item.title || ""));
+        link.appendChild(el("span", "vk-search__snippet", snippetOf(item, tokens)));
+        li.appendChild(link);
+        results.appendChild(li);
+      });
+    }
+
+    function runSearch() {
+      var tokens = tokensOf(input.value);
+      if (!tokens.length) {
+        render([], tokens);
+        return;
+      }
+      ensureIndex(function (data) {
+        var all = (data && data.items) || [];
+        var matched = all.filter(function (item) {
+          return itemMatches(item, tokens);
+        });
+        matched.sort(function (a, b) {
+          var aTitle = titleMatches(a, tokens);
+          var bTitle = titleMatches(b, tokens);
+          if (aTitle === bTitle) return 0;
+          return aTitle ? -1 : 1;
+        });
+        render(matched, tokens);
+      });
+    }
+
+    function openSearch() {
+      panel.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      input.focus();
+      runSearch();
+    }
+
+    function closeSearch(returnFocus) {
+      panel.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      if (returnFocus) button.focus();
+    }
+
+    button.addEventListener("click", function () {
+      if (panel.hidden) openSearch();
+      else closeSearch(true);
+    });
+
+    panel.addEventListener("click", function (event) {
+      var target = event.target;
+      if (target && target.getAttribute && target.getAttribute("data-vk-search-close") !== null) {
+        closeSearch(true);
+      }
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var first = results.querySelector(".vk-search__link");
+      if (first) window.location.href = first.getAttribute("href");
+    });
+
+    input.addEventListener("input", runSearch);
+
+    doc.addEventListener("keydown", function (event) {
+      if (!panel.hidden) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeSearch(true);
+        }
+        return;
+      }
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      var target = event.target;
+      var tag = target && target.tagName ? target.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (target && target.isContentEditable) return;
+      event.preventDefault();
+      openSearch();
+    });
+  })();
 })();
