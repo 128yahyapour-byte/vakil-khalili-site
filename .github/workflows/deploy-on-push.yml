@@ -1,0 +1,37 @@
+name: هم‌گام‌سازی و انتشار روی لیارا
+
+# با هر تغییر روی main (محتوا، صفحه‌ها، تصویرها، استایل‌ها یا اسکریپت‌ها)
+# فایل‌های سایت در پوشه‌ی vakil/ مخزن nan-tart همگام و push می‌شوند تا لیارا
+# خودکار مستقر کند. با workflow روزانه هم‌گروه است تا هم‌زمان با آن نرود.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "articles.html"
+      - "404.html"
+      - "robots.txt"
+      - "sitemap.xml"
+      - "vakil-*.html"
+      - "assets/**"
+      - "ghanoon/**"
+      - ".github/workflows/deploy-on-push.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-law-posts
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: هم‌گام‌سازی و push به nan-tart
+        env:
+          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
+          SYNC_MESSAGE: "انتشار خودکار تغییرهای سایت"
+        run: bash tools/daily-posts/sync-nantart.sh

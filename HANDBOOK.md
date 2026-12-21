@@ -22,8 +22,8 @@
 تغییر در vakil-khalili-site → push به GitHub → همگام‌سازی فایل‌های سایت در پوشه‌ی vakil/ مخزن nan-tart → push به nan-tart → لیارا استقرار می‌دهد (حدود ۱ دقیقه)
 ```
 
-- همگام‌سازی دستی: `tools/daily-posts/sync-nantart.sh`؛ همگام‌سازی خودکار: گام پایانی workflow روزانه با secret `NAN_TART_PAT`.
-- رایج‌ترین اشتباه: تغییر در مخزن اصلی ولی فراموش‌کردن همگام‌سازی به `nan-tart` → دامنه به‌روز نمی‌شود.
+- همگام‌سازی خودکار: workflow `deploy-on-push.yml` با هر push روی main (مسیرهای سایت) و همچنین گام پایانی workflow روزانه، هر دو با secret `NAN_TART_PAT`؛ همگام‌سازی دستی هم با `tools/daily-posts/sync-nantart.sh` ممکن است.
+- push به مخزن اصلی حالا خودش (حدود یک دقیقه بعد) دامنه را به‌روز می‌کند؛ اگر اجرای آن در تب Actions شکست خورد، خطا را بخوان و علت را رفع کن.
 - **GitHub Pages دیگر مسیر نشر نیست.** DNS دامنه‌ها (`vakilkhalili.ir`, `www`, `halehkhalili.ir`) در زون لیارا (ns1/ns2.liara.zone) است؛ SSL را لیارا می‌سازد. رکوردهای `185.199.x.x` و فایل `CNAME` مخزن، تاریخچه‌ی قدیمی‌اند — حذف نکنید، ولی روی آن‌ها حساب نکنید.
 
 ---
@@ -70,6 +70,7 @@
 - **موتور:** FreeModel، مدل پیش‌فرض `deepseek-v4.1-flash-1017` (با `FREEMODEL_MODEL` عوض می‌شود؛ گزینه‌های دیگر: `gpt-6-astra`, `gpt-6-luna`, `grok-4.7`, `claude-haiku-5.5`, `glm-5.3-flash`). محدودیت برنامه‌ی رایگان: ۱ میلیون توکن در ماه (مصرف حدود ۶۰۰ هزار)، ۳۰ درخواست در دقیقه، ۳ درخواست هم‌زمان. تمام‌شدن توکن فقط خطای ۴۰۲ می‌دهد؛ خرجی ندارد.
 - **فایل‌های خط تولید (`tools/daily-posts/`):**
   - `queue.json` — صف ماده‌ها (الان حدود ۴۰ ماده باقی است). آیتم تازه با قالب `{slug, law, article, topic, category: khanevadeh|keifari|hoghoghi|melki}` اضافه کنید؛ slug لاتین و یکتا.
+  - تکمیل خودکار صف: اگر کمتر از ۶ ماده‌ی منتشرنشده در `queue.json` بماند، `generate.mjs` خودش ۱۲ ماده‌ی تازه از مدل می‌گیرد، اعتبارسنجی (قانون مجاز، قالب «ماده ...»، دسته، slug و حذف تکراری‌ها) می‌کند و به `queue.json` می‌افزاید؛ `MIN_QUEUE_REMAINING` و `QUEUE_REFILL` قابل تنظیم‌اند. افزودن دستی همچنان برای ماده‌های خاص بهتر است.
   - `generate.mjs` — فراخوانی مدل، ساخت صفحه، به‌روزرسانی `articles.html` و `sitemap.xml`.
   - `render-image.py` — ساخت تصویر هر مطلب با Pillow و فونت وزیرمتن.
   - `published.json` — تاریخچه؛ `review-queue.json` — مطلب‌هایی که باید بازبینی انسانی شوند.
@@ -124,4 +125,27 @@
 - `README.md` — راهنمای کامل سایت، نصب قالب وردپرس، سیستم طراحی و سئو.
 - `tools/daily-posts/README.md` — راهنمای خط تولید روزانه.
 - `.claude/skills/daily-law-post/SKILL.md` — اسکیل عامل برای همین خط تولید (صف، تصویر، انتشار).
-- `.github/workflows/` — `daily-law-posts.yml` (تولید روزانه)، `compress-image.yml` (کم‌حجم‌کردن خودکار عکس پرتره)، `review-backfill.yml` (بازبینی و تصویر اختصاصی مطلب‌های موجود).
+- `.github/workflows/` — `daily-law-posts.yml` (تولید روزانه)، `deploy-on-push.yml` (همگام‌سازی و انتشار خودکار با هر push روی main)، `compress-image.yml` (کم‌حجم‌کردن خودکار عکس پرتره و انتشار)، `review-backfill.yml` (بازبینی و تصویر اختصاصی مطلب‌های موجود)، `agent-cmd.yml` (اجرای هر دستور عامل)، `site-check.yml` (بررسی سلامت سایت با هر push).
+- `tools/agent/` — دستورهای عامل: `cmd.mjs` (اجراکننده)، `check-site.mjs` (بررسی سلامت سایت)، `rebuild-pages.mjs` (بازسازی صفحه‌ها از JSON)، `README.md` (راهنما).
+
+---
+
+## ۹. دستورهای عامل (agent cmd) — کار بدون ترمینال
+
+روی گوشی ترمینال نیست؛ پس هر کار روی مخزن با یک دکمه انجام می‌شود:
+تب Actions → **«دستور عامل (agent cmd)»** → Run workflow → دستور را بنویس → Run.
+
+- ورودی‌ها: `cmd` (متن دستور)، `commit` (پیش‌فرض روشن: کامیت و پوش)، `deploy` (پیش‌فرض خاموش:
+  همگام‌سازی و انتشار روی لیارا)، `message` (پیام کامیت/همگام‌سازی).
+- دستورها: `status`, `check`, `generate [n]`, `review [slug…]`, `seo`, `rebuild [slug…]`،
+  و هر دستور bash دیگر (عیناً با bash اجرا می‌شود).
+- گزارش `status` و `check` در `tools/agent/last-report.md` نوشته و همیشه کامیت می‌شود تا
+  عامل بتواند بخواند؛ خلاصه‌اش در Step Summary همان اجرا هم هست.
+- `check` (و workflow `site-check.yml` با هر push) لینک شکسته، تگ‌های سئو، اسکیمای نامعتبر،
+  نبود تصویر og:image، ناهماهنگی sitemap، نبود نشانه‌های `articles.html` و نبود
+  سلب‌مسئولیت را می‌گیرد؛ خطای واقعی اجرا را قرمز می‌کند و هشدارها فقط گزارش می‌شوند.
+- `rebuild` بعد از هر تغییر در `renderPage` (قالب صفحه‌های ماده‌ها) اجرا شود تا همه‌ی
+  صفحه‌های منتشرشده هم‌شکل شوند.
+- workflow‌های `workflow_dispatch` فقط وقتی در تب Actions دیده می‌شوند که فایلشان روی شاخه‌ی
+  اصلی (`main`) باشد؛ پس اول باید کامیت و پوش شود.
+- جزئیات کامل: `tools/agent/README.md`.

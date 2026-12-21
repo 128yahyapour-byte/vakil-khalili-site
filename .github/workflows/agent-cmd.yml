@@ -1,0 +1,82 @@
+name: دستور عامل (agent cmd)
+
+# اجرای دستی هر دستور روی این مخزن، بدون ترمینال:
+# تب Actions → «دستور عامل (agent cmd)» → Run workflow → دستور را بنویس
+# (مثلاً status یا check) → اگر «کامیت و پوش» روشن باشد تغییرات کامیت و پوش می‌شود
+# و اگر «انتشار روی لیارا» روشن باشد سایت روی دامنه هم به‌روز می‌شود.
+# فهرست دستورها و مثال‌ها: tools/agent/README.md
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: "دستور: status | check | rebuild | generate | review | seo | هر دستور bash"
+        type: string
+        default: "status"
+      commit:
+        description: "کامیت و پوش تغییرات (گزارش status و check همیشه کامیت می‌شود)"
+        type: boolean
+        default: true
+      deploy:
+        description: "همگام‌سازی و انتشار روی لیارا (nan-tart)"
+        type: boolean
+        default: false
+      message:
+        description: "پیام کامیت و همگام‌سازی (اختیاری)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agent-cmd
+  cancel-in-progress: false
+
+jobs:
+  command:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      AGENT_CMD: ${{ inputs.cmd }}
+      AGENT_COMMIT: ${{ inputs.commit && '1' || '0' }}
+      AGENT_DEPLOY: ${{ inputs.deploy && '1' || '0' }}
+      AGENT_MESSAGE: ${{ inputs.message }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: آوردن آخرین وضعیت مخزن
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: آیا پایتون و Pillow لازم است؟
+        id: need
+        run: |
+          case "$AGENT_CMD" in
+            generate*|*python*|*render-image*|*pip *) echo "yes=1" >> "$GITHUB_OUTPUT" ;;
+            *) echo "yes=0" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      - uses: actions/setup-python@v5
+        if: steps.need.outputs.yes == '1'
+        with:
+          python-version: "3.12"
+
+      - name: نصب کتابخانه‌های تصویر
+        if: steps.need.outputs.yes == '1'
+        run: pip install --quiet pillow arabic-reshaper python-bidi
+
+      - name: اجرای دستور
+        env:
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          NAN_TART_PAT: ${{ secrets.NAN_TART_PAT }}
+          IMAGE_PROVIDER: cloudflare
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node tools/agent/cmd.mjs
