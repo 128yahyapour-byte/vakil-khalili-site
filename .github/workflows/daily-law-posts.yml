@@ -7,7 +7,12 @@ name: مطلب روزانه ماده‌های قانونی
 on:
   schedule:
     - cron: "30 5 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "تعداد ماده‌های این اجرا (پیش‌فرض ۳؛ برای مصرف کامل صف عدد بزرگ بده، مثلاً ۲۳)"
+        required: false
+        default: "3"
 
 permissions:
   contents: write
@@ -29,6 +34,7 @@ jobs:
       - name: تولید مطلب‌ها با FreeModel
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          POSTS_PER_DAY: ${{ inputs.count || 3 }}
         run: node tools/daily-posts/generate.mjs
 
       - uses: actions/setup-python@v5

@@ -6,9 +6,10 @@
 tools/daily-posts/instagram-pending.json می‌نویسد تا instagram.mjs با
 Instagram Graph API به‌صورت کاروسل منتشر کند.
 اجرا:
-  python tools/daily-posts/render-instagram.py                    # مطلب‌های امروز (تهران)
+  python tools/daily-posts/render-instagram.py                    # تا ۳ مطلبِ منتشرنشده، قدیمی‌ترین اول
   INSTAGRAM_SLUGS=qm-1133-talaq,qma-690-tasarruf python tools/daily-posts/render-instagram.py
   INSTAGRAM_DATE=2026-12-21 python tools/daily-posts/render-instagram.py
+  INSTAGRAM_MAX=10 python tools/daily-posts/render-instagram.py   # سقف بیشتر برای یک اجرا
 """
 import json
 import os
@@ -422,7 +423,11 @@ def tehran_today():
 def select_posts():
     raw = os.environ.get("INSTAGRAM_SLUGS", "").replace(" ", ",")
     slugs = [s.strip() for s in raw.split(",") if s.strip()]
-    date = os.environ.get("INSTAGRAM_DATE", "").strip() or tehran_today()
+    date = os.environ.get("INSTAGRAM_DATE", "").strip()
+    try:
+        max_posts = max(1, int(os.environ.get("INSTAGRAM_MAX", "3")))
+    except ValueError:
+        max_posts = 3
     posts = []
     if slugs:
         for slug in slugs:
@@ -431,12 +436,32 @@ def select_posts():
                 posts.append(json.loads(file.read_text(encoding="utf-8")))
             else:
                 print(f"✖ JSON مطلب نیست: {slug}")
-    else:
+        return posts
+    if date:
         for file in sorted(POSTS.glob("*.json")):
             post = json.loads(file.read_text(encoding="utf-8"))
             if (post.get("publishDate") or "") == date:
                 posts.append(post)
         print(f"مطلب‌های {date}: {len(posts)}")
+        return posts
+    # حالت خودکار: هر مطلبِ منتشرنشده در اینستاگرام، قدیمی‌ترین اول؛
+    # با سقف روزانه (INSTAGRAM_MAX، پیش‌فرض ۳) تا در اجرای پرظرفیت سیل نشود.
+    try:
+        published_data = json.loads(
+            (DIR / "instagram-published.json").read_text(encoding="utf-8")
+        )
+        done = {p.get("slug") for p in published_data.get("posts", []) if isinstance(p, dict)}
+    except Exception:
+        done = set()
+    for file in sorted(POSTS.glob("*.json")):
+        post = json.loads(file.read_text(encoding="utf-8"))
+        if post.get("slug") in done:
+            continue
+        posts.append(post)
+    posts.sort(key=lambda p: (p.get("publishDate") or "", p.get("slug") or ""))
+    if len(posts) > max_posts:
+        posts = posts[:max_posts]
+    print(f"صف انتشار اینستاگرام: {len(posts)} مطلب (سقف روزانه: {max_posts})")
     return posts
 
 
