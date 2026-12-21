@@ -1059,4 +1059,213 @@
       }
     });
   }
+
+  /* ---------- اقساط محکوم‌به ---------- */
+
+  var aqsatForm = doc.getElementById("aqsat-form");
+
+  if (aqsatForm) {
+    var aqsatRules = window.VK_INSTALLMENT_RULES || {};
+    var aqsatMax = typeof aqsatRules.maxInstallments === "number" ? aqsatRules.maxInstallments : 120;
+    var aqsatFirstOffset =
+      typeof aqsatRules.firstOffsetMonths === "number" ? aqsatRules.firstOffsetMonths : 0;
+    var aqsatSteps = aqsatRules.steps || {};
+    var aqsatAmount = doc.getElementById("aqsat-amount");
+    var aqsatYear = doc.getElementById("aqsat-year");
+    var aqsatMonth = doc.getElementById("aqsat-month");
+    var aqsatDay = doc.getElementById("aqsat-day");
+    var aqsatCount = doc.getElementById("aqsat-count");
+    var aqsatStep = doc.getElementById("aqsat-step");
+    var aqsatAmountError = doc.getElementById("aqsat-amount-error");
+    var aqsatDateError = doc.getElementById("aqsat-date-error");
+    var aqsatCountError = doc.getElementById("aqsat-count-error");
+    var aqsatResult = doc.getElementById("aqsat-result");
+    var aqsatRows = doc.getElementById("aqsat-rows");
+    var aqsatTotalOut = doc.getElementById("aqsat-total");
+    var aqsatNote = doc.getElementById("aqsat-note");
+
+    function aqDiv(a, b) { return ~~(a / b); }
+    function aqMod(a, b) { return a - ~~(a / b) * b; }
+    var AQ_BREAKS = [
+      -61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262,
+      2324, 2394, 2456, 3178
+    ];
+
+    /* بررسی سال جلالی و کبیسه بودن آن (الگوریتم jalaali-js) */
+    function aqJalCal(jy) {
+      var bl = AQ_BREAKS.length;
+      var gy = jy + 621;
+      var leapJ = -14;
+      var jp = AQ_BREAKS[0];
+      var jump = 0;
+      if (jy < jp || jy >= AQ_BREAKS[bl - 1]) return null;
+      for (var i = 1; i < bl; i += 1) {
+        var jm = AQ_BREAKS[i];
+        jump = jm - jp;
+        if (jy < jm) break;
+        leapJ = leapJ + aqDiv(jump, 33) * 8 + aqDiv(aqMod(jump, 33), 4);
+        jp = jm;
+      }
+      var n = jy - jp;
+      leapJ = leapJ + aqDiv(n, 33) * 8 + aqDiv(aqMod(n, 33) + 3, 4);
+      if (aqMod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+      var leapG = aqDiv(gy, 4) - aqDiv((aqDiv(gy, 100) + 1) * 3, 4) - 150;
+      var march = 20 + leapJ - leapG;
+      if (jump - n < 6) n = n - jump + aqDiv(jump + 4, 33) * 33;
+      var leap = aqMod(aqMod(n + 1, 33) - 1, 4);
+      if (leap === -1) leap = 4;
+      return { leap: leap, gy: gy, march: march };
+    }
+
+    function aqMonthDays(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      var cal = aqJalCal(jy);
+      return cal && cal.leap === 0 ? 30 : 29;
+    }
+
+    /* افزودن ماه به تاریخ؛ اگر روز در ماه مقصد نباشد، آخرین روز همان ماه می‌شود */
+    function aqAddMonths(date, months) {
+      var total = date.y * 12 + (date.m - 1) + months;
+      var ny = Math.floor(total / 12);
+      var nm = total - ny * 12 + 1;
+      var nd = Math.min(date.d, aqMonthDays(ny, nm));
+      return { y: ny, m: nm, d: nd };
+    }
+
+    function aqFa2(value) {
+      var str = String(value);
+      if (str.length < 2) str = "0" + str;
+      return str.replace(/\d/g, function (d) { return FA_DIGITS[Number(d)]; });
+    }
+
+    function aqDateText(date) {
+      return faYear(date.y) + "/" + aqFa2(date.m) + "/" + aqFa2(date.d);
+    }
+
+    function aqsatSetError(errorEl, fields, message) {
+      if (errorEl) {
+        errorEl.textContent = message || "";
+        errorEl.hidden = !message;
+      }
+      fields.forEach(function (field) {
+        if (field) field.setAttribute("aria-invalid", message ? "true" : "false");
+      });
+    }
+
+    aqsatForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      aqsatSetError(aqsatAmountError, [aqsatAmount], "");
+      aqsatSetError(aqsatDateError, [aqsatYear, aqsatMonth, aqsatDay], "");
+      aqsatSetError(aqsatCountError, [aqsatCount], "");
+
+      var firstInvalid = null;
+      var amount = parseNumber(aqsatAmount ? aqsatAmount.value : "");
+      var total = Math.round(amount);
+      if (isNaN(amount) || amount <= 0 || total <= 0) {
+        aqsatSetError(
+          aqsatAmountError,
+          [aqsatAmount],
+          "مبلغ محکوم‌به را به ریال و فقط به عدد وارد کنید؛ مبلغ باید دست‌کم ۱ ریال باشد."
+        );
+        firstInvalid = aqsatAmount;
+      }
+
+      var year = aqsatYear ? readYear(aqsatYear) : NaN;
+      var month = aqsatMonth ? parseInt(aqsatMonth.value, 10) : NaN;
+      var dayRaw = toEnDigits(aqsatDay ? aqsatDay.value : "").trim();
+      var day = /^\d{1,2}$/.test(dayRaw) ? parseInt(dayRaw, 10) : NaN;
+      var cal = !isNaN(year) ? aqJalCal(year) : null;
+      var dateMessage = "";
+      var dateFocus = aqsatYear;
+
+      if (!aqsatYear || !aqsatMonth || !aqsatDay) {
+        dateMessage = "خانه‌های تاریخ قطعی‌شدن حکم بارگذاری نشد؛ صفحه را دوباره باز کنید.";
+      } else if (!cal) {
+        dateMessage =
+          "سال قطعی‌شدن حکم را به عدد چهاررقمی شمسی و در بازه‌ی جدول وارد کنید؛ مثلاً ۱۴۰۵.";
+      } else if (isNaN(month) || month < 1 || month > 12) {
+        dateMessage = "ماه قطعی‌شدن حکم را از فهرست انتخاب کنید.";
+        dateFocus = aqsatMonth;
+      } else if (isNaN(day) || day < 1 || day > aqMonthDays(year, month)) {
+        dateMessage =
+          "روز قطعی‌شدن حکم معتبر نیست؛ در این ماه بین ۱ تا " +
+          faNumber(aqMonthDays(year, month)) + " باشد.";
+        dateFocus = aqsatDay;
+      }
+      if (dateMessage) {
+        aqsatSetError(aqsatDateError, [aqsatYear, aqsatMonth, aqsatDay], dateMessage);
+        if (!firstInvalid) firstInvalid = dateFocus;
+      }
+
+      var countRaw = toEnDigits(aqsatCount ? aqsatCount.value : "").trim();
+      var count = /^\d+$/.test(countRaw) ? parseInt(countRaw, 10) : NaN;
+      var countMessage = "";
+      if (isNaN(count)) {
+        countMessage = "تعداد اقساط را به عدد وارد کنید؛ مثلاً ۱۲.";
+      } else if (count < 1) {
+        countMessage = "تعداد اقساط باید دست‌کم ۱ باشد؛ صفر مجاز نیست.";
+      } else if (count > aqsatMax) {
+        countMessage =
+          "تعداد اقساط بیشتر از سقف این ابزار است؛ حداکثر " + faNumber(aqsatMax) + " قسط.";
+      }
+      if (countMessage) {
+        aqsatSetError(aqsatCountError, [aqsatCount], countMessage);
+        if (!firstInvalid) firstInvalid = aqsatCount;
+      }
+
+      if (firstInvalid) {
+        if (aqsatResult) aqsatResult.hidden = true;
+        firstInvalid.focus();
+        return;
+      }
+
+      var stepKey = aqsatStep ? aqsatStep.value : "monthly";
+      var step = aqsatSteps[stepKey];
+      var stepMonths =
+        step && typeof step.months === "number"
+          ? step.months
+          : (stepKey === "bimonthly" ? 2 : 1);
+
+      var base = Math.floor(total / count);
+      var remainder = total - base * count;
+      var start = { y: year, m: month, d: day };
+
+      if (aqsatRows) {
+        while (aqsatRows.firstChild) aqsatRows.removeChild(aqsatRows.firstChild);
+        for (var i = 1; i <= count; i += 1) {
+          var instAmount = i === count ? base + remainder : base;
+          var instDate = aqAddMonths(start, aqsatFirstOffset + (i - 1) * stepMonths);
+          var tr = doc.createElement("tr");
+          var values = [faNumber(i), aqDateText(instDate), faNumber(instAmount)];
+          values.forEach(function (text, cellIndex) {
+            var cell = doc.createElement(cellIndex === 0 ? "th" : "td");
+            if (cellIndex === 0) cell.setAttribute("scope", "row");
+            cell.textContent = text;
+            tr.appendChild(cell);
+          });
+          aqsatRows.appendChild(tr);
+        }
+      }
+
+      if (aqsatTotalOut) aqsatTotalOut.textContent = faNumber(total);
+
+      if (aqsatNote) {
+        if (remainder > 0) {
+          aqsatNote.textContent =
+            "مبلغ بر تعداد اقساط بخش‌پذیر نیست؛ اختلاف " + faNumber(remainder) +
+            " ریالی به قسط آخر اضافه شد.";
+          aqsatNote.hidden = false;
+        } else {
+          aqsatNote.textContent = "";
+          aqsatNote.hidden = true;
+        }
+      }
+
+      if (aqsatResult) {
+        aqsatResult.hidden = false;
+        aqsatResult.focus();
+      }
+    });
+  }
 })();

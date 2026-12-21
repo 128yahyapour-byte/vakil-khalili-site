@@ -367,6 +367,109 @@
     </div>
   </section>
 
+  <section class="vk-section vk-section--sand" id="aqsat">
+    <div class="vk-wrap">
+      <article class="vk-calc vk-reveal">
+        <p class="vk-eyebrow">تقسیط محکوم‌به</p>
+        <h2>اقساط محکوم‌به</h2>
+        <p class="vk-calc__intro">
+          مبلغ محکوم‌به، تاریخ قطعی‌شدن حکم و تعداد اقساط را به شمسی وارد کنید و فاصله‌ی اقساط را
+          ماهانه یا دوماهه انتخاب کنید تا جدول اقساط با سررسید و مبلغ هر قسط نمایش داده شود.
+        </p>
+
+        <form class="vk-form" id="aqsat-form" novalidate>
+          <div class="vk-field vk-field--full">
+            <label for="aqsat-amount">مبلغ محکوم‌به (ریال)</label>
+            <input id="aqsat-amount" name="amount" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="aqsat-amount-error" placeholder="مثلاً ۱۲۰٬۰۰۰٬۰۰۰">
+            <p class="vk-field__error" id="aqsat-amount-error" hidden></p>
+          </div>
+
+          <div class="vk-field vk-field--full" role="group" aria-labelledby="aqsat-date-label">
+            <span class="vk-field__label" id="aqsat-date-label">تاریخ قطعی‌شدن حکم (شمسی)</span>
+            <div class="vk-field__triple">
+              <div>
+                <label for="aqsat-year">سال</label>
+                <input id="aqsat-year" name="year" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="۱۴۰۵" aria-describedby="aqsat-date-error">
+              </div>
+              <div>
+                <label for="aqsat-month">ماه</label>
+                <select id="aqsat-month" name="month" aria-describedby="aqsat-date-error">
+                  <option value="">انتخاب کنید</option>
+                  <option value="1">فروردین</option>
+                  <option value="2">اردیبهشت</option>
+                  <option value="3">خرداد</option>
+                  <option value="4">تیر</option>
+                  <option value="5">مرداد</option>
+                  <option value="6">شهریور</option>
+                  <option value="7">مهر</option>
+                  <option value="8">آبان</option>
+                  <option value="9">آذر</option>
+                  <option value="10">دی</option>
+                  <option value="11">بهمن</option>
+                  <option value="12">اسفند</option>
+                </select>
+              </div>
+              <div>
+                <label for="aqsat-day">روز</label>
+                <input id="aqsat-day" name="day" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="۱" aria-describedby="aqsat-date-error">
+              </div>
+            </div>
+            <p class="vk-field__error" id="aqsat-date-error" hidden></p>
+          </div>
+
+          <div class="vk-field">
+            <label for="aqsat-count">تعداد اقساط</label>
+            <input id="aqsat-count" name="count" type="text" inputmode="numeric" autocomplete="off" required aria-describedby="aqsat-count-error" placeholder="مثلاً ۱۲">
+            <p class="vk-field__error" id="aqsat-count-error" hidden></p>
+          </div>
+
+          <div class="vk-field">
+            <label for="aqsat-step">فاصله‌ی زمانی هر قسط</label>
+            <select id="aqsat-step" name="step">
+              <option value="monthly">ماهانه (هر یک ماه)</option>
+              <option value="bimonthly">دوماهه (هر دو ماه)</option>
+            </select>
+          </div>
+
+          <div class="vk-form__actions">
+            <button class="vk-btn vk-btn--gold" type="submit">محاسبه</button>
+          </div>
+        </form>
+
+        <div class="vk-calc__result" id="aqsat-result" tabindex="-1" role="status" aria-live="polite" hidden>
+          <table class="vk-calc__table vk-calc__table--aqsat">
+            <thead>
+              <tr>
+                <th scope="col">شماره‌ی قسط</th>
+                <th scope="col">تاریخ سررسید</th>
+                <th scope="col">مبلغ هر قسط</th>
+              </tr>
+            </thead>
+            <tbody id="aqsat-rows"></tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colspan="2">جمع کل</th>
+                <td id="aqsat-total">۰</td>
+              </tr>
+            </tfoot>
+          </table>
+          <p class="vk-calc__note" id="aqsat-note" hidden></p>
+        </div>
+
+        <p class="vk-calc__formula">
+          <strong>قاعده‌ی محاسبه:</strong> مبلغ محکوم‌به بر تعداد اقساط تقسیم می‌شود و اگر باقی‌مانده‌ای بماند،
+          به قسط آخر افزوده می‌شود. قسط اول در همان تاریخ قطعی‌شدن حکم و اقساط بعدی به فاصله‌ی ماهانه یا دوماهه
+          سررسید می‌شوند؛ اگر روز سررسید در ماه مقصد وجود نداشته باشد، به آخرین روز همان ماه منتقل می‌شود.
+        </p>
+
+        <p class="vk-contact__note">
+          این ابزار تخمینی و آموزشی است و جایگزین نظر کارشناس یا مرجع قضایی درباره‌ی پرونده‌ی شما نیست.
+          مبنای حقوقی مرتبط: <a href="#khesarat">ماده ۵۲۲ قانون آیین دادرسی مدنی</a>.
+        </p>
+      </article>
+    </div>
+  </section>
+
   <section class="vk-section" id="diyah">
     <div class="vk-wrap">
       <article class="vk-calc vk-reveal">
@@ -816,6 +919,7 @@
 <script src="assets/js/cb-index.js"></script>
 <script src="assets/js/court-fees.js"></script>
 <script src="assets/js/legal-deadlines.js"></script>
+<script src="assets/js/installments-rules.js"></script>
 <script src="assets/js/mashinhesab.js"></script>
 </body>
 </html>
