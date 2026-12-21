@@ -858,6 +858,7 @@
     var mohlatYear = doc.getElementById("mohlat-year");
     var mohlatMonth = doc.getElementById("mohlat-month");
     var mohlatDay = doc.getElementById("mohlat-day");
+    var mohlatAbroad = doc.getElementById("mohlat-abroad");
     var mohlatError = doc.getElementById("mohlat-date-error");
     var mohlatResult = doc.getElementById("mohlat-result");
     var mohlatDateOut = doc.getElementById("mohlat-date");
@@ -994,13 +995,21 @@
       for (var t = 0; t < mohlatTypes.length; t += 1) {
         if (mohlatTypes[t].key === typeKey) type = mohlatTypes[t];
       }
-      if (!type || typeof type.days !== "number") {
+      if (!type) {
+        if (mohlatResult) mohlatResult.hidden = true;
+        return;
+      }
+
+      var abroad = !!(mohlatAbroad && mohlatAbroad.checked);
+      var days = abroad ? type.daysAbroad : type.daysDomestic;
+      if (typeof days !== "number") days = type.days;
+      if (typeof days !== "number" || isNaN(days) || days <= 0) {
         if (mohlatResult) mohlatResult.hidden = true;
         return;
       }
 
       var reportJdn = mlJ2d(year, month, day);
-      var lastJdn = reportJdn + type.days;
+      var lastJdn = reportJdn + days;
       var lastGreg = mlD2g(lastJdn);
       var lastDate = new Date(Date.UTC(lastGreg.gy, lastGreg.gm - 1, lastGreg.gd, 12));
       var fullDate;
@@ -1027,7 +1036,8 @@
             ? mohlatMonth.options[mohlatMonth.selectedIndex].text
             : faNumber(month);
           fullDate =
-            faNumber(day) + " " + monthLabel + " " + faYear(year) + " به‌اضافه‌ی " + faNumber(type.days) + " روز";
+            faNumber(day) + " " + monthLabel + " " + faYear(year) + " به‌اضافه‌ی " + faNumber(days) +
+            " روز" + (abroad ? " (مقیم خارج از کشور)" : " (مقیم ایران)");
         }
       }
       if (mohlatDateOut) mohlatDateOut.textContent = fullDate;
@@ -1047,7 +1057,12 @@
           }
         }
       }
-      if (mohlatBasisOut) mohlatBasisOut.textContent = type.basis || "";
+      if (mohlatBasisOut) {
+        var modeText = abroad
+          ? "حالت انتخابی: مقیم خارج از کشور؛ مدت مهلت دو ماه (" + faNumber(days) + " روز)."
+          : "حالت انتخابی: مقیم ایران؛ مدت مهلت " + faNumber(days) + " روز.";
+        mohlatBasisOut.textContent = (type.basis ? type.basis + " " : "") + modeText;
+      }
       if (mohlatGuideOut) {
         mohlatGuideOut.setAttribute("href", type.guide || "articles.html");
         mohlatGuideOut.textContent = type.guideTitle || "راهنماها و مقالات حقوقی";
