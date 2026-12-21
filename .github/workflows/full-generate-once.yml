@@ -1,0 +1,90 @@
+name: اجرای پرظرفیت یک‌باره ماده‌های قانونی
+
+# اجرای خودکار یک‌باره با کل ظرفیت صف: این workflow با push اجرا می‌شود، اما فقط وقتی
+# پیام کامیتِ آخر کلمه‌ی کلیدی [full-run] داشته باشد. برای اجرا، یک کامیت با این
+# کلمه در پیامش روی main پوش کنید (مثلاً «اجرای پرظرفیت [full-run]»).
+# همان مسیر workflow روزانه است: تولید همه‌ی ماده‌های صف → تصویر هر مطلب →
+# بازبینی دو‌پاسه روی نسخه‌ی زنده → کامیت و پوش (GitHub Pages خودکار به‌روز می‌شود).
+# کاروسل اینستاگرام در این اجرا ساخته و منتشر نمی‌شود؛ صف انتشارش در اجرای روزانه
+# با سقف روزانه (INSTAGRAM_MAX) قدیمی‌ترین اول تخلیه می‌شود.
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-law-posts
+  cancel-in-progress: false
+
+jobs:
+  generate-full:
+    if: contains(github.event.head_commit.message, '[full-run]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: تولید همه‌ی ماده‌های صف با FreeModel
+        env:
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          POSTS_PER_DAY: "23"
+        run: node tools/daily-posts/generate.mjs
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ساخت تصویر اولیه هر مطلب
+        run: |
+          pip install --quiet pillow arabic-reshaper python-bidi
+          python tools/daily-posts/render-image.py
+
+      - name: Commit و push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ghanoon ghanoon-archive.html articles.html assets/js/search-index.js sitemap.xml rss.xml vakil-*.html tools/daily-posts
+          if [ -d assets/img/ghanoon ]; then git add assets/img/ghanoon; fi
+          git commit -m "اجرای پرظرفیت: همه‌ی ماده‌های صف با تصویر" || echo "nothing to commit"
+          git pull --rebase origin main || true
+          git push
+
+  review-full:
+    needs: generate-full
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: آوردن آخرین وضعیت مخزن (خروجی مرحله تولید)
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: صبر ۱۰ دقیقه پس از انتشار و بازبینی دو‌پاسه
+        env:
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          REVIEW_PASSES: "2"
+        run: |
+          sleep 600
+          node tools/daily-posts/review.mjs
+
+      - name: Commit بازبینی متن
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ghanoon ghanoon-archive.html articles.html assets/js/search-index.js sitemap.xml rss.xml vakil-*.html tools/daily-posts
+          git commit -m "بازبینی دو‌پاسه متن مطلب‌های اجرای پرظرفیت" || echo "nothing to commit"
+          git pull --rebase origin main || true
+          git push

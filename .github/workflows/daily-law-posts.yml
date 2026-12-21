@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ghanoon ghanoon-archive.html articles.html sitemap.xml rss.xml vakil-*.html tools/daily-posts
+          git add ghanoon ghanoon-archive.html articles.html assets/js/search-index.js sitemap.xml rss.xml vakil-*.html tools/daily-posts
           if [ -d assets/img/ghanoon ]; then git add assets/img/ghanoon; fi
           git commit -m "مطلب روزانه ماده‌های قانونی: سه ماده با تصویر" || echo "nothing to commit"
           git pull --rebase origin main || true
@@ -83,7 +83,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A ghanoon ghanoon-archive.html articles.html sitemap.xml rss.xml vakil-*.html tools/daily-posts
+          git add -A ghanoon ghanoon-archive.html articles.html assets/js/search-index.js sitemap.xml rss.xml vakil-*.html tools/daily-posts
           git commit -m "بازبینی دو‌پاسه متن مطلب‌های امروز" || echo "nothing to commit"
           git pull --rebase origin main || true
           git push
