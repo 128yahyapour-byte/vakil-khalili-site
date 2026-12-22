@@ -147,17 +147,21 @@
       archiveLink.parentNode.removeChild(archiveLink);
     }
 
-    if (!actions.querySelector('.vk-header__nav[href$="mashinhesab.html"]')) {
+    if (!actions.querySelector('.vk-header__nav[href*="mashinhesab.html"]')) {
       var calcLink = doc.createElement("a");
-      calcLink.className = "vk-header__nav";
-      calcLink.href = base + "mashinhesab.html";
-      calcLink.textContent = "ماشین‌حساب حقوقی";
-      var phoneLink = actions.querySelector(".vk-btn");
-      if (phoneLink && phoneLink.parentNode === actions) {
-        actions.insertBefore(calcLink, phoneLink);
-      } else {
-        actions.appendChild(calcLink);
+      calcLink.className = "vk-header__nav vk-header__nav--calc";
+      calcLink.href = base + "mashinhesab.html#calculator-list";
+      calcLink.textContent = "ماشین‌حساب‌ها";
+      calcLink.setAttribute("aria-label", "ماشین‌حساب‌های حقوقی");
+      if (/mashinhesab\.html$/i.test(doc.location.pathname)) {
+        calcLink.setAttribute("aria-current", "page");
       }
+      actions.insertBefore(calcLink, actions.firstChild);
+    }
+
+    var calcNavs = actions.querySelectorAll(".vk-header__nav--calc");
+    for (var c = 0; c < calcNavs.length; c += 1) {
+      calcNavs[c].href = base + "mashinhesab.html#calculator-list";
     }
   })();
 
@@ -511,6 +515,106 @@
     } else if (title.parentNode) {
       title.parentNode.insertBefore(box, title.nextSibling);
     }
+  })();
+
+  /* ---------- نوار اکشن جمع‌وجور موبایل در صفحه‌های راهنما و ماده ---------- */
+
+  (function () {
+    if (doc.querySelector(".vk-actionbar")) return;
+
+    var canonical = doc.querySelector('link[rel="canonical"]');
+    var url = canonical && canonical.href ? canonical.href : window.location.href;
+    var path = "";
+    try {
+      path = new URL(url, window.location.href).pathname;
+    } catch (error) {
+      path = window.location.pathname || "";
+    }
+
+    var isGuide = /(?:^|\/)vakil-[^\/]+\.html$/.test(path);
+    var isArticle = /(?:^|\/)ghanoon\/[^\/]+\.html$/.test(path);
+    if (!isGuide && !isArticle) return;
+    if (!doc.body) return;
+
+    var home = isArticle ? "../" : "";
+
+    var bar = doc.createElement("div");
+    bar.className = "vk-actionbar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "اقدام‌های سریع این صفحه");
+    bar.hidden = true;
+
+    var call = doc.createElement("a");
+    call.className = "vk-actionbar__btn vk-actionbar__btn--gold";
+    call.href = "tel:+989151195197";
+    call.setAttribute("aria-label", "تماس تلفنی با دفتر وکالت خلیلی");
+    call.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.2-1.1a2 2 0 0 1 2.1-.5c1 .3 1.9.6 2.9.7A2 2 0 0 1 22 16.9z"/></svg>' +
+      "<span>تماس</span>";
+
+    var whatsapp = doc.createElement("a");
+    whatsapp.className = "vk-actionbar__btn";
+    whatsapp.href = "https://wa.me/989151195197";
+    whatsapp.target = "_blank";
+    whatsapp.rel = "noopener";
+    whatsapp.setAttribute("aria-label", "ارسال پیام در واتساپ به دفتر وکالت خلیلی");
+    whatsapp.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.5-.6L3 21l1.7-4.4A8.2 8.2 0 0 1 3 11.5a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 9 8.4z"/></svg>' +
+      "<span>واتساپ</span>";
+
+    var book = doc.createElement("a");
+    book.className = "vk-actionbar__btn";
+    book.href = home + "index.html#contact";
+    book.setAttribute("aria-label", "رزرو وقت مشاوره با دفتر وکالت خلیلی");
+    book.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>' +
+      "<span>رزرو</span>";
+
+    var closeBtn = doc.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "vk-actionbar__close";
+    closeBtn.setAttribute("aria-label", "بستن نوار اقدام‌های سریع");
+    closeBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+    bar.appendChild(call);
+    bar.appendChild(whatsapp);
+    bar.appendChild(book);
+    bar.appendChild(closeBtn);
+    doc.body.appendChild(bar);
+
+    var lastY = window.scrollY || 0;
+    var ticking = false;
+    var closed = false;
+
+    function onScroll() {
+      ticking = false;
+      if (closed) return;
+      var y = window.scrollY || 0;
+      if (y > lastY + 4 && y > 96) {
+        bar.classList.add("is-hidden");
+      } else if (y < lastY - 4 || y <= 0) {
+        bar.classList.remove("is-hidden");
+      }
+      lastY = y;
+    }
+
+    function handleScroll() {
+      if (ticking || closed) return;
+      ticking = true;
+      window.requestAnimationFrame(onScroll);
+    }
+
+    closeBtn.addEventListener("click", function () {
+      closed = true;
+      bar.hidden = true;
+      bar.classList.remove("is-hidden");
+      doc.body.classList.remove("vk-actionbar-ready");
+    });
+
+    bar.hidden = false;
+    doc.body.classList.add("vk-actionbar-ready");
+    window.addEventListener("scroll", handleScroll, { passive: true });
   })();
 
   /* ---------- جستجو و فیلتر مقاله‌ها: راهنماها و ماده‌های قانونی ---------- */
@@ -1000,13 +1104,11 @@
     button.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
 
-    var navLink = actions.querySelector(".vk-header__nav");
-    if (navLink && navLink.nextSibling) {
-      actions.insertBefore(button, navLink.nextSibling);
-    } else if (navLink) {
-      actions.appendChild(button);
+    var phoneAction = actions.querySelector(".vk-btn");
+    if (phoneAction && phoneAction.parentNode === actions) {
+      actions.insertBefore(button, phoneAction);
     } else {
-      actions.insertBefore(button, actions.firstChild);
+      actions.appendChild(button);
     }
 
     /* ---------- پنل کشویی جستجو ---------- */
@@ -1134,33 +1236,184 @@
         .replace(/\s/g, " ");
     }
 
+    function cleanText(text) {
+      return normalize(text).replace(/\s+/g, " ").trim();
+    }
+
     function tokensOf(query) {
-      return normalize(query).split(" ").filter(Boolean);
+      return cleanText(query).split(" ").filter(Boolean);
     }
 
-    function titleMatches(item, tokens) {
-      var title = normalize(item.title || "");
-      for (var i = 0; i < tokens.length; i += 1) {
-        if (title.indexOf(tokens[i]) === -1) return false;
+    var RAW_SYNONYMS = [
+      ["مهریه", "مهر", "عندالمطالبه", "مهریه به نرخ روز"],
+      ["چک", "چک برگشتی", "چک بلامحل"],
+      ["تخلیه", "خلع ید", "تخلیه ملک"],
+      ["دیه", "ارش", "دیه قتل", "دیه سقط جنین", "دیه سقط"],
+      ["خسارت تاخیر", "تاخیر تادیه", "تأخیر تأدیه", "خسارت تاخیر تادیه"],
+      ["واخواهی", "رای غیابی", "رأی غیابی"],
+      ["تجدیدنظر", "تجدیدنظرخواهی"],
+      ["فرجام", "فرجام‌خواهی", "فرجام خواهی"],
+      ["اعاده دادرسی", "اعاده‌ی دادرسی"],
+      ["سهم الارث", "سهم‌الارث", "سهمالارث"],
+      ["مهلت", "مهلت قانونی"],
+      ["حق الوکاله", "تعرفه وکالت", "دستمزد وکیل"]
+    ];
+
+    var synonymGroups = RAW_SYNONYMS.map(function (group) {
+      return group.map(cleanText);
+    });
+    var singleSynonyms = {};
+    var phraseTerms = [];
+    synonymGroups.forEach(function (group, groupIndex) {
+      group.forEach(function (term) {
+        if (term.indexOf(" ") === -1) {
+          if (singleSynonyms[term] == null) singleSynonyms[term] = groupIndex;
+        } else {
+          phraseTerms.push({ term: term, groupIndex: groupIndex });
+        }
+      });
+    });
+    phraseTerms.sort(function (a, b) {
+      return b.term.length - a.term.length;
+    });
+
+    var vocab = {};
+    var vocabList = [];
+    var vocabReady = false;
+
+    function buildVocabulary(items) {
+      if (vocabReady) return;
+      items.forEach(function (item) {
+        var text = normalize(
+          (item.title || "") + " " + (item.text || "") + " " + (item.typeLabel || "")
+        );
+        text.split(" ").forEach(function (word) {
+          if (word.length >= 3) vocab[word] = true;
+        });
+      });
+      synonymGroups.forEach(function (group) {
+        group.forEach(function (term) {
+          term.split(" ").forEach(function (word) {
+            if (word.length >= 3) vocab[word] = true;
+          });
+        });
+      });
+      vocabList = Object.keys(vocab);
+      vocabReady = true;
+    }
+
+    function editDistance(a, b, max) {
+      if (Math.abs(a.length - b.length) > max) return max + 1;
+      var prev = [];
+      var cur = [];
+      for (var j = 0; j <= b.length; j += 1) prev[j] = j;
+      for (var i = 1; i <= a.length; i += 1) {
+        cur[0] = i;
+        for (var k = 1; k <= b.length; k += 1) {
+          var cost = a.charAt(i - 1) === b.charAt(k - 1) ? 0 : 1;
+          cur[k] = Math.min(prev[k] + 1, cur[k - 1] + 1, prev[k - 1] + cost);
+        }
+        var swap = prev;
+        prev = cur;
+        cur = swap;
       }
-      return true;
+      return prev[b.length];
     }
 
-    function itemMatches(item, tokens) {
-      var title = normalize(item.title || "");
-      var text = normalize(item.text || "");
-      for (var i = 0; i < tokens.length; i += 1) {
-        if (title.indexOf(tokens[i]) === -1 && text.indexOf(tokens[i]) === -1) return false;
+    function closestToken(token) {
+      if (token.length < 3) return "";
+      var max = token.length <= 5 ? 1 : 2;
+      var best = "";
+      var bestDist = max + 1;
+      for (var i = 0; i < vocabList.length; i += 1) {
+        var word = vocabList[i];
+        if (Math.abs(word.length - token.length) > max) continue;
+        var dist = editDistance(token, word, max);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = word;
+          if (dist === 1) break;
+        }
       }
-      return true;
+      return bestDist <= max ? best : "";
     }
 
-    function snippetOf(item, tokens) {
+    function correctQuery(query) {
+      var words = cleanText(query).split(" ").filter(Boolean);
+      var out = [];
+      var changed = false;
+      words.forEach(function (word) {
+        if (vocab[word] || singleSynonyms[word] != null) {
+          out.push(word);
+          return;
+        }
+        var fixed = closestToken(word);
+        if (fixed) {
+          out.push(fixed);
+          changed = true;
+        } else {
+          out.push(word);
+        }
+      });
+      return { text: out.join(" "), changed: changed };
+    }
+
+    function buildGroups(query) {
+      var q = " " + cleanText(query) + " ";
+      var groups = [];
+      var seen = {};
+      function addGroup(index) {
+        if (seen[index]) return;
+        seen[index] = true;
+        groups.push(synonymGroups[index].slice());
+      }
+      phraseTerms.forEach(function (entry) {
+        if (q.indexOf(" " + entry.term + " ") === -1) return;
+        addGroup(entry.groupIndex);
+        q = q.split(" " + entry.term + " ").join(" ");
+      });
+      q = q.replace(/\s+/g, " ").trim();
+      q.split(" ").filter(Boolean).forEach(function (word) {
+        if (singleSynonyms[word] != null) addGroup(singleSynonyms[word]);
+        else groups.push([word]);
+      });
+      return groups;
+    }
+
+    function scoreItem(item, groups) {
+      if (!groups.length) return -1;
+      var title = normalize(item.title || "");
+      var text = normalize((item.text || "") + " " + (item.typeLabel || ""));
+      var score = 0;
+      for (var i = 0; i < groups.length; i += 1) {
+        var group = groups[i];
+        var best = 0;
+        for (var j = 0; j < group.length; j += 1) {
+          var term = group[j];
+          if (title.indexOf(term) !== -1) {
+            best = Math.max(best, 3);
+          } else if (text.indexOf(term) !== -1) {
+            best = Math.max(best, 1);
+          }
+        }
+        if (!best) return -1;
+        score += best;
+      }
+      return score;
+    }
+
+    function snippetOf(item, groups) {
       var text = String(item.text || "");
       var norm = normalize(text);
+      var terms = [];
+      groups.forEach(function (group) {
+        group.forEach(function (term) {
+          terms.push(term);
+        });
+      });
       var at = -1;
-      for (var i = 0; i < tokens.length; i += 1) {
-        var found = norm.indexOf(tokens[i]);
+      for (var i = 0; i < terms.length; i += 1) {
+        var found = norm.indexOf(terms[i]);
         if (found !== -1 && (at === -1 || found < at)) at = found;
       }
       if (at === -1) {
@@ -1169,6 +1422,113 @@
       var start = Math.max(0, at - 50);
       var end = Math.min(text.length, at + 90);
       return (start > 0 ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : "");
+    }
+
+    function buildSuggestions(raw, corrected, items) {
+      var q = cleanText(corrected || raw);
+      if (!q) return [];
+      var qWords = q.split(" ").filter(Boolean);
+      var out = [];
+      var seen = {};
+      function add(text) {
+        var clean = String(text || "").trim();
+        var norm = cleanText(clean);
+        if (!clean || !norm || seen[norm]) return;
+        seen[norm] = true;
+        out.push(clean.length > 72 ? clean.slice(0, 72) + "…" : clean);
+      }
+      synonymGroups.forEach(function (group) {
+        var hit = false;
+        for (var i = 0; i < group.length; i += 1) {
+          var term = group[i];
+          if (term === q || term.indexOf(q) === 0 || q.indexOf(term) === 0) {
+            hit = true;
+            break;
+          }
+          if (qWords.length === 1 && term.split(" ").indexOf(q) !== -1) {
+            hit = true;
+            break;
+          }
+        }
+        if (hit) group.forEach(add);
+      });
+      items.forEach(function (item) {
+        var title = item.title || "";
+        var norm = cleanText(title);
+        if (!norm) return;
+        if (norm.indexOf(q) !== -1) add(title);
+      });
+      return out.slice(0, 6);
+    }
+
+    function faDate(iso) {
+      if (!iso) return "";
+      try {
+        var date = new Date(iso + "T00:00:00");
+        if (isNaN(date.getTime())) return "";
+        return new Intl.DateTimeFormat("fa-IR", {
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        }).format(date);
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function readMinutes(item) {
+      var n = Number(item.readMin);
+      if (isFinite(n) && n > 0) return Math.max(1, Math.round(n));
+      var fallback = {
+        guide: 5,
+        ghanoon: 4,
+        tool: 2,
+        faq: 4,
+        glossary: 4,
+        path: 5,
+        archive: 3,
+        systems: 3
+      };
+      return fallback[item.type] || 2;
+    }
+
+    function metaOf(item, data) {
+      var review =
+        item.reviewFa || faDate(item.reviewISO) || faDate(data && data.updatedISO);
+      var parts = [faNum(readMinutes(item)) + " دقیقه مطالعه"];
+      if (review) parts.push("آخرین بازبینی: " + review);
+      return parts.join(" · ");
+    }
+
+    function closestItem(items, query) {
+      var q = cleanText(query);
+      if (!q) return null;
+      var qWords = q.split(" ").filter(Boolean);
+      var best = null;
+      var bestScore = 0;
+      items.forEach(function (item) {
+        var title = normalize(item.title || "");
+        var words = title.split(" ").filter(Boolean);
+        var score = 0;
+        if (title.indexOf(q) !== -1) score += 5;
+        qWords.forEach(function (word) {
+          if (word.length < 3) return;
+          var min = 3;
+          for (var i = 0; i < words.length; i += 1) {
+            var dist = editDistance(word, words[i], 2);
+            if (dist < min) min = dist;
+            if (min === 0) break;
+          }
+          if (min === 0) score += 4;
+          else if (min === 1) score += 2;
+          else if (min === 2) score += 1;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          best = item;
+        }
+      });
+      return best;
     }
 
     function clearResults() {
