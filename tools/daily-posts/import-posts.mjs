@@ -116,6 +116,7 @@ for (const file of files) {
   console.log(`✔ وارد شد: ghanoon/${slug}.html`);
 }
 
+/* میز خدمت هوشمند: کادر «الان چه کاری دارید؟» در صفحه‌های راهنما و ماده */
 const desks = updateServiceDesk();
 
 if (imported) {

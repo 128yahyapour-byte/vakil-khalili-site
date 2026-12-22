@@ -68,10 +68,11 @@ function encodeMain(content) {
     }
     if (/^<[a-zA-Z]/.test(token)) {
       const name = tagName(token);
-      const skipping = stack.some((frame) => SKIP_TAGS.has(frame.name) || frame.plain);
+      const plain = new RegExp(`\\s${PLAIN}(?=[\\s>=/])`).test(token);
+      const skipping = plain || stack.some((frame) => SKIP_TAGS.has(frame.name) || frame.plain);
       out += skipping ? token : encodeAttrs(token);
       if (!VOID_TAGS.has(name) && !/\/\s*>$/.test(token)) {
-        stack.push({ name, plain: new RegExp(`\\s${PLAIN}(?=[\\s>=/])`).test(token) });
+        stack.push({ name, plain });
       }
       continue;
     }

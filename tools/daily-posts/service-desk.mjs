@@ -51,6 +51,46 @@ const CATEGORY_LABEL = {
   melki: "ملکی و ثبتی",
 };
 
+/** صفحه‌های قدیمی‌تر ghanoon که JSON مطلب ندارند؛ دسته و موضوع از عنوان خود صفحه. */
+const GHANOON_FALLBACK = {
+  "qm-10-azadi": {
+    article: "ماده ۱۰",
+    law: "قانون مدنی",
+    topic: "قراردادهای خصوصی",
+    category: "hoghoghi",
+  },
+  "qm-1082-mehr": {
+    article: "ماده ۱۰۸۲",
+    law: "قانون مدنی",
+    topic: "مالکیت مهر از لحظه عقد",
+    category: "khanevadeh",
+  },
+  "qm-1085-mohralsaiqa": {
+    article: "ماده ۱۰۸۵",
+    law: "قانون مدنی",
+    topic: "تعیین مهر و مهرالساقه",
+    category: "khanevadeh",
+  },
+  "qma-674-kheyanat": {
+    article: "ماده ۶۷۴",
+    law: "قانون مجازات اسلامی (کتاب تعزیرات)",
+    topic: "خیانت در امانت",
+    category: "keifari",
+  },
+  "qma-740-kolahbordari": {
+    article: "ماده ۷۴۰",
+    law: "قانون مجازات اسلامی (کتاب تعزیرات)",
+    topic: "کلاهبرداری",
+    category: "keifari",
+  },
+  "qth-46-47-48-sabt": {
+    article: "مواد ۴۶ تا ۴۸",
+    law: "قانون ثبت اسناد و املاک",
+    topic: "ثبت معاملات اموال غیرمنقول",
+    category: "melki",
+  },
+};
+
 const CATEGORY_NOTES = {
   khanevadeh: {
     deadline: "مهلت اعتراض و تجدیدنظر را بسنجید",
@@ -251,6 +291,12 @@ const readJson = (file, fallback) => {
   }
 };
 
+/** برداشتن کادر قبلی (اگر باشد) برای جای‌گذاری دوباره در صفحه‌های اصلاحی. */
+function stripDesk(html) {
+  const pattern = new RegExp(`\\n*[ \\t]*${START}[\\s\\S]*?${END}[ \\t]*\\n*`, "g");
+  return html.replace(pattern, "\n\n");
+}
+
 /** افزودن کادر میز خدمت به صفحه‌های راهنما و ماده که هنوز ندارند. */
 export function updateServiceDesk() {
   let changed = 0;
@@ -273,10 +319,13 @@ export function updateServiceDesk() {
   if (fs.existsSync(GHANOON)) {
     for (const name of fs.readdirSync(GHANOON).filter((f) => f.endsWith(".html")).sort()) {
       const file = path.join(GHANOON, name);
-      const html = fs.readFileSync(file, "utf8");
-      if (html.includes(START)) continue;
       const slug = name.replace(/\.html$/, "");
-      const post = readJson(path.join(POSTS, `${slug}.json`), {}) || {};
+      const html = fs.readFileSync(file, "utf8");
+      const force = Object.prototype.hasOwnProperty.call(GHANOON_FALLBACK, slug);
+      const hasDesk = html.includes(START);
+      if (hasDesk && !force) continue;
+      const base = hasDesk ? stripDesk(html) : html;
+      const post = readJson(path.join(POSTS, `${slug}.json`), null) || GHANOON_FALLBACK[slug] || {};
       const item = {
         slug,
         article: post.article || "",
@@ -284,7 +333,7 @@ export function updateServiceDesk() {
         topic: post.topic || "",
         category: post.category || "hoghoghi",
       };
-      const next = insertAfterHero(html, renderServiceDesk(ghanoonDesk(item)));
+      const next = insertAfterHero(base, renderServiceDesk(ghanoonDesk(item)));
       if (!next) {
         console.error(`✖ جای هیرو پیدا نشد: ghanoon/${name}`);
         continue;
