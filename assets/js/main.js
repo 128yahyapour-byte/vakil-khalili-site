@@ -509,6 +509,251 @@
     box.appendChild(button);
     box.appendChild(message);
 
+    /* دکمه‌ی «یادداشت من»: کلید جدا برای هر صفحه، فقط در حافظه‌ی محلی مرورگر */
+
+    var NOTE_PREFIX = "vk-note-page:";
+    var NOTE_UNAVAILABLE =
+      "مرورگر اجازه‌ی ذخیره‌ی محلی را نمی‌دهد؛ یادداشت فقط تا بستن همین صفحه در حافظه می‌ماند و پس از بستن پاک می‌شود.";
+    var noteMemory = {};
+    var noteStore = (function () {
+      try {
+        var store = window.localStorage;
+        var test = NOTE_PREFIX + "test";
+        store.setItem(test, "1");
+        store.removeItem(test);
+        return store;
+      } catch (error) {
+        return null;
+      }
+    })();
+
+    function noteRead() {
+      if (!noteStore) return noteMemory[path] || "";
+      try {
+        return noteStore.getItem(NOTE_PREFIX + path) || "";
+      } catch (error) {
+        return noteMemory[path] || "";
+      }
+    }
+
+    function noteWrite(value) {
+      noteMemory[path] = value;
+      if (!noteStore) return false;
+      try {
+        if (value) noteStore.setItem(NOTE_PREFIX + path, value);
+        else noteStore.removeItem(NOTE_PREFIX + path);
+        return true;
+      } catch (error) {
+        noteStore = null;
+        return false;
+      }
+    }
+
+    function noteDate() {
+      try {
+        return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          timeZone: "Asia/Tehran"
+        }).format(new Date());
+      } catch (error) {
+        try {
+          return new Date().toLocaleDateString("fa-IR");
+        } catch (innerError) {
+          return "";
+        }
+      }
+    }
+
+    var noteButton = doc.createElement("button");
+    noteButton.type = "button";
+    noteButton.className = "vk-save__btn vk-note__btn";
+    noteButton.setAttribute("aria-expanded", "false");
+    noteButton.setAttribute("aria-controls", "vk-note-panel");
+    noteButton.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>' +
+      "<span>یادداشت من</span>";
+
+    var notePanel = doc.createElement("div");
+    notePanel.className = "vk-note__panel";
+    notePanel.id = "vk-note-panel";
+    notePanel.hidden = true;
+
+    var noteLabel = doc.createElement("label");
+    noteLabel.className = "vk-note__label";
+    noteLabel.setAttribute("for", "vk-note-text");
+    noteLabel.textContent = "یادداشت من برای این صفحه";
+
+    var noteText = doc.createElement("textarea");
+    noteText.className = "vk-note__textarea";
+    noteText.id = "vk-note-text";
+    noteText.rows = 3;
+    noteText.setAttribute("autocomplete", "off");
+    noteText.setAttribute("aria-describedby", "vk-note-status");
+    noteText.placeholder = "یادداشت کوتاه خود را درباره‌ی این صفحه بنویسید…";
+
+    var noteStatus = doc.createElement("p");
+    noteStatus.className = "vk-note__status";
+    noteStatus.id = "vk-note-status";
+    noteStatus.setAttribute("role", "status");
+    noteStatus.setAttribute("aria-live", "polite");
+    noteStatus.hidden = true;
+
+    function setNoteStatus(text) {
+      noteStatus.textContent = text || "";
+      noteStatus.hidden = !text;
+    }
+
+    var noteActions = doc.createElement("div");
+    noteActions.className = "vk-note__actions";
+
+    var noteCopy = doc.createElement("button");
+    noteCopy.type = "button";
+    noteCopy.className = "vk-note__action";
+    noteCopy.textContent = "کپی یادداشت";
+
+    var noteClear = doc.createElement("button");
+    noteClear.type = "button";
+    noteClear.className = "vk-note__action";
+    noteClear.textContent = "پاک‌کردن یادداشت";
+
+    noteActions.appendChild(noteCopy);
+    noteActions.appendChild(noteClear);
+
+    notePanel.appendChild(noteLabel);
+    notePanel.appendChild(noteText);
+    notePanel.appendChild(noteActions);
+    notePanel.appendChild(noteStatus);
+
+    /* خلاصه‌ی چاپی صفحه: متن یادداشت فقط هنگام چاپ نمایش داده می‌شود */
+    var notePrint = doc.createElement("div");
+    notePrint.className = "vk-note__print";
+    notePrint.hidden = true;
+
+    var printKicker = doc.createElement("p");
+    printKicker.className = "vk-note__print-kicker";
+    printKicker.textContent = "خلاصه‌ی چاپی صفحه — vakilkhalili.ir";
+
+    var printTitle = doc.createElement("p");
+    printTitle.className = "vk-note__print-title";
+    printTitle.textContent = title.textContent || "";
+
+    var printLabel = doc.createElement("p");
+    printLabel.className = "vk-note__print-label";
+    printLabel.textContent = "یادداشت من:";
+
+    var printText = doc.createElement("p");
+    printText.className = "vk-note__print-text";
+
+    var printDate = doc.createElement("p");
+    printDate.className = "vk-note__print-date";
+
+    notePrint.appendChild(printKicker);
+    notePrint.appendChild(printTitle);
+    notePrint.appendChild(printLabel);
+    notePrint.appendChild(printText);
+    notePrint.appendChild(printDate);
+
+    function paintNotePrint() {
+      var value = noteText.value;
+      printText.textContent = value;
+      printDate.textContent = value ? "تاریخ چاپ: " + noteDate() : "";
+      notePrint.hidden = !value;
+    }
+
+    var storedNote = noteRead();
+    if (storedNote) noteText.value = storedNote;
+    paintNotePrint();
+    if (!noteStore) setNoteStatus(NOTE_UNAVAILABLE);
+
+    noteButton.addEventListener("click", function () {
+      var open = notePanel.hidden;
+      notePanel.hidden = !open;
+      noteButton.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        if (!noteStore) setNoteStatus(NOTE_UNAVAILABLE);
+        noteText.focus();
+      }
+    });
+
+    noteText.addEventListener("input", function () {
+      var stored = noteWrite(noteText.value);
+      paintNotePrint();
+      if (!stored) {
+        setNoteStatus(NOTE_UNAVAILABLE);
+      } else if (noteText.value) {
+        setNoteStatus("یادداشت در همین مرورگر ذخیره شد.");
+      } else {
+        setNoteStatus("یادداشت پاک شد.");
+      }
+    });
+
+    var noteCopyTimer = null;
+
+    function noteCopied() {
+      setNoteStatus("یادداشت کپی شد.");
+      noteCopy.classList.add("is-copied");
+      noteCopy.textContent = "کپی شد";
+      if (noteCopyTimer) window.clearTimeout(noteCopyTimer);
+      noteCopyTimer = window.setTimeout(function () {
+        noteCopy.textContent = "کپی یادداشت";
+        noteCopy.classList.remove("is-copied");
+        noteCopyTimer = null;
+      }, 2500);
+    }
+
+    function noteFallbackCopy(text) {
+      var field = doc.createElement("textarea");
+      field.value = text;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.top = "-1000px";
+      field.style.opacity = "0";
+      doc.body.appendChild(field);
+      field.select();
+      var ok = false;
+      try {
+        ok = doc.execCommand("copy");
+      } catch (error) {
+        ok = false;
+      }
+      doc.body.removeChild(field);
+      if (ok) noteCopied();
+      else setNoteStatus("کپی خودکار ممکن نشد؛ متن یادداشت را انتخاب و دستی کپی کنید.");
+    }
+
+    noteCopy.addEventListener("click", function () {
+      var value = noteText.value.trim();
+      if (!value) {
+        setNoteStatus("یادداشتی برای کپی نیست؛ ابتدا در کادر بالا بنویسید.");
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(value).then(noteCopied, function () {
+          noteFallbackCopy(value);
+        });
+      } else {
+        noteFallbackCopy(value);
+      }
+    });
+
+    noteClear.addEventListener("click", function () {
+      noteText.value = "";
+      noteWrite("");
+      paintNotePrint();
+      setNoteStatus("یادداشت پاک شد.");
+      noteText.focus();
+    });
+
+    if (window.addEventListener) {
+      window.addEventListener("beforeprint", paintNotePrint);
+    }
+
+    box.appendChild(noteButton);
+    box.appendChild(notePanel);
+    box.appendChild(notePrint);
+
     var actions = doc.querySelector(".vk-hero__actions");
     if (actions && actions.parentNode) {
       actions.parentNode.insertBefore(box, actions.nextSibling);
@@ -1158,6 +1403,11 @@
     var results = el("ul", "vk-search__results");
     results.id = "vk-search-results";
 
+    var suggestBox = el("div", "vk-search__suggest");
+    suggestBox.id = "vk-search-suggest";
+    suggestBox.setAttribute("aria-label", "پیشنهاد عبارت جستجو");
+    suggestBox.hidden = true;
+
     var empty = el("p", "vk-search__empty");
     empty.id = "vk-search-empty";
     empty.hidden = true;
@@ -1167,10 +1417,16 @@
     empty.appendChild(contact);
     empty.appendChild(doc.createTextNode("."));
 
+    var nearest = el("p", "vk-search__nearest");
+    nearest.id = "vk-search-nearest";
+    nearest.hidden = true;
+
     box.appendChild(form);
+    box.appendChild(suggestBox);
     box.appendChild(status);
     box.appendChild(results);
     box.appendChild(empty);
+    box.appendChild(nearest);
     panel.appendChild(backdrop);
     panel.appendChild(box);
     doc.body.appendChild(panel);
@@ -1242,6 +1498,24 @@
 
     function tokensOf(query) {
       return cleanText(query).split(" ").filter(Boolean);
+    }
+
+    function isWordChar(ch) {
+      return /[0-9A-Za-z\u0621-\u063A\u0641-\u064A\u066E-\u06D3\u06FA-\u06FF]/.test(ch);
+    }
+
+    function indexOfTerm(text, term) {
+      if (!term) return -1;
+      var from = 0;
+      while (true) {
+        var at = text.indexOf(term, from);
+        if (at === -1) return -1;
+        var before = at === 0 ? " " : text.charAt(at - 1);
+        var afterAt = at + term.length;
+        var after = afterAt >= text.length ? " " : text.charAt(afterAt);
+        if (!isWordChar(before) && !isWordChar(after)) return at;
+        from = at + 1;
+      }
     }
 
     var RAW_SYNONYMS = [
@@ -1329,10 +1603,9 @@
         var word = vocabList[i];
         if (Math.abs(word.length - token.length) > max) continue;
         var dist = editDistance(token, word, max);
-        if (dist < bestDist) {
+        if (dist < bestDist || (dist === bestDist && word.length > best.length)) {
           bestDist = dist;
           best = word;
-          if (dist === 1) break;
         }
       }
       return bestDist <= max ? best : "";
@@ -1390,9 +1663,9 @@
         var best = 0;
         for (var j = 0; j < group.length; j += 1) {
           var term = group[j];
-          if (title.indexOf(term) !== -1) {
+          if (indexOfTerm(title, term) !== -1) {
             best = Math.max(best, 3);
-          } else if (text.indexOf(term) !== -1) {
+          } else if (indexOfTerm(text, term) !== -1) {
             best = Math.max(best, 1);
           }
         }
@@ -1413,7 +1686,7 @@
       });
       var at = -1;
       for (var i = 0; i < terms.length; i += 1) {
-        var found = norm.indexOf(terms[i]);
+        var found = indexOfTerm(norm, terms[i]);
         if (found !== -1 && (at === -1 || found < at)) at = found;
       }
       if (at === -1) {
@@ -1435,7 +1708,7 @@
         var norm = cleanText(clean);
         if (!clean || !norm || seen[norm]) return;
         seen[norm] = true;
-        out.push(clean.length > 72 ? clean.slice(0, 72) + "…" : clean);
+        out.push(clean);
       }
       synonymGroups.forEach(function (group) {
         var hit = false;
@@ -1510,7 +1783,7 @@
         var title = normalize(item.title || "");
         var words = title.split(" ").filter(Boolean);
         var score = 0;
-        if (title.indexOf(q) !== -1) score += 5;
+        if (indexOfTerm(title, q) !== -1) score += 5;
         qWords.forEach(function (word) {
           if (word.length < 3) return;
           var min = 3;
@@ -1528,6 +1801,14 @@
           best = item;
         }
       });
+      if (!best) {
+        for (var i = 0; i < items.length; i += 1) {
+          if (items[i].url === "mashinhesab.html") {
+            best = items[i];
+            break;
+          }
+        }
+      }
       return best;
     }
 
@@ -1535,21 +1816,56 @@
       while (results.firstChild) results.removeChild(results.firstChild);
     }
 
-    function render(items, tokens) {
-      clearResults();
-      if (!tokens.length) {
-        status.textContent = "";
-        empty.hidden = true;
+    function renderSuggestions(list) {
+      while (suggestBox.firstChild) suggestBox.removeChild(suggestBox.firstChild);
+      if (!list.length) {
+        suggestBox.hidden = true;
         return;
       }
+      suggestBox.hidden = false;
+      list.forEach(function (text) {
+        var chip = el("button", "vk-search__suggest-btn", text);
+        chip.type = "button";
+        chip.addEventListener("click", function () {
+          input.value = text;
+          runSearch();
+          input.focus();
+        });
+        suggestBox.appendChild(chip);
+      });
+    }
+
+    function render(items, groups, all, data, correctionNote) {
+      clearResults();
+      if (!groups.length) {
+        status.textContent = "";
+        empty.hidden = true;
+        nearest.hidden = true;
+        return;
+      }
+      var prefix = correctionNote ? correctionNote + " — " : "";
       if (!items.length) {
-        status.textContent = "نتیجه‌ای پیدا نشد.";
+        status.textContent = prefix + "نتیجه‌ای پیدا نشد.";
         empty.hidden = false;
+        var near = closestItem(all, input.value);
+        nearest.textContent = "";
+        if (near) {
+          nearest.hidden = false;
+          nearest.appendChild(doc.createTextNode("نزدیک‌ترین صفحه: "));
+          var nearLink = el("a", "", near.title || near.url);
+          nearLink.href = base + near.url;
+          nearest.appendChild(nearLink);
+          nearest.appendChild(doc.createTextNode("."));
+        } else {
+          nearest.hidden = true;
+        }
         return;
       }
       empty.hidden = true;
+      nearest.hidden = true;
       var shown = items.slice(0, 10);
       status.textContent =
+        prefix +
         faNum(items.length) +
         " نتیجه پیدا شد" +
         (items.length > shown.length ? "؛ نخستین " + faNum(shown.length) + " مورد نمایش داده می‌شود" : "") +
@@ -1560,30 +1876,47 @@
         link.href = base + item.url;
         link.appendChild(el("span", "vk-search__type", item.typeLabel || ""));
         link.appendChild(el("strong", "vk-search__title", item.title || ""));
-        link.appendChild(el("span", "vk-search__snippet", snippetOf(item, tokens)));
+        link.appendChild(el("span", "vk-search__meta", metaOf(item, data)));
+        link.appendChild(el("span", "vk-search__snippet", snippetOf(item, groups)));
         li.appendChild(link);
         results.appendChild(li);
       });
     }
 
     function runSearch() {
-      var tokens = tokensOf(input.value);
-      if (!tokens.length) {
-        render([], tokens);
+      var raw = input.value;
+      var q = cleanText(raw);
+      if (!q) {
+        renderSuggestions([]);
+        render([], [], [], null, "");
         return;
       }
       ensureIndex(function (data) {
         var all = (data && data.items) || [];
-        var matched = all.filter(function (item) {
-          return itemMatches(item, tokens);
+        buildVocabulary(all);
+        var corrected = correctQuery(q);
+        var searchQuery = corrected.text;
+        var groups = buildGroups(searchQuery);
+        var correctionNote = corrected.changed ? "عبارت اصلاح‌شده: «" + searchQuery + "»" : "";
+        var matched = [];
+        all.forEach(function (item) {
+          var score = scoreItem(item, groups);
+          if (score >= 0) matched.push({ item: item, score: score });
         });
         matched.sort(function (a, b) {
-          var aTitle = titleMatches(a, tokens);
-          var bTitle = titleMatches(b, tokens);
-          if (aTitle === bTitle) return 0;
-          return aTitle ? -1 : 1;
+          if (a.score !== b.score) return b.score - a.score;
+          return 0;
         });
-        render(matched, tokens);
+        renderSuggestions(buildSuggestions(raw, searchQuery, all));
+        render(
+          matched.map(function (entry) {
+            return entry.item;
+          }),
+          groups,
+          all,
+          data,
+          correctionNote
+        );
       });
     }
 
@@ -1763,4 +2096,440 @@
       event.preventDefault();
     });
   })();
+})();
+
+
+
+/* ---------- استعلام قیمت بدون تعهد: کارت خدمات، صفحه‌های راهنما و دادخواست‌ساز ---------- */
+
+(function () {
+  var doc = document;
+  var WA = "https://wa.me/989151195197";
+  var TG = "https://t.me/share/url";
+  var DIALOG_ID = "vk-priceask";
+  var CLAIM_LINES = [
+    "این پیام هیچ تعهدی ایجاد نمی‌کند.",
+    "مبلغ پیش از پرداخت اعلام می‌شود.",
+    "اطلاعات فقط با ارسال خود کاربر فرستاده می‌شود."
+  ];
+
+  var GUIDE_SERVICE = {
+    "vakil-khan-mashhad.html": "وکالت و مشاوره با وکیل خانم",
+    "vakil-khanevadeh-mashhad.html": "وکالت در دعاوی خانواده (طلاق، مهریه، نفقه و حضانت)",
+    "vakil-keifari-mashhad.html": "وکالت و دفاع در دعاوی کیفری",
+    "vakil-hoghoghi-mashhad.html": "وکالت در دعاوی حقوقی و قراردادها",
+    "vakil-melki-mashhad.html": "وکالت در دعاوی ملکی و ثبتی",
+    "vakil-ers-mashhad.html": "وکالت در ارث، وصیت و انحصار وراثت",
+    "vakil-kar-mashhad.html": "وکالت در دعاوی کار و تأمین اجتماعی",
+    "vakil-tejarat-mashhad.html": "وکالت در دعاوی تجاری و شرکت‌ها",
+    "vakil-ejra-mashhad.html": "وکالت در اجرای احکام و مزایده",
+    "vakil-edari-mashhad.html": "وکالت در دعاوی اداری و دیوان عدالت",
+    "vakil-maliyat-mashhad.html": "وکالت در دعاوی مالیاتی",
+    "vakil-tajdidnazar-mashhad.html": "وکالت در واخواهی، تجدیدنظر و فرجام",
+    "vakil-behtar-mashhad.html": "مشاوره برای انتخاب وکیل"
+  };
+
+  function clean(text) {
+    return String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+  }
+
+  function pageUrl() {
+    var canonical = doc.querySelector('link[rel="canonical"]');
+    if (canonical && canonical.href) return canonical.href;
+    return String(window.location.href || "").split("#")[0];
+  }
+
+  function el(tag, className, text) {
+    var node = doc.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function fieldValue(input) {
+    return String(input && input.value != null ? input.value : "")
+      .replace(/\r\n?/g, "\n")
+      .trim();
+  }
+
+  function guideServiceFromPage() {
+    var heading = doc.querySelector("main h1");
+    var text = clean(heading ? heading.textContent : "");
+    if (!text) text = clean(String(doc.title || "").split("|")[0]);
+    return text || "مشاوره حقوقی";
+  }
+
+  /* ---------- پنجره‌ی فرم استعلام قیمت ---------- */
+
+  var priceDialog = null;
+  var priceForm = null;
+  var priceTrigger = null;
+  var priceFields = [];
+  var priceResult = null;
+  var priceText = null;
+  var priceWa = null;
+  var priceTg = null;
+
+  function addPriceField(form, id, labelText, placeholder, multiline) {
+    var field = el("div", "vk-field vk-field--full");
+    var label = el("label", "", labelText);
+    label.setAttribute("for", id);
+    field.appendChild(label);
+
+    var input = el(multiline ? "textarea" : "input");
+    input.id = id;
+    input.name = id.replace("vk-priceask-", "");
+    input.setAttribute("autocomplete", "off");
+    input.required = true;
+    input.setAttribute("aria-describedby", id + "-error");
+    if (multiline) input.rows = 4;
+    input.placeholder = placeholder;
+    field.appendChild(input);
+
+    var error = el("p", "vk-field__error");
+    error.id = id + "-error";
+    error.hidden = true;
+    field.appendChild(error);
+
+    form.appendChild(field);
+    return { input: input, error: error };
+  }
+
+  function setPriceError(field, message) {
+    if (!field || !field.error || !field.input) return;
+    field.error.textContent = message || "";
+    field.error.hidden = !message;
+    if (message) field.input.setAttribute("aria-invalid", "true");
+    else field.input.removeAttribute("aria-invalid");
+  }
+
+  function validatePriceField(field) {
+    if (!field || !field.input) return true;
+    var value = clean(fieldValue(field.input));
+    var ok = value.length >= field.min;
+    setPriceError(field, ok ? "" : field.message);
+    return ok;
+  }
+
+  function buildPriceMessage() {
+    var lines = [];
+    lines.push("سلام، استعلام قیمت بدون تعهد از سایت vakilkhalili.ir");
+    lines.push("");
+    lines.push("نام: " + clean(fieldValue(priceFields[0] && priceFields[0].input)));
+    lines.push("نوع خدمت: " + clean(fieldValue(priceFields[1] && priceFields[1].input)));
+    lines.push("خلاصه‌ی موضوع:");
+    lines.push(fieldValue(priceFields[2] && priceFields[2].input));
+    lines.push("");
+    lines.push(CLAIM_LINES[0]);
+    lines.push(CLAIM_LINES[1]);
+    lines.push(CLAIM_LINES[2]);
+    return lines.join("\n");
+  }
+
+  function closePriceDialog() {
+    if (!priceDialog) return;
+    if (typeof priceDialog.close === "function" && priceDialog.open) {
+      priceDialog.close();
+      return;
+    }
+    priceDialog.removeAttribute("open");
+    if (priceTrigger && typeof priceTrigger.focus === "function") priceTrigger.focus();
+  }
+
+  function openPriceDialog(trigger) {
+    if (!priceDialog) buildPriceDialog();
+    if (!priceDialog) return;
+
+    priceTrigger = trigger || null;
+    var presetName = trigger ? trigger.getAttribute("data-vk-price-name") || "" : "";
+    var presetService = trigger ? trigger.getAttribute("data-vk-price-service") || "" : "";
+    var presetSubject = trigger ? trigger.getAttribute("data-vk-price-subject") || "" : "";
+
+    if (presetName && priceFields[0]) priceFields[0].input.value = presetName;
+    if (presetService && priceFields[1]) priceFields[1].input.value = presetService;
+    if (presetSubject && priceFields[2]) priceFields[2].input.value = presetSubject;
+
+    priceFields.forEach(function (field) { setPriceError(field, ""); });
+    if (priceResult) priceResult.hidden = true;
+    if (priceText) priceText.textContent = "";
+
+    if (typeof priceDialog.showModal === "function") {
+      if (!priceDialog.open) priceDialog.showModal();
+    } else {
+      priceDialog.setAttribute("open", "");
+    }
+
+    var focusEl =
+      !fieldValue(priceFields[0] && priceFields[0].input)
+        ? priceFields[0] && priceFields[0].input
+        : !fieldValue(priceFields[1] && priceFields[1].input)
+          ? priceFields[1] && priceFields[1].input
+          : priceFields[2] && priceFields[2].input;
+    if (focusEl && typeof focusEl.focus === "function") focusEl.focus();
+  }
+
+  function buildPriceDialog() {
+    if (priceDialog && doc.body && doc.body.contains(priceDialog)) return priceDialog;
+
+    priceDialog = el("dialog", "vk-priceask");
+    priceDialog.id = DIALOG_ID;
+    priceDialog.setAttribute("aria-labelledby", "vk-priceask-title");
+
+    var box = el("div", "vk-priceask__box");
+
+    var head = el("div", "vk-priceask__head");
+    var titles = el("div");
+    titles.appendChild(el("p", "vk-eyebrow", "بدون تعهد"));
+    var title = el("h2", "", "استعلام قیمت");
+    title.id = "vk-priceask-title";
+    titles.appendChild(title);
+    head.appendChild(titles);
+
+    var closeBtn = el("button", "vk-priceask__close", "×");
+    closeBtn.type = "button";
+    closeBtn.setAttribute("aria-label", "بستن پنجره‌ی استعلام قیمت");
+    head.appendChild(closeBtn);
+    box.appendChild(head);
+
+    box.appendChild(
+      el(
+        "p",
+        "vk-priceask__note",
+        "نام، نوع خدمت و خلاصه‌ی موضوع را وارد کنید تا متن آماده‌ی پیام ساخته شود؛ ارسال فقط با دکمه‌ی واتساپ یا تلگرام و به تصمیم خود شماست. بدون حساب کاربری، بدون پرداخت و بدون ذخیره‌ی داده."
+      )
+    );
+
+    priceForm = el("form", "vk-form vk-priceask__form");
+    priceForm.id = "vk-priceask-form";
+    priceForm.noValidate = true;
+
+    var nameField = addPriceField(
+      priceForm,
+      "vk-priceask-name",
+      "نام و نام خانوادگی",
+      "مثلاً: سارا محمدی",
+      false
+    );
+    var serviceField = addPriceField(
+      priceForm,
+      "vk-priceask-service",
+      "نوع خدمت",
+      "مثلاً: دعاوی حقوقی یا دادخواست مطالبه وجه",
+      false
+    );
+    var subjectField = addPriceField(
+      priceForm,
+      "vk-priceask-subject",
+      "خلاصه‌ی موضوع",
+      "در چند خط بنویسید موضوع چیست و چه مدرکی دارید.",
+      true
+    );
+
+    priceFields = [
+      {
+        input: nameField.input,
+        error: nameField.error,
+        min: 2,
+        message: "نام و نام خانوادگی را وارد کنید (حداقل ۲ حرف)."
+      },
+      {
+        input: serviceField.input,
+        error: serviceField.error,
+        min: 1,
+        message: "نوع خدمت را وارد کنید."
+      },
+      {
+        input: subjectField.input,
+        error: subjectField.error,
+        min: 10,
+        message: "خلاصه‌ی موضوع را کمی کامل‌تر بنویسید (حداقل ۱۰ نویسه)."
+      }
+    ];
+
+    var formActions = el("div", "vk-form__actions");
+    var submitBtn = el("button", "vk-btn vk-btn--gold", "ساخت متن استعلام");
+    submitBtn.type = "submit";
+    formActions.appendChild(submitBtn);
+    formActions.appendChild(
+      el(
+        "p",
+        "vk-contact__note",
+        "اطلاعات فقط در همین صفحه می‌ماند؛ تا وقتی خودتان دکمه‌ی واتساپ یا تلگرام را نزنید، جایی فرستاده یا ذخیره نمی‌شود."
+      )
+    );
+    priceForm.appendChild(formActions);
+    box.appendChild(priceForm);
+
+    priceResult = el("div", "vk-priceask__result");
+    priceResult.id = "vk-priceask-result";
+    priceResult.hidden = true;
+    priceResult.tabIndex = -1;
+    priceResult.setAttribute("role", "status");
+    priceResult.setAttribute("aria-live", "polite");
+    priceResult.appendChild(
+      el(
+        "p",
+        "vk-priceask__ready",
+        "متن استعلام آماده شد؛ برای ارسال یکی از دکمه‌های زیر را بزنید. تا آن زمان چیزی ارسال نشده است."
+      )
+    );
+
+    priceText = el("div", "vk-priceask__text");
+    priceText.id = "vk-priceask-text";
+    priceResult.appendChild(priceText);
+
+    var actions = el("div", "vk-priceask__actions");
+    priceWa = el("a", "vk-btn vk-btn--gold", "ارسال در واتساپ");
+    priceWa.id = "vk-priceask-wa";
+    priceWa.href = WA;
+    priceWa.target = "_blank";
+    priceWa.rel = "noopener";
+    priceWa.setAttribute("aria-label", "ارسال متن استعلام قیمت در واتساپ");
+    priceTg = el("a", "vk-btn vk-btn--ghost", "ارسال در تلگرام");
+    priceTg.id = "vk-priceask-tg";
+    priceTg.href = TG + "?url=" + encodeURIComponent(pageUrl());
+    priceTg.target = "_blank";
+    priceTg.rel = "noopener";
+    priceTg.setAttribute("aria-label", "ارسال متن استعلام قیمت در تلگرام");
+    actions.appendChild(priceWa);
+    actions.appendChild(priceTg);
+    priceResult.appendChild(actions);
+
+    var fallback = el("p", "vk-priceask__fallback", "اگر واتساپ یا تلگرام باز نشد، با شماره‌ی ");
+    var phone = el("a", "", "۰۹۱۵-۱۱۹-۵۱۹۷");
+    phone.href = "tel:+989151195197";
+    phone.dir = "ltr";
+    fallback.appendChild(phone);
+    fallback.appendChild(doc.createTextNode(" تماس بگیرید."));
+    priceResult.appendChild(fallback);
+    box.appendChild(priceResult);
+
+    box.appendChild(
+      el(
+        "p",
+        "vk-priceask__terms",
+        "این پیام هیچ تعهدی ایجاد نمی‌کند · مبلغ پیش از پرداخت اعلام می‌شود · اطلاعات فقط با ارسال خود کاربر فرستاده می‌شود."
+      )
+    );
+
+    priceDialog.appendChild(box);
+    doc.body.appendChild(priceDialog);
+
+    closeBtn.addEventListener("click", closePriceDialog);
+    priceDialog.addEventListener("click", function (event) {
+      if (event.target === priceDialog) closePriceDialog();
+    });
+    priceDialog.addEventListener("close", function () {
+      if (priceTrigger && typeof priceTrigger.focus === "function") priceTrigger.focus();
+    });
+    priceDialog.addEventListener("keydown", function (event) {
+      if (event.key === "/") event.stopPropagation();
+    });
+    doc.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !priceDialog) return;
+      if (!priceDialog.hasAttribute("open")) return;
+      if (typeof priceDialog.showModal !== "function") closePriceDialog();
+    });
+
+    priceFields.forEach(function (field) {
+      ["input", "change"].forEach(function (eventName) {
+        field.input.addEventListener(eventName, function () {
+          if (field.input.getAttribute("aria-invalid") === "true") validatePriceField(field);
+        });
+      });
+    });
+
+    priceForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var firstInvalid = null;
+
+      priceFields.forEach(function (field) {
+        if (!validatePriceField(field) && !firstInvalid) firstInvalid = field.input;
+      });
+
+      if (firstInvalid) {
+        if (priceResult) priceResult.hidden = true;
+        firstInvalid.focus();
+        return;
+      }
+
+      var message = buildPriceMessage();
+      if (priceText) priceText.textContent = message;
+      if (priceWa) priceWa.href = WA + "?text=" + encodeURIComponent(message);
+      if (priceTg) {
+        priceTg.href =
+          TG +
+          "?url=" +
+          encodeURIComponent(pageUrl()) +
+          "&text=" +
+          encodeURIComponent(message);
+      }
+      if (priceResult) {
+        priceResult.hidden = false;
+        priceResult.focus();
+      }
+    });
+
+    return priceDialog;
+  }
+
+  /* ---------- افزودن دکمه‌ها به کارت خدمات و صفحه‌های راهنما ---------- */
+
+  function addServiceCardButtons() {
+    var cards = doc.querySelectorAll("#services .vk-card");
+    for (var i = 0; i < cards.length; i += 1) {
+      var card = cards[i];
+      if (card.querySelector("[data-vk-priceask]")) continue;
+      var heading = card.querySelector("h3");
+      var service = clean(heading ? heading.textContent : "");
+      var button = el("button", "vk-priceask-open", "استعلام قیمت");
+      button.type = "button";
+      button.setAttribute("data-vk-priceask", "");
+      button.setAttribute("data-vk-price-service", service);
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-label", "استعلام قیمت بدون تعهد" + (service ? " برای " + service : ""));
+      card.appendChild(button);
+    }
+  }
+
+  function addGuideButton() {
+    var file = (window.location.pathname.split("/").pop() || "").toLowerCase();
+    if (!/^vakil-.*\.html$/.test(file)) return;
+
+    var list = doc.querySelector(".vk-desk__list");
+    if (!list || !list.parentNode) return;
+    if (list.parentNode.querySelector("[data-vk-priceask]")) return;
+
+    var service = GUIDE_SERVICE[file] || guideServiceFromPage();
+    var cta = el("div", "vk-priceask-cta");
+
+    var button = el("button", "vk-btn vk-btn--ghost", "استعلام قیمت");
+    button.type = "button";
+    button.setAttribute("data-vk-priceask", "");
+    button.setAttribute("data-vk-price-service", service);
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-label", "استعلام قیمت بدون تعهد" + (service ? " برای " + service : ""));
+
+    cta.appendChild(button);
+    cta.appendChild(el("span", "", "بدون تعهد؛ مبلغ پیش از پرداخت اعلام می‌شود."));
+    list.parentNode.insertBefore(cta, list.nextSibling);
+  }
+
+  /* ---------- رویداد کلیک روی همه‌ی دکمه‌های استعلام قیمت ---------- */
+
+  doc.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var trigger = target.closest("[data-vk-priceask]");
+    if (!trigger || trigger.disabled) return;
+    event.preventDefault();
+    openPriceDialog(trigger);
+  });
+
+  addServiceCardButtons();
+  addGuideButton();
+
+  if (doc.querySelector("[data-vk-priceask]")) {
+    buildPriceDialog();
+  }
 })();
