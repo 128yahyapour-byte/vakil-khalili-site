@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { updateRelated } from "./related.mjs";
 import { updateArchive } from "./archive.mjs";
 import { updateSearchIndex } from "./search-index.mjs";
+import { updateServiceDesk, GHANOON_FALLBACK } from "./service-desk.mjs";
 import { obfuscatePages } from "../obfuscate/encode.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -255,12 +256,14 @@ const QUEUE_SYSTEM = `تو ویراستار حقوقی وب‌سایت رسمی 
 ۵. slug لاتین کوچک و یکتا با قالب q + کد قانون + شماره‌ی ماده به رقم لاتین + موضوع کوتاه لاتین با خط تیره.
    کد قانون‌ها: ${Object.entries(LAW_CODES).map(([law, code]) => `${code}=${law}`).join("، ")}.
 ۶. law را عیناً از فهرست بالا بنویس؛ article را به شکل «ماده ۱۲۳» با رقم فارسی؛ topic را فارسی و کوتاه (حداکثر ۸ کلمه).
-۷. ماده‌های پرتکرار و پیش‌پاافتاده را تکرار نکن؛ به موضوع‌های کم‌پوشش همان قانون هم برو.
+۷. ماده‌های موجود در فهرست «قبلاً در صف یا منتشر شده‌اند» را تکرار نکن (نه همان شماره‌ی ماده در همان قانون)؛ به موضوع‌های کم‌پوشش همان قانون و ماده‌های واقعی نزدیک به آن‌ها هم برو.
+۸. توزیع پیشنهادها متعادل باشد: بخش عمده از قانون مدنی و آیین دادرسی مدنی، حدود یک‌پنجم کیفری (قانون مجازات اسلامی و جرایم رایانه‌ای)، حدود یک‌پنجم ملکی و ثبتی (ثبت، روابط موجر و مستأجر، شهرداری، پیش‌فروش، تملک آپارتمان‌ها، افراز)، و بقیه از قانون تجارت، کار، تأمین اجتماعی، مالیات‌ها، حمایت خانواده، صدور چک، نحوه اجرای محکومیت‌های مالی و آیین دادرسی کیفری باشد.
+۹. article فقط یک ماده باشد: «ماده ۱۲۳» با رقم فارسی؛ ماده‌ی چندبخشی یا «مواد ...» پیشنهاد نده.
 خروجی: فقط یک شیء JSON معتبر با کلید items: {"items":[{"slug":"...","law":"...","article":"...","topic":"...","category":"..."}]}`;
 
 const refillPrompt = (existing, count) => {
   // فهرست تکراری‌ها برای پرامپت کوتاه می‌شود؛ حذف تکراری با pairs و slugs انجام می‌شود
-  const shown = existing.slice(-240);
+  const shown = existing.slice(-360);
   const more = existing.length - shown.length;
   return `برای صف مطلب روزانه ${count} ماده‌ی قانونی تازه پیشنهاد بده.
 این ماده‌ها قبلاً در صف یا منتشر شده‌اند؛ هیچ‌کدام را تکرار نکن:
@@ -333,6 +336,16 @@ async function refillQueue(taken) {
   }
 
   const pairs = new Set(QUEUE.map((item) => `${item.law}|${item.article}`));
+  const postsDirRef = path.join(DIR, "posts");
+  if (fs.existsSync(postsDirRef)) {
+    for (const file of fs.readdirSync(postsDirRef).filter((name) => name.endsWith(".json"))) {
+      const saved = readJson(path.join(postsDirRef, file), null);
+      if (saved && saved.law && saved.article) pairs.add(`${saved.law}|${saved.article}`);
+    }
+  }
+  for (const saved of Object.values(GHANOON_FALLBACK)) {
+    if (saved && saved.law && saved.article) pairs.add(`${saved.law}|${saved.article}`);
+  }
   const slugs = new Set([...taken, ...QUEUE.map((item) => item.slug)]);
   const existing = [...pairs].map((pair) => pair.replace("|", " — "));
 
@@ -622,6 +635,7 @@ ${tocItems.map((t) => `        <li><a href="#${t.id}">${esc(t.label)}</a></li>`)
       </span>
     </a>
     <div class="vk-header__actions">
+      <a class="vk-header__nav vk-header__nav--calc" href="../mashinhesab.html#calculator-list" aria-label="ماشین‌حساب‌های حقوقی">ماشین‌حساب‌ها</a>
       <a class="vk-btn vk-btn--gold" href="tel:+989151195197">تماس تلفنی</a>
     </div>
   </div>
@@ -956,6 +970,12 @@ async function main() {
       if (name.endsWith(".json")) taken.add(name.replace(/\.json$/, ""));
     }
   }
+  const ghanoonDir = path.join(ROOT, "ghanoon");
+  if (fs.existsSync(ghanoonDir)) {
+    for (const name of fs.readdirSync(ghanoonDir)) {
+      if (name.endsWith(".html")) taken.add(name.replace(/\.html$/, ""));
+    }
+  }
   try {
     await refillQueue(taken);
   } catch (err) {
@@ -1021,6 +1041,7 @@ async function main() {
   updateRelated();
   updateArchive();
   updateSearchIndex();
+  updateServiceDesk();
   obfuscatePages();
 
   const succeeded = next.length - failures;

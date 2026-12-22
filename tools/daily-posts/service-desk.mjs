@@ -52,7 +52,7 @@ const CATEGORY_LABEL = {
 };
 
 /** صفحه‌های قدیمی‌تر ghanoon که JSON مطلب ندارند؛ دسته و موضوع از عنوان خود صفحه. */
-const GHANOON_FALLBACK = {
+export const GHANOON_FALLBACK = {
   "qm-10-azadi": {
     article: "ماده ۱۰",
     law: "قانون مدنی",

@@ -1,0 +1,94 @@
+name: گسترش ماده‌های قانونی تا ۴۰۰
+
+# با هر تغییر در tools/daily-posts/expand.trigger اجرا می‌شود:
+# در دورهای دسته‌ای ماده‌ی تازه از صف تولید و منتشر می‌کند تا صفحه‌های ghanoon به ۴۰۰ برسند؛
+# سپس نقشه‌ی سایت و داده‌ی مقایسه را با صفحه‌های تازه همگام می‌کند. بدون تصویر و بدون بازبینی.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/daily-posts/expand.trigger"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: expand-articles
+  cancel-in-progress: false
+
+jobs:
+  expand:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: تولید ماده‌ها تا ۴۰۰ صفحه
+        env:
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+        run: |
+          set -u
+          round=0
+          miss=0
+          while true; do
+            pages=$(ls ghanoon/*.html 2>/dev/null | wc -l)
+            if [ "$pages" -ge 400 ]; then echo "به ۴۰۰ صفحه رسیدیم."; break; fi
+            round=$((round + 1))
+            if [ "$round" -gt 90 ]; then echo "سقف دورها."; break; fi
+            need=$((400 - pages))
+            n=12
+            if [ "$n" -gt "$need" ]; then n=$need; fi
+            before=$(ls tools/daily-posts/posts/*.json 2>/dev/null | wc -l)
+            echo "── دور $round: صفحه‌ها $pages — این دور $n مطلب"
+            set +e
+            POSTS_PER_DAY=$n QUEUE_TARGET=36 QUEUE_REFILL=30 MIN_QUEUE_REMAINING=24 node tools/daily-posts/generate.mjs
+            code=$?
+            set -e
+            after=$(ls tools/daily-posts/posts/*.json 2>/dev/null | wc -l)
+            echo "   نتیجه: کد $code — JSON از $before به $after"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add ghanoon ghanoon-archive.html articles.html assets/js/search-index.js sitemap.xml rss.xml vakil-*.html tools/daily-posts
+            git commit -m "گسترش ماده‌های قانونی: دور $round ($n مطلب)" || echo "nothing to commit"
+            git pull --rebase origin main || true
+            git push || true
+            if [ "$after" -le "$before" ]; then
+              miss=$((miss + 1))
+              if [ "$miss" -ge 3 ]; then echo "سه دور بی‌افزایش؛ توقف."; break; fi
+            else
+              miss=0
+            fi
+            sleep 15
+          done
+
+  sync:
+    needs: expand
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: همگام‌سازی نقشه‌ی سایت و داده‌ی مقایسه
+        run: node tools/daily-posts/sync-compare-sitemap.mjs
+
+      - name: Commit و push همگام‌سازی
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/js/compare-data.js site-map.html
+          git commit -m "همگام‌سازی نقشه‌ی سایت و داده‌ی مقایسه با ماده‌های تازه" || echo "nothing to commit"
+          git pull --rebase origin main || true
+          git push || true
