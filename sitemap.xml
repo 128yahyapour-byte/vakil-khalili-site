@@ -8,7 +8,7 @@
 	</url>
 	<url>
 		<loc>https://vakilkhalili.ir/articles.html</loc>
-		<lastmod>2026-12-21</lastmod>
+		<lastmod>2026-12-22</lastmod>
 		<changefreq>weekly</changefreq>
 		<priority>0.8</priority>
 	</url>
@@ -182,13 +182,13 @@
 	</url>
 	<url>
 		<loc>https://vakilkhalili.ir/rss.xml</loc>
-		<lastmod>2026-12-21</lastmod>
+		<lastmod>2026-12-22</lastmod>
 		<changefreq>daily</changefreq>
 		<priority>0.4</priority>
 	</url>
 	<url>
 		<loc>https://vakilkhalili.ir/ghanoon-archive.html</loc>
-		<lastmod>2026-12-21</lastmod>
+		<lastmod>2026-12-22</lastmod>
 		<changefreq>daily</changefreq>
 		<priority>0.7</priority>
 	</url>
@@ -333,6 +333,186 @@
 	<url>
 		<loc>https://vakilkhalili.ir/compare.html</loc>
 		<lastmod>2026-12-21</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qaadm-522-khesarat.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qap-2-moshtarak.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qcy-1-dastresi.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qcy-17-tasavir.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qef-3-afraz.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-1107-nafqeh-zan.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-1119-hagh-hebs.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-1130-osr-haraj.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-1143-baen-reji.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-1173-salb-hezanat.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-1174-molaghat.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-1257-burhan.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-183-aghd.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-190-shetayat.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-230-vajh-ol-ezteram.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-232-shart.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-308-ghasb.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-336-ojrat-mesl.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-422-khiyar-eyb.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-55-vaqf.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-771-rahn.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-808-shofeh.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qm-862-ers.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qma-608-fohashi.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qma-617-tahdid.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qma-656-shereqat.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qrm-5-adae-ajareh.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qsh-100-komision.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qtj-1-tajer.html</loc>
+		<lastmod>2026-12-22</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/ghanoon/qtj-412-varshekastegi.html</loc>
+		<lastmod>2026-12-22</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>
