@@ -4661,3 +4661,111 @@ main option {
     align-items: start;
   }
 }
+
+/* ردیف بررسی و تأیید حقوقی و آخرین بازبینی صفحه‌های راهنما و ماده‌ها */
+
+.vk-verified {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--vk-space-2);
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-verified__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--vk-accent);
+}
+
+.vk-verified__icon svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.vk-verified a {
+  color: var(--vk-accent-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vk-verified a:hover,
+.vk-verified a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+/* فهرست تعطیلات رسمی سال کنار مهلت‌های قانونی */
+
+.vk-holidays {
+  margin-top: var(--vk-space-1);
+}
+
+.vk-holidays__year {
+  margin: 0 0 var(--vk-space-1);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--vk-text);
+}
+
+.vk-holidays__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--vk-border);
+}
+
+.vk-holidays__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--vk-space-1);
+  padding-block: 10px;
+  border-bottom: 1px dashed var(--vk-border);
+}
+
+.vk-holidays__item:last-child {
+  border-bottom: 0;
+}
+
+.vk-holidays__date {
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+}
+
+.vk-holidays__title {
+  flex: 1 1 12em;
+  min-width: 0;
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--vk-text);
+  overflow-wrap: anywhere;
+}
+
+.vk-holidays__note,
+.vk-holidays__source {
+  margin: var(--vk-space-1) 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-holidays__source {
+  padding-top: var(--vk-space-1);
+  border-top: 1px solid var(--vk-border);
+}
+
+@media (max-width: 420px) {
+  .vk-holidays__date {
+    flex: 1 0 100%;
+  }
+}
