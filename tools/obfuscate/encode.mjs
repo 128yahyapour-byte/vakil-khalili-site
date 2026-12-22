@@ -18,6 +18,7 @@ const ROOT = path.resolve(DIR, "..", "..");
 const GHANOON = path.join(ROOT, "ghanoon");
 
 const ATTRS = ["placeholder", "title", "alt", "aria-label"];
+const PLAIN = "data-vk-plain";
 const SKIP_TAGS = new Set(["script", "style", "noscript", "option", "textarea", "svg", "template"]);
 const VOID_TAGS = new Set([
   "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr",
@@ -60,23 +61,23 @@ function encodeMain(content) {
       continue;
     }
     if (/^<\/\s*[a-zA-Z]/.test(token)) {
-      const index = stack.lastIndexOf(tagName(token));
+      const index = stack.map((frame) => frame.name).lastIndexOf(tagName(token));
       if (index !== -1) stack.splice(index);
       out += token;
       continue;
     }
     if (/^<[a-zA-Z]/.test(token)) {
       const name = tagName(token);
-      const skipping = stack.some((tag) => SKIP_TAGS.has(tag));
+      const skipping = stack.some((frame) => SKIP_TAGS.has(frame.name) || frame.plain);
       out += skipping ? token : encodeAttrs(token);
       if (!VOID_TAGS.has(name) && !/\/\s*>$/.test(token)) {
-        stack.push(name);
+        stack.push({ name, plain: new RegExp(`\\s${PLAIN}(?=[\\s>=/])`).test(token) });
       }
       continue;
     }
 
     // گره متنی
-    if (stack.some((tag) => SKIP_TAGS.has(tag))) {
+    if (stack.some((frame) => SKIP_TAGS.has(frame.name) || frame.plain)) {
       out += token;
       continue;
     }

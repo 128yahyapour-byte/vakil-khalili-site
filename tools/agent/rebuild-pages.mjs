@@ -16,6 +16,7 @@ import { updateRelated } from "../daily-posts/related.mjs";
 import { updateArchive } from "../daily-posts/archive.mjs";
 import { updateSearchIndex } from "../daily-posts/search-index.mjs";
 import { obfuscatePages } from "../obfuscate/encode.mjs";
+import { updateServiceDesk } from "../daily-posts/service-desk.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -83,6 +84,8 @@ for (const slug of slugs) {
   console.log(`✔ بازسازی شد: ghanoon/${slug}.html`);
 }
 
+const desks = updateServiceDesk();
+
 if (rebuilt) {
   fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(published, null, 2));
   updateArticlesIndex(published.posts);
@@ -90,7 +93,8 @@ if (rebuilt) {
   updateRelated();
   updateArchive();
   updateSearchIndex();
-  obfuscatePages();
 }
+
+if (rebuilt || desks) obfuscatePages();
 console.log(`بازسازی صفحه‌ها تمام شد: ${rebuilt} از ${slugs.length}`);
 if (!rebuilt && args.length) process.exit(1);

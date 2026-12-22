@@ -19,6 +19,7 @@ import { updateRelated } from "./related.mjs";
 import { updateArchive } from "./archive.mjs";
 import { updateSearchIndex } from "./search-index.mjs";
 import { obfuscatePages } from "../obfuscate/encode.mjs";
+import { updateServiceDesk } from "./service-desk.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -115,6 +116,8 @@ for (const file of files) {
   console.log(`✔ وارد شد: ghanoon/${slug}.html`);
 }
 
+const desks = updateServiceDesk();
+
 if (imported) {
   fs.writeFileSync(PUBLISHED_FILE, JSON.stringify(published, null, 2));
   fs.writeFileSync(PENDING_IMAGES, JSON.stringify(pending, null, 2));
@@ -123,8 +126,9 @@ if (imported) {
   updateRelated();
   updateArchive();
   updateSearchIndex();
-  obfuscatePages();
 }
+
+if (imported || desks) obfuscatePages();
 
 console.log(`ورود مطلب‌های آماده: ${imported} مطلب تازه، ${skipped} مطلب از قبل کامل.`);
 if (!imported && !files.length) process.exit(1);
