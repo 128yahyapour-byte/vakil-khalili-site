@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { decodeHtml } from "../obfuscate/codec.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -51,7 +52,8 @@ function pageEntry(file, type, url) {
   const titleTag = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
   const meta = html.match(/<meta[^>]*name=["']description["'][^>]*>/i);
   const desc = meta ? (meta[0].match(/content=["']([\s\S]*?)["']/i) || [])[1] : "";
-  const title = decode((h1 && h1[1]) || (titleTag && titleTag[1]) || "");
+  // عنوان ممکن است در کد HTML رمزگذاری شده باشد (data-x)؛ اول روشن میشود
+  const title = decode(decodeHtml((h1 && h1[1]) || (titleTag && titleTag[1]) || ""));
   if (!title) return null;
   return {
     type,

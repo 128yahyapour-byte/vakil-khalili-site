@@ -4439,3 +4439,225 @@ main option {
     padding-inline-start: 6px;
   }
 }
+
+
+
+/* تبدیل تاریخ شمسی و میلادی */
+
+.vk-field[hidden] {
+  display: none;
+}
+
+.vk-calc .vk-tabdil__modes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vk-tabdil__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0;
+  text-align: center;
+}
+
+.vk-tabdil__line span {
+  font-size: 0.8125rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-tabdil__line strong {
+  font-family: var(--vk-font-display);
+  font-size: clamp(1.25rem, 4.5vw, 1.777rem);
+  line-height: 1.5;
+  color: var(--vk-text);
+}
+
+
+
+/* مقایسه‌ی دو ماده‌ی قانونی (compare) */
+
+.vk-compare {
+  --vk-form-error: #9c4a33;
+}
+
+@media (prefers-color-scheme: dark) {
+  .vk-compare {
+    --vk-form-error: #f2b9a4;
+  }
+}
+
+.vk-compare__form {
+  display: grid;
+  gap: var(--vk-space-3);
+}
+
+.vk-compare__pickers {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--vk-space-2);
+}
+
+.vk-compare__picker {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding: var(--vk-space-2);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-top: 3px solid var(--vk-gold-500);
+  border-radius: var(--vk-radius-md);
+  box-shadow: var(--vk-shadow-sm);
+}
+
+.vk-compare__select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--vk-text);
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  transition: border-color var(--vk-transition-fast);
+}
+
+.vk-compare__select:focus-visible {
+  border-color: var(--vk-accent);
+  outline-offset: 1px;
+}
+
+.vk-compare__status {
+  margin: var(--vk-space-2) 0 0;
+  padding: var(--vk-space-1) var(--vk-space-2);
+  font-size: 0.875rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+  background: var(--vk-bg-alt);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-compare__status[hidden] {
+  display: none;
+}
+
+.vk-compare__status--error {
+  font-weight: 600;
+  color: var(--vk-form-error);
+  border-color: var(--vk-form-error);
+}
+
+.vk-compare__result {
+  margin-top: var(--vk-space-3);
+  padding: var(--vk-space-2);
+  background: color-mix(in srgb, var(--vk-gold-500) 10%, var(--vk-surface));
+  border: 1px solid var(--vk-border-inverse);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-compare__result[hidden] {
+  display: none;
+}
+
+.vk-compare__cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--vk-space-2);
+  margin-top: var(--vk-space-1);
+}
+
+.vk-compare__col {
+  min-width: 0;
+  padding: var(--vk-space-2);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-compare__kind {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+}
+
+.vk-compare__title {
+  margin: 4px 0 var(--vk-space-2);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.vk-compare__title a {
+  color: var(--vk-text);
+  text-decoration: none;
+}
+
+.vk-compare__title a:hover,
+.vk-compare__title a:focus-visible {
+  color: var(--vk-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vk-compare__rows {
+  display: grid;
+  gap: var(--vk-space-1);
+  margin: 0;
+}
+
+.vk-compare__row {
+  padding-top: var(--vk-space-1);
+  border-top: 1px dashed var(--vk-border);
+}
+
+.vk-compare__row dt {
+  margin: 0 0 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+}
+
+.vk-compare__row dd {
+  margin: 0;
+}
+
+.vk-compare__text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.9;
+  color: var(--vk-text);
+}
+
+.vk-compare__text a {
+  color: var(--vk-accent-strong);
+  font-weight: 600;
+}
+
+.vk-compare__points {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.9;
+  color: var(--vk-text);
+}
+
+.vk-compare__col .vk-compare__text + .vk-compare__text {
+  margin-top: 4px;
+}
+
+@media (min-width: 768px) {
+  .vk-compare__pickers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .vk-compare__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

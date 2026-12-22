@@ -15,6 +15,7 @@ import { renderPage, updateArticlesIndex, updateSitemap, updateRss, isoDate, faD
 import { updateRelated } from "../daily-posts/related.mjs";
 import { updateArchive } from "../daily-posts/archive.mjs";
 import { updateSearchIndex } from "../daily-posts/search-index.mjs";
+import { obfuscatePages } from "../obfuscate/encode.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -62,7 +63,7 @@ for (const slug of slugs) {
 
   const entry = published.posts.find((p) => p.slug === slug);
   const publishDate = post.publishDate || (entry && entry.date) || today;
-  const dateFa = post.dateFa || faDate(publishDate);
+  const dateFa = post.dateFa || faDate(new Date(`${publishDate}T09:00:00+03:30`));
   const item = {
     slug,
     law: post.law || "",
@@ -89,6 +90,7 @@ if (rebuilt) {
   updateRelated();
   updateArchive();
   updateSearchIndex();
+  obfuscatePages();
 }
 console.log(`بازسازی صفحه‌ها تمام شد: ${rebuilt} از ${slugs.length}`);
 if (!rebuilt && args.length) process.exit(1);

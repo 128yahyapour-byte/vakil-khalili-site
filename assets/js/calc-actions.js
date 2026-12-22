@@ -146,6 +146,33 @@
       rows.push({ label: name, value: value });
     });
 
+    /* مبلغ به حروف که زیر کادر مبلغ نوشته می‌شود */
+    [].slice.call(form.querySelectorAll(".vk-amount-words")).forEach(function (wordsEl) {
+      var text = clean(wordsEl.textContent);
+      if (!text) return;
+      var wordsId = wordsEl.id || "";
+      var inputId = wordsId.replace(/-words$/, "");
+      var inputEl = inputId ? doc.getElementById(inputId) : null;
+      var labelText = "";
+      if (inputEl) {
+        var ownLabel = doc.querySelector('label[for="' + inputId + '"]');
+        if (ownLabel) {
+          var clone = ownLabel.cloneNode(true);
+          var hint = clone.querySelector("span");
+          if (hint) clone.removeChild(hint);
+          labelText = clean(clone.textContent);
+        }
+      }
+      if (!labelText) {
+        var field = wordsEl.closest(".vk-field");
+        labelText = field ? fieldLabel(field) : "";
+      }
+      rows.push({
+        label: (labelText ? labelText + " — " : "") + "به حروف",
+        value: clean(text.replace(/^به حروف:\s*/, ""))
+      });
+    });
+
     return rows;
   }
 
@@ -232,6 +259,9 @@
       lines.push("—");
     }
     lines.push("");
+    if (!article.hasAttribute("data-vk-no-rial") && lines.join(" ").indexOf("ریال") === -1) {
+      lines.push("مبالغ به ریال است.");
+    }
 
     var date = faDateNow();
     lines.push("تاریخ محاسبه: " + toFaDigits(date || ""));
@@ -301,6 +331,12 @@
       copy.removeAttribute("aria-live");
       copy.removeAttribute("tabindex");
       box.appendChild(copy);
+      if (!article.hasAttribute("data-vk-no-rial") && (box.textContent || "").indexOf("ریال") === -1) {
+        var unitNote = doc.createElement("p");
+        unitNote.className = "vk-print__note";
+        unitNote.textContent = "مبالغ به ریال است.";
+        box.appendChild(unitNote);
+      }
       sheet.appendChild(box);
     }
 

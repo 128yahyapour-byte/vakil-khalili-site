@@ -11,6 +11,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderPage, updateArticlesIndex, isoDate } from "./generate.mjs";
 import { updateRelated } from "./related.mjs";
+import { stripVkHtml } from "../obfuscate/codec.mjs";
+import { obfuscatePages } from "../obfuscate/encode.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -97,7 +99,7 @@ async function fetchLiveText(slug) {
       });
       if (res.ok) {
         const html = await res.text();
-        if (html.includes(slug)) return stripHtml(html).slice(0, 7000);
+        if (html.includes(slug)) return stripVkHtml(html).slice(0, 7000);
       }
     } catch {
       // تلاش بعدی
@@ -171,7 +173,7 @@ async function main() {
           pass === 1 && liveText
             ? liveText
             : fs.existsSync(localFile)
-              ? stripHtml(fs.readFileSync(localFile, "utf8")).slice(0, 7000)
+              ? stripVkHtml(fs.readFileSync(localFile, "utf8")).slice(0, 7000)
               : "";
 
         const passNote =
@@ -259,6 +261,7 @@ ${pageText}
   writeJson(REPORT_FILE, { at: new Date().toISOString(), items: report });
   const fixedCount = report.filter((r) => r.fixed).length;
   if (fixedCount) updateRelated();
+  obfuscatePages();
   console.log(`بازبینی ${PASSES} پاسه تمام شد: ${fixedCount} مطلب اصلاح شد.`);
 }
 

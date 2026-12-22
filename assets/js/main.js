@@ -121,6 +121,46 @@
   window.addEventListener("scroll", paintHeader, { passive: true });
   paintHeader();
 
+  /* ---------- آیتم‌های بالای سایت: حذف آرشیو و افزودن ماشین‌حساب حقوقی ---------- */
+
+  (function () {
+    var actions = doc.querySelector(".vk-header__actions");
+    if (!actions) return;
+
+    var script = doc.currentScript;
+    var base = script && script.src
+      ? script.src.replace(/assets\/js\/main\.js(?:[?#].*)?$/, "")
+      : "";
+    if (!base) {
+      var canonical = doc.querySelector('link[rel="canonical"]');
+      if (canonical && canonical.href) {
+        try {
+          base = new URL("/", canonical.href).href;
+        } catch (error) {
+          base = "";
+        }
+      }
+    }
+
+    var archiveLink = actions.querySelector('.vk-header__nav[href$="ghanoon-archive.html"]');
+    if (archiveLink && archiveLink.parentNode) {
+      archiveLink.parentNode.removeChild(archiveLink);
+    }
+
+    if (!actions.querySelector('.vk-header__nav[href$="mashinhesab.html"]')) {
+      var calcLink = doc.createElement("a");
+      calcLink.className = "vk-header__nav";
+      calcLink.href = base + "mashinhesab.html";
+      calcLink.textContent = "ماشین‌حساب حقوقی";
+      var phoneLink = actions.querySelector(".vk-btn");
+      if (phoneLink && phoneLink.parentNode === actions) {
+        actions.insertBefore(calcLink, phoneLink);
+      } else {
+        actions.appendChild(calcLink);
+      }
+    }
+  })();
+
   /* ---------- سال پابرگ ---------- */
 
   var year = doc.querySelector("[data-vk-year]");

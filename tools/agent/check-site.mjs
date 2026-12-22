@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { decodeHtml } from "../obfuscate/codec.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -182,7 +183,8 @@ function checkPage(file) {
     }
   }
 
-  if (isArticle && !/جایگزین مشاوره/.test(html)) {
+  // متن صفحه در کد HTML رمزگذاری شده (data-x)؛ برای بررسی، اول روشن میشود
+  if (isArticle && !/جایگزین مشاوره/.test(decodeHtml(html))) {
     fail("سلب‌مسئولیت «آموزشی است و جایگزین مشاوره نیست» در صفحه نیست.", file);
   }
 

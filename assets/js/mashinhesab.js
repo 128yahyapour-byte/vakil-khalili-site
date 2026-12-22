@@ -864,6 +864,7 @@
     var mohlatDateOut = doc.getElementById("mohlat-date");
     var mohlatRemainOut = doc.getElementById("mohlat-remain");
     var mohlatBasisOut = doc.getElementById("mohlat-basis");
+    var mohlatHolidayOut = doc.getElementById("mohlat-holiday");
     var mohlatGuideOut = doc.getElementById("mohlat-guide");
 
     /* تبدیل تاریخ جلالی به میلادی (الگوریتم jalaali-js) */
@@ -957,6 +958,55 @@
       });
     }
 
+    /* ---------- تعطیلات رسمی از فایل داده‌ی محلی (legal-holidays.js) ---------- */
+
+    var mohlatHolidays = window.VK_LEGAL_HOLIDAYS || {};
+    var mohlatHolidayYears = mohlatHolidays.years || {};
+    var mohlatHolidayMap = {};
+    var mohlatHolidayRanges = [];
+
+    Object.keys(mohlatHolidayYears).forEach(function (yearKey) {
+      var jy = parseInt(yearKey, 10);
+      if (isNaN(jy)) return;
+      var firstJdn = mlJ2d(jy, 1, 1);
+      var afterJdn = mlJ2d(jy + 1, 1, 1);
+      if (!isNaN(firstJdn) && !isNaN(afterJdn)) {
+        mohlatHolidayRanges.push({ from: firstJdn, to: afterJdn - 1 });
+      }
+      var items = mohlatHolidayYears[yearKey] || [];
+      items.forEach(function (item) {
+        if (!item || typeof item.month !== "number" || typeof item.day !== "number") return;
+        var jdn = mlJ2d(jy, item.month, item.day);
+        if (isNaN(jdn)) return;
+        mohlatHolidayMap[jdn] = item.title || "تعطیل رسمی";
+      });
+    });
+
+    /* سال شمسی یک روز؛ برای پیام «سال در داده نیست» */
+    function mohlatHolidayYearOf(jdn) {
+      var greg = mlD2g(jdn);
+      if (!greg || isNaN(greg.gy)) return NaN;
+      var jy = greg.gy - 621;
+      var guard = 0;
+      while (guard < 8 && mlJ2d(jy, 1, 1) > jdn) { jy -= 1; guard += 1; }
+      guard = 0;
+      while (guard < 8 && mlJ2d(jy + 1, 1, 1) <= jdn) { jy += 1; guard += 1; }
+      return jy;
+    }
+
+    /* آیا تعطیلات رسمی این روز در داده هست؟ */
+    function mohlatHolidayCovered(jdn) {
+      for (var i = 0; i < mohlatHolidayRanges.length; i += 1) {
+        if (jdn >= mohlatHolidayRanges[i].from && jdn <= mohlatHolidayRanges[i].to) return true;
+      }
+      return false;
+    }
+
+    /* جمعه تعطیل رسمی هفتگی است (JDN % 7 === 4) */
+    function mohlatIsFriday(jdn) {
+      return ((jdn % 7) + 7) % 7 === 4;
+    }
+
     mohlatForm.addEventListener("submit", function (event) {
       event.preventDefault();
       mohlatSetError("");
@@ -1010,6 +1060,21 @@
 
       var reportJdn = mlJ2d(year, month, day);
       var lastJdn = reportJdn + days;
+
+      /* اگر آخرین روز مهلت تعطیل رسمی یا جمعه باشد، اولین روز کاری بعد از تعطیلات ملاک است */
+      var holidaysCovered = mohlatHolidayCovered(lastJdn);
+      var shifted = 0;
+      if (holidaysCovered) {
+        while (shifted < 30) {
+          var isHoliday = mohlatIsFriday(lastJdn) || !!mohlatHolidayMap[lastJdn];
+          if (!isHoliday) break;
+          lastJdn += 1;
+          shifted += 1;
+          if (!mohlatHolidayCovered(lastJdn)) break;
+        }
+      }
+      var missingYear = holidaysCovered ? NaN : mohlatHolidayYearOf(lastJdn);
+
       var lastGreg = mlD2g(lastJdn);
       var lastDate = new Date(Date.UTC(lastGreg.gy, lastGreg.gm - 1, lastGreg.gd, 12));
       var fullDate;
@@ -1038,6 +1103,12 @@
           fullDate =
             faNumber(day) + " " + monthLabel + " " + faYear(year) + " به‌اضافه‌ی " + faNumber(days) +
             " روز" + (abroad ? " (مقیم خارج از کشور)" : " (مقیم ایران)");
+          if (holidaysCovered) {
+            fullDate +=
+              shifted > 0
+                ? "؛ با احتساب تعطیلات رسمی، آخرین روز مهلت به " + faNumber(shifted) + " روز بعد منتقل شد."
+                : "؛ با احتساب تعطیلات رسمی.";
+          }
         }
       }
       if (mohlatDateOut) mohlatDateOut.textContent = fullDate;
@@ -1061,7 +1132,26 @@
         var modeText = abroad
           ? "حالت انتخابی: مقیم خارج از کشور؛ مدت مهلت دو ماه (" + faNumber(days) + " روز)."
           : "حالت انتخابی: مقیم ایران؛ مدت مهلت " + faNumber(days) + " روز.";
-        mohlatBasisOut.textContent = (type.basis ? type.basis + " " : "") + modeText;
+        mohlatBasisOut.textContent =
+          (type.basis ? type.basis + " " : "") + modeText +
+          (holidaysCovered ? " با احتساب تعطیلات رسمی." : "");
+      }
+      if (mohlatHolidayOut) {
+        var holidayNote = "";
+        if (!holidaysCovered) {
+          var missingYearText = isNaN(missingYear) ? "" : " سال " + faYear(missingYear);
+          holidayNote =
+            "تعطیلات رسمی" + missingYearText +
+            " در داده‌ی محلی نیست؛ این مهلت بدون احتساب تعطیلات رسمی محاسبه شد.";
+        } else if (shifted > 0) {
+          holidayNote =
+            "با احتساب تعطیلات رسمی؛ چون آخرین روز مهلت تعطیل رسمی یا جمعه بود، " +
+            faNumber(shifted) + " روز به اولین روز کاری بعد منتقل شد.";
+        } else {
+          holidayNote = "با احتساب تعطیلات رسمی؛ آخرین روز مهلت تعطیل رسمی نبود.";
+        }
+        mohlatHolidayOut.textContent = holidayNote;
+        mohlatHolidayOut.hidden = false;
       }
       if (mohlatGuideOut) {
         mohlatGuideOut.setAttribute("href", type.guide || "articles.html");

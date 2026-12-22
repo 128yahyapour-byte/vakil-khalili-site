@@ -1,0 +1,86 @@
+name: تولید انبوه مطلب
+
+# ساخت چند صد مطلب ماده‌ی قانونی در چند دور، با همان خط تولید روزانه.
+# هر دور: صف تا اندازه‌ی هدف پر می‌شود (مدل)، چند مطلب ساخته و منتشر می‌شود، کامیت و پوش،
+# سپس وقفه‌ی کوتاه تا سقف درخواست‌ها (۳۰ در دقیقه) رعایت شود.
+# اگر سهمیه‌ی FreeModel تمام شود (خطای ۴۰۲) یا دوری خطا بدهد، اجرا می‌ایستد و
+# هر چه ساخته شده کامیت می‌ماند؛ اجرای بعدی از همان‌جا ادامه می‌دهد.
+#
+# اجرای دستی: Actions → «تولید انبوه مطلب» → Run workflow
+#   count: تعداد مطلب این اجرا (پیش‌فرض ۶۰؛ برای ۵۰۰ چند اجرا لازم است)
+#   batch: تعداد مطلب هر دور (پیش‌فرض ۵؛ بیشتر از ۱۰ توصیه نمی‌شود)
+#   queue_target: اندازه‌ی هدف صف (پیش‌فرض ۵۰۰)
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "تعداد مطلب این اجرا"
+        required: false
+        default: "60"
+      batch:
+        description: "تعداد مطلب هر دور"
+        required: false
+        default: "5"
+      queue_target:
+        description: "اندازه‌ی هدف صف ماده‌ها"
+        required: false
+        default: "500"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bulk-generate
+  cancel-in-progress: false
+
+jobs:
+  bulk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: تولید دسته‌به‌دسته
+        env:
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          QUEUE_TARGET: ${{ inputs.queue_target || 500 }}
+          QUEUE_REFILL: "40"
+          MIN_QUEUE_REMAINING: "24"
+        run: |
+          set -u
+          total=${{ inputs.count || 60 }}
+          batch=${{ inputs.batch || 5 }}
+          done_count=0
+          round=0
+          while [ "$done_count" -lt "$total" ]; do
+            round=$((round + 1))
+            left=$((total - done_count))
+            n=$batch
+            if [ "$n" -gt "$left" ]; then n=$left; fi
+            echo "── دور $round: $n مطلب (تا اینجا $done_count از $total)"
+            if ! POSTS_PER_DAY=$n node tools/daily-posts/generate.mjs; then
+              echo "✖ دور $round کامل نشد؛ اجرا متوقف شد (احتمالاً سهمیه یا خطای مدل)."
+              break
+            fi
+            done_count=$((done_count + n))
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add ghanoon ghanoon-archive.html articles.html assets/js/search-index.js sitemap.xml rss.xml vakil-*.html tools/daily-posts
+            if [ -d assets/img/ghanoon ]; then git add assets/img/ghanoon; fi
+            git commit -m "تولید انبوه مطلب: دور $round ($n مطلب)" || echo "nothing to commit"
+            git pull --rebase origin main || true
+            git push || true
+            sleep 45
+          done
+          echo "پایان: $done_count مطلب در این اجرا ساخته شد."
+
+      - name: گزارش شمارش
+        if: always()
+        run: |
+          pages=$(ls ghanoon/*.html 2>/dev/null | wc -l)
+          posts=$(ls tools/daily-posts/posts/*.json 2>/dev/null | wc -l)
+          echo "صفحه‌های ghanoon: $pages — JSON مطلب‌ها: $posts" >> "$GITHUB_STEP_SUMMARY"

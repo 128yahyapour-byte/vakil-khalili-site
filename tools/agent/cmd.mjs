@@ -10,7 +10,9 @@
  *   seo               ترمیم سئوی صفحه‌های مطلب (seo-patch.mjs)
  *   related           مطالب مرتبط دوطرفه در صفحه‌های ماده و راهنما (related.mjs)
  *   archive           بازسازی آرشیو دسته‌بندی‌شده‌ی ماده‌ها (archive.mjs)
+ *   obfuscate         رمزگذاری متن صفحه‌ها در HTML (obfuscate/encode.mjs)
  *   rebuild [slug…]   بازسازی صفحه‌های ghanoon/ از روی posts/*.json
+ *   import            ورود مطلب‌های آماده‌ی posts/*.json به سایت (صفحه، فهرست، فید، آرشیو)
  *   instagram [publish] [slug…]  ساخت اسلایدهای کاروسل اینستاگرام و انتشار در پیج
  *   (هر چیز دیگر)     عیناً با bash اجرا می‌شود؛ مثال: ls ghanoon | wc -l
  *
@@ -244,8 +246,17 @@ function doArchive() {
   return runAll([["node", [path.join(DAILY, "archive.mjs")], {}]]);
 }
 
+function doObfuscate() {
+  return runAll([["node", [path.join(ROOT, "tools", "obfuscate", "encode.mjs")], {}]]);
+}
+
 function doRebuild(cmdArgs) {
   return runAll([["node", [path.join(DIR, "rebuild-pages.mjs"), ...cmdArgs.filter(Boolean)], {}]]);
+}
+
+/** ورود مطلب‌های آماده‌ی posts/*.json به سایت (بدون فراخوانی مدل). */
+function doImport() {
+  return runAll([["node", [path.join(DAILY, "import-posts.mjs")], {}]]);
 }
 
 /** ساخت اسلایدهای اینستاگرام (و با publish، انتشار کاروسل در پیج). */
@@ -347,6 +358,7 @@ function printHelp() {
       "  seo              ترمیم سئوی صفحه‌های مطلب (seo-patch.mjs)",
       "  related          مطالب مرتبط دوطرفه در صفحه‌های ماده و راهنما (related.mjs)",
       "  archive          بازسازی آرشیو دسته‌بندی‌شده‌ی ماده‌ها (archive.mjs)",
+      "  obfuscate        رمزگذاری متن صفحه‌ها در HTML (obfuscate/encode.mjs)",
       "  rebuild [slug…]  بازسازی صفحه‌های ghanoon/ از روی posts/*.json",
       "  instagram [publish] [slug…]  اسلایدهای کاروسل اینستاگرام (با publish: انتشار در پیج)",
       "  <bash>           هر دستور دیگری عیناً با bash اجرا می‌شود",
@@ -386,9 +398,15 @@ if (["help", "-h", "--help"].includes(name)) {
 } else if (name === "archive") {
   defaultMessage = "بازسازی آرشیو دسته‌بندی‌شده‌ی ماده‌ها (دستور عامل)";
   code = doArchive();
+} else if (name === "obfuscate") {
+  defaultMessage = "رمزگذاری متن صفحه‌ها در HTML (دستور عامل)";
+  code = doObfuscate();
 } else if (name === "rebuild") {
   defaultMessage = "بازسازی صفحه‌های ماده‌ها (دستور عامل)";
   code = doRebuild(args);
+} else if (name === "import") {
+  defaultMessage = "ورود مطلب‌های آماده به سایت (دستور عامل)";
+  code = doImport();
 } else if (name === "instagram") {
   defaultMessage = "اسلایدهای کاروسل اینستاگرام";
   code = doInstagram(args);

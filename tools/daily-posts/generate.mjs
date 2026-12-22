@@ -11,6 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { updateRelated } from "./related.mjs";
 import { updateArchive } from "./archive.mjs";
 import { updateSearchIndex } from "./search-index.mjs";
+import { obfuscatePages } from "../obfuscate/encode.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -21,6 +22,8 @@ const FALLBACK_MODEL = process.env.FREEMODEL_FALLBACK_MODEL || "claude-haiku-5.5
 const COUNT = Number(process.env.POSTS_PER_DAY || 3);
 const MIN_QUEUE = Number(process.env.MIN_QUEUE_REMAINING || 6);
 const REFILL_COUNT = Number(process.env.QUEUE_REFILL || 12);
+/** اندازه‌ی هدف صف؛ با این متغیر صف تا همین تعداد ماده پر می‌شود (۰ = خاموش). */
+const QUEUE_TARGET = Number(process.env.QUEUE_TARGET || 0);
 const KEY = process.env.FREEMODEL_API_KEY;
 
 const QUEUE_FILE = path.join(DIR, "queue.json");
@@ -67,12 +70,15 @@ const SYSTEM = `تو «ویراستار محتوای حقوقی» وب‌سای�
 ۴. تعرفه، هزینه یا تخفیف در هیچ فیلدی ذکر نشود.
 ۵. بدون ایموجی، بدون مقدمه و خداحافظی، بدون اشاره به «مدل زبانی» یا «هوش مصنوعی»، بدون حتی یک کلمه انگلیسی؛ فقط نشانی «vakilkhalili.ir» مجاز است.
 ۶. در متن مطلب یا نکته‌ها و دست‌کم یکی از پاسخ‌های پرسش‌ها، نام «وکیل هاله خلیلی» و سایت «وکیل خلیلی» را طبیعی بیاور؛ بدون تکرار تصنعی و بدون تبدیل متن به تبلیغ.
+۷. واژه‌های «وکیل مشهد»، «وکیل زن مشهد» و «وکیل خانم مشهد» را در متن مطلب یا نکته‌ها و پاسخ‌ها طبیعی به کار ببر؛ در موضوع‌های خانواده و دعاوی بانوان، «وکیل زن مشهد» یا «وکیل خانم مشهد» دست‌کم یک بار بیاید.
 
 قاعده‌های دقت حقوقی (حیاتی):
-۱. شماره ماده و نام قانون را عیناً همان که داده شده بکار ببر؛ هیچ‌گاه شماره را عوض نکن و ماده‌ای از قانون دیگری را به این قانون نسبت نده.
+۱. شماره ماده و نام قانون را عیناً همان که داده شده بکار ببر؛ هیچ‌گاه شماره را عوض نکن و ماده‌ای از قانون دیگری را به این قانون نسبت نده. شماره‌ی ماده باید دست‌کم یک بار عیناً در articleText یا یکی از پاراگراف‌ها بیاید.
 ۲. اگر متن عین‌اللفظی ماده را با اطمینان کامل نمی‌دانی، به‌جای نقل مستقیم بنویس «مفاد ماده:» و خلاصه‌ی دقیق مفاد را بیاور؛ هرگز متن ماده‌ی دیگری را به‌جای این ماده نگذار.
-۳. اگر ماده به ماده یا قانون دیگری ارجاع می‌دهد، در نکته‌های عملی به آن اشاره کن.
-۴. رویه‌ی قضایی و تاریخ تصویب را فقط اگر مطمئنی بیاور؛ در تردید، سکوت بهتر از خطاست.
+۳. اگر موضوعی که داده شده با مفاد واقعی ماده نمی‌خواند، به مفاد واقعی همان ماده بچسب و موضوع را در متن اصلاح کن؛ موضوع ساختگی نساز.
+۴. مجازات، مبلغ، مهلت یا درصد تعرفه را فقط وقتی با عدد بنویس که مطمئنی؛ در تردید کلی بنویس و تصمیم را به دادگاه یا مرجع صالح نسبت بده.
+۵. اگر ماده به ماده یا قانون دیگری ارجاع می‌دهد، در نکته‌های عملی به آن اشاره کن.
+۶. رویه‌ی قضایی و تاریخ تصویب را فقط اگر مطمئنی بیاور؛ در تردید، سکوت بهتر از خطاست.
 
 مثال واقعی: سناریوی ایرانی و قابل‌باور با نام‌های رایج ایرانی و مبالغ ریالی معقول؛ نشان بده این ماده در عمل چطور اعمال می‌شود، از آغاز اختلاف تا پیامد حقوقی.
 
@@ -88,7 +94,7 @@ const userPrompt = (item) => `یک مطلب آموزشی برای این ماد�
   "slug": "${item.slug}",
   "title": "تیتر صفحه؛ موضوع ماده، حداکثر ۶۰ کاراکتر، کلمه «ماده» در آغاز نیاید",
   "metaDescription": "توضیح متا، حداکثر ۱۵۵ کاراکتر، با کلیدواژه‌ی اصلی",
-  "keywords": "کلیدواژه‌ها با کاما؛ شامل نام ماده، موضوع، «وکیل هاله خلیلی»، «وکیل خلیلی مشهد» و عبارت‌های جست‌وجوی مشهد",
+  "keywords": "کلیدواژه‌ها با کاما؛ شامل نام ماده، موضوع، «وکیل مشهد»، «وکیل زن مشهد»، «وکیل خانم مشهد»، «وکیل هاله خلیلی»، «وکیل خلیلی مشهد» و عبارت‌های جست‌وجوی مشهد",
   "articleText": "متن یا مفاد دقیق ماده در دو تا چهار جمله",
   "simple": ["سه تا پنج پاراگراف کوتاه؛ هر پاراگراف حداکثر سه جمله و هر جمله حداکثر ۲۰ کلمه"],
   "exampleTitle": "عنوان کوتاه مثال",
@@ -99,7 +105,8 @@ const userPrompt = (item) => `یک مطلب آموزشی برای این ماد�
   "imageCaption": "عبارت کوتاه حداکثر شش کلمه برای روی تصویر مطلب"
 }
 سه پرسش در faq بده؛ پرسش‌هایی که مردم واقعاً در گوگل می‌پرسند.
-در متن مطلب (simple) یا نکته‌ها و دست‌کم یکی از پاسخ‌های faq، نام «وکیل هاله خلیلی» و سایت «وکیل خلیلی» را طبیعی بیاور.`;
+در متن مطلب (simple) یا نکته‌ها و دست‌کم یکی از پاسخ‌های faq، نام «وکیل هاله خلیلی» و سایت «وکیل خلیلی» را طبیعی بیاور.
+واژه‌های «وکیل مشهد»، «وکیل زن مشهد» و «وکیل خانم مشهد» را هم طبیعی در متن یا نکته‌ها به کار ببر.`;
 
 let activeModel = null;
 
@@ -139,6 +146,14 @@ function parseJson(text) {
   return JSON.parse((match ? match[0] : text).replace(/^```(?:json)?|```$/gm, "").trim());
 }
 
+/** شماره‌ی ماده باید در متن مطلب آمده باشد تا شماره و موضوع با هم نخوانند. */
+function articleMentioned(post, item) {
+  const numbers = String(item.article || "").match(/[۰-۹]+/g) || [];
+  if (!numbers.length) return true;
+  const text = [post.title, post.articleText, ...(post.simple || []), ...(post.points || [])].join(" ");
+  return numbers.some((number) => text.includes(number));
+}
+
 async function generatePost(item) {
   const baseMessages = [
     { role: "system", content: SYSTEM },
@@ -152,18 +167,28 @@ async function generatePost(item) {
       messages[1].content +=
         "\n\nهشدار: پاسخ‌های پیشین JSON ناتمام یا نامعتبر بود. این‌بار پاسخ را کوتاه‌تر، کامل و بدون هیچ علامت نقل‌قول لاتین در متن بنویس.";
     }
+    if (attempt > 0 && item.__retryHint) {
+      messages[1].content += `\n\nیادآوری: ${item.__retryHint}`;
+    }
     const content = await askModel(messages);
     try {
       post = parseJson(content);
       post.slug = item.slug;
       post.title = post.title || `${item.topic} — ${item.article}`;
       post.metaDescription = post.metaDescription || post.title;
-      if (Array.isArray(post.simple) && post.simple.length && post.articleText) break;
-      post = null;
-      throw new Error("پاسخ مدل ناقص بود");
+      if (!(Array.isArray(post.simple) && post.simple.length && post.articleText)) {
+        post = null;
+        throw new Error("پاسخ مدل ناقص بود");
+      }
+      if (!articleMentioned(post, item)) {
+        item.__retryHint = `شماره‌ی ماده (${item.article}) باید دست‌کم یک بار عیناً در articleText یا یکی از پاراگراف‌های simple بیاید و موضوع هم باید همان موضوع داده‌شده باشد.`;
+        post = null;
+        throw new Error("شماره‌ی ماده در متن نیامد");
+      }
+      break;
     } catch {
       post = null;
-      if (attempt === 2) throw new Error("JSON نامعتبر حتی پس از سه تلاش");
+      if (attempt === 2) throw new Error("JSON نامعتبر یا متن ناسازگار حتی پس از سه تلاش");
     }
   }
   return post;
@@ -176,13 +201,47 @@ const QUEUE_LAWS = [
   "قانون مجازات اسلامی (کتاب تعزیرات)",
   "قانون ثبت اسناد و املاک",
   "قانون روابط موجر و مستأجر ۱۳۷۶",
+  "قانون روابط موجر و مستأجر ۱۳۵۵",
   "قانون صدور چک",
   "قانون آیین دادرسی مدنی",
   "قانون آیین دادرسی کیفری",
   "قانون حمایت خانواده",
   "قانون پیش‌فروش ساختمان",
   "قانون تجارت",
+  "قانون کار",
+  "قانون تأمین اجتماعی",
+  "قانون مالیات‌های مستقیم",
+  "قانون مالیات بر ارزش افزوده",
+  "قانون شهرداری",
+  "قانون تملک آپارتمان‌ها",
+  "قانون افراز و فروش املاک مشاع",
+  "قانون جرایم رایانه‌ای",
+  "قانون نحوه اجرای محکومیت‌های مالی",
 ];
+
+/** پیشوند انگلیسی slug هر قانون؛ در پرامپت تکمیل صف به مدل داده می‌شود. */
+const LAW_CODES = {
+  "قانون مدنی": "qm",
+  "قانون مجازات اسلامی (کتاب تعزیرات)": "qma",
+  "قانون ثبت اسناد و املاک": "qth",
+  "قانون روابط موجر و مستأجر ۱۳۷۶": "qrm",
+  "قانون روابط موجر و مستأجر ۱۳۵۵": "qm1355",
+  "قانون صدور چک": "qchk",
+  "قانون آیین دادرسی مدنی": "qaadm",
+  "قانون آیین دادرسی کیفری": "qads",
+  "قانون حمایت خانواده": "qhk",
+  "قانون پیش‌فروش ساختمان": "qpf",
+  "قانون تجارت": "qtj",
+  "قانون کار": "qkar",
+  "قانون تأمین اجتماعی": "qtamin",
+  "قانون مالیات‌های مستقیم": "qmal",
+  "قانون مالیات بر ارزش افزوده": "qmav",
+  "قانون شهرداری": "qsh",
+  "قانون تملک آپارتمان‌ها": "qap",
+  "قانون افراز و فروش املاک مشاع": "qef",
+  "قانون جرایم رایانه‌ای": "qcy",
+  "قانون نحوه اجرای محکومیت‌های مالی": "qnm",
+};
 
 const QUEUE_SYSTEM = `تو ویراستار حقوقی وب‌سایت رسمی دفتر وکالت هاله خلیلی در مشهد هستی.
 برای تولید مطلب آموزشی روزانه، فهرست ماده‌های قانونی پرکاربرد و پرجست‌وجوی ایران را پیشنهاد می‌دهی.
@@ -190,24 +249,84 @@ const QUEUE_SYSTEM = `تو ویراستار حقوقی وب‌سایت رسمی 
 قاعده‌ها:
 ۱. فقط از این قانون‌ها ماده پیشنهاد بده: ${QUEUE_LAWS.join("، ")}.
 ۲. ماده باید واقعی باشد و شماره‌اش را با اطمینان کامل بدانی؛ در تردید، ماده‌ی دیگری انتخاب کن.
-۳. هر ماده باید موضوعی روشن و کاربردی داشته باشد که مردم برایش به وکیل مراجعه می‌کنند (چک برگشتی، مهریه، طلاق، حضانت، نفقه، اجاره، ملک، قرارداد، ارث، شرکت).
+   موضوع باید همان چیزی باشد که آن ماده واقعاً می‌گوید؛ موضوع ساختگی یا حدسی ننویس.
+۳. هر ماده باید موضوعی روشن و کاربردی داشته باشد که مردم برایش به وکیل مراجعه می‌کنند (چک برگشتی، مهریه، طلاق، حضانت، نفقه، اجاره، ملک، قرارداد، ارث، شرکت، کار، بیمه، مالیات، شهرداری).
 ۴. دسته را دقیقاً یکی از این‌ها بگذار: khanevadeh (خانواده)، keifari (کیفری)، hoghoghi (حقوقی و قراردادها)، melki (ملکی و ثبتی).
-۵. slug لاتین کوچک و یکتا با قالب q + کد قانون + شماره‌ی ماده به رقم لاتین + موضوع کوتاه لاتین با خط تیره. کد قانون‌ها: qm=قانون مدنی، qma=قانون مجازات اسلامی، qth=قانون ثبت اسناد و املاک، qrm=روابط موجر و مستأجر، qchk=قانون صدور چک، qaadr=آیین دادرسی مدنی، qads=آیین دادرسی کیفری، qhk=حمایت خانواده، qpf=پیش‌فروش ساختمان، qtj=قانون تجارت.
+۵. slug لاتین کوچک و یکتا با قالب q + کد قانون + شماره‌ی ماده به رقم لاتین + موضوع کوتاه لاتین با خط تیره.
+   کد قانون‌ها: ${Object.entries(LAW_CODES).map(([law, code]) => `${code}=${law}`).join("، ")}.
 ۶. law را عیناً از فهرست بالا بنویس؛ article را به شکل «ماده ۱۲۳» با رقم فارسی؛ topic را فارسی و کوتاه (حداکثر ۸ کلمه).
+۷. ماده‌های پرتکرار و پیش‌پاافتاده را تکرار نکن؛ به موضوع‌های کم‌پوشش همان قانون هم برو.
 خروجی: فقط یک شیء JSON معتبر با کلید items: {"items":[{"slug":"...","law":"...","article":"...","topic":"...","category":"..."}]}`;
 
-const refillPrompt = (existing, count) => `برای صف مطلب روزانه ${count} ماده‌ی قانونی تازه پیشنهاد بده.
+const refillPrompt = (existing, count) => {
+  // فهرست تکراری‌ها برای پرامپت کوتاه می‌شود؛ حذف تکراری با pairs و slugs انجام می‌شود
+  const shown = existing.slice(-240);
+  const more = existing.length - shown.length;
+  return `برای صف مطلب روزانه ${count} ماده‌ی قانونی تازه پیشنهاد بده.
 این ماده‌ها قبلاً در صف یا منتشر شده‌اند؛ هیچ‌کدام را تکرار نکن:
-${existing.join("\n")}
+${shown.join("\n")}${more > 0 ? `\n(و ${more} ماده‌ی دیگر که تکرارشان لازم نیست)` : ""}
 
 خروجی فقط JSON با کلید items و همان قالب خواسته‌شده باشد.`;
+};
 
 const slugOK = (slug) =>
   typeof slug === "string" && slug.length <= 64 && /^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(slug);
 
+/** یک دور پیشنهاد ماده از مدل؛ تعداد آیتم‌های پذیرفته‌شده را برمی‌گرداند. */
+async function refillRound(pairs, slugs, existing) {
+  let content;
+  try {
+    content = await askModel([
+      { role: "system", content: QUEUE_SYSTEM },
+      { role: "user", content: refillPrompt(existing, REFILL_COUNT) },
+    ]);
+  } catch (err) {
+    console.error(`✖ تکمیل خودکار صف: ${err.message}`);
+    return -1;
+  }
+
+  let data = null;
+  try {
+    data = parseJson(content);
+  } catch {
+    data = null;
+  }
+
+  let added = 0;
+  for (const raw of Array.isArray(data?.items) ? data.items : []) {
+    if (added >= REFILL_COUNT) break;
+    if (!raw || typeof raw !== "object") continue;
+    const law = String(raw.law ?? "").trim();
+    const article = String(raw.article ?? "").trim();
+    const topic = String(raw.topic ?? "").trim();
+    const category = String(raw.category ?? "").trim();
+    const slug = String(raw.slug ?? "").trim().toLowerCase();
+    if (!QUEUE_LAWS.includes(law)) continue;
+    if (!/^ماده\s+[۰-۹]+$/.test(article)) continue;
+    if (topic.length < 4 || topic.length > 120) continue;
+    if (!(category in CATEGORY)) continue;
+    if (!slugOK(slug)) continue;
+    const pair = `${law}|${article}`;
+    if (pairs.has(pair) || slugs.has(slug)) continue;
+    pairs.add(pair);
+    slugs.add(slug);
+    existing.push(`${law} — ${article}`);
+    QUEUE.push({ slug, law, article, topic, category });
+    added += 1;
+  }
+
+  if (added) fs.writeFileSync(QUEUE_FILE, JSON.stringify(QUEUE_DATA, null, 2));
+  return added;
+}
+
+/**
+ * صف را تا اندازه‌ی هدف پر می‌کند: MIN_QUEUE_REMAINING (پیش‌فرض) یا
+ * QUEUE_TARGET برای ساخت انبوه. با سه دور بی‌نتیجه یا خطای مدل می‌ایستد.
+ */
 async function refillQueue(taken) {
   const remaining = () => QUEUE.filter((item) => !taken.has(item.slug)).length;
-  if (remaining() >= MIN_QUEUE) return;
+  const target = QUEUE_TARGET > 0 ? QUEUE_TARGET : MIN_QUEUE;
+  if (remaining() >= target) return;
   if (!KEY) {
     console.error("تکمیل خودکار صف رد شد: FREEMODEL_API_KEY تنظیم نشده است.");
     return;
@@ -217,56 +336,24 @@ async function refillQueue(taken) {
   const slugs = new Set([...taken, ...QUEUE.map((item) => item.slug)]);
   const existing = [...pairs].map((pair) => pair.replace("|", " — "));
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    let content;
-    try {
-      content = await askModel([
-        { role: "system", content: QUEUE_SYSTEM },
-        { role: "user", content: refillPrompt(existing, REFILL_COUNT) },
-      ]);
-    } catch (err) {
-      console.error(`✖ تکمیل خودکار صف: ${err.message}`);
-      return;
-    }
-
-    let data = null;
-    try {
-      data = parseJson(content);
-    } catch {
-      data = null;
-    }
-
-    let added = 0;
-    for (const raw of Array.isArray(data?.items) ? data.items : []) {
-      if (added >= REFILL_COUNT) break;
-      if (!raw || typeof raw !== "object") continue;
-      const law = String(raw.law ?? "").trim();
-      const article = String(raw.article ?? "").trim();
-      const topic = String(raw.topic ?? "").trim();
-      const category = String(raw.category ?? "").trim();
-      const slug = String(raw.slug ?? "").trim().toLowerCase();
-      if (!QUEUE_LAWS.includes(law)) continue;
-      if (!/^ماده\s+[۰-۹]+$/.test(article)) continue;
-      if (topic.length < 4 || topic.length > 120) continue;
-      if (!(category in CATEGORY)) continue;
-      if (!slugOK(slug)) continue;
-      const pair = `${law}|${article}`;
-      if (pairs.has(pair) || slugs.has(slug)) continue;
-      pairs.add(pair);
-      slugs.add(slug);
-      existing.push(`${law} — ${article}`);
-      QUEUE.push({ slug, law, article, topic, category });
-      added += 1;
-    }
-
-    if (added) {
-      fs.writeFileSync(QUEUE_FILE, JSON.stringify(QUEUE_DATA, null, 2));
-      console.log(`✔ صف ماده‌ها ${added} آیتم تازه گرفت (باقی‌مانده: ${remaining()}).`);
-      return;
+  let rounds = 0;
+  let stall = 0;
+  while (remaining() < target && rounds < 120 && stall < 3) {
+    rounds += 1;
+    const before = remaining();
+    const added = await refillRound(pairs, slugs, existing);
+    if (added < 0) return;
+    if (remaining() > before) {
+      console.log(`✔ صف ماده‌ها ${added} آیتم تازه گرفت (باقی‌مانده: ${remaining()} از هدف ${target}).`);
+      stall = 0;
+    } else {
+      stall += 1;
     }
   }
 
-  console.error("✖ تکمیل خودکار صف: مدل آیتم قابل‌قبولی نداد؛ صف به همان حال می‌ماند.");
+  if (remaining() < target) {
+    console.error(`✖ تکمیل خودکار صف: هدف ${target} نرسید؛ صف با ${remaining()} ماده‌ی منتشرنشده می‌ماند.`);
+  }
 }
 
 /* ---------- ساخت صفحه‌ی مطلب ---------- */
@@ -855,6 +942,13 @@ async function main() {
   }
 
   const taken = new Set(published.posts.map((p) => p.slug));
+  // مطلبی که JSON آماده دارد دوباره ساخته نمی‌شود؛ import-posts.mjs آن را وارد سایت می‌کند
+  const postsDir = path.join(DIR, "posts");
+  if (fs.existsSync(postsDir)) {
+    for (const name of fs.readdirSync(postsDir)) {
+      if (name.endsWith(".json")) taken.add(name.replace(/\.json$/, ""));
+    }
+  }
   try {
     await refillQueue(taken);
   } catch (err) {
@@ -920,6 +1014,7 @@ async function main() {
   updateRelated();
   updateArchive();
   updateSearchIndex();
+  obfuscatePages();
 
   const succeeded = next.length - failures;
   if (succeeded > 0) {

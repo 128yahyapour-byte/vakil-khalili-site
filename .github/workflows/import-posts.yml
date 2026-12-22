@@ -1,0 +1,43 @@
+name: ورود مطلب‌های آماده
+
+# با هر تغییر در posts/*.json یا اسکریپت ورود، مطلب‌های آماده را به سایت می‌آورد:
+# صفحه‌ی ghanoon/<slug>.html، sitemap.xml، published.json، articles.html، rss.xml،
+# مطالب مرتبط، آرشیو و فهرست جستجو. بدون فراخوانی مدل و بدون کلید.
+# دستی هم می‌شود: Actions → «ورود مطلب‌های آماده» → Run workflow
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/daily-posts/posts/**"
+      - "tools/daily-posts/import-posts.mjs"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-posts
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: ورود مطلب‌های آماده
+        run: node tools/daily-posts/import-posts.mjs
+
+      - name: Commit و push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ghanoon ghanoon-archive.html articles.html assets/js/search-index.js sitemap.xml rss.xml vakil-*.html tools/daily-posts
+          git commit -m "ورود مطلب‌های آماده به سایت" || echo "nothing to commit"
+          git pull --rebase origin main || true
+          git push
