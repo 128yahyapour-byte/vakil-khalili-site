@@ -1216,6 +1216,35 @@ h4 {
   display: none;
 }
 
+/* مرکز سامانه‌های قضایی و دولتی (samaneha) */
+
+.vk-samaneha__group {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+}
+
+.vk-card .vk-samaneha__meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--vk-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.vk-card .vk-samaneha__meta strong {
+  color: var(--vk-text);
+}
+
+.vk-samaneha__empty {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--vk-text);
+}
+
+.vk-samaneha__empty[hidden] {
+  display: none;
+}
+
 /* ---------- ۱۲. درباره ---------- */
 
 .vk-about {

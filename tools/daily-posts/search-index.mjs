@@ -2,14 +2,14 @@
 /**
  * ساخت فهرست جستجوی سریع سراسری (assets/js/search-index.js):
  * عنوان و توضیح صفحه‌های راهنما، ماده‌های ghanoon، آرشیو ماده‌ها، ماشین‌حساب‌ها،
- * واژه‌نامه و مسیر پرونده را از خود صفحه‌ها می‌خواند تا با هر ماده‌ی تازه به‌روز شود.
+ * واژه‌نامه، مسیر پرونده، پرسش‌ها و مرکز سامانه‌ها را از خود صفحه‌ها می‌خواند تا با هر ماده‌ی تازه به‌روز شود.
  *
  * اجرا:  node tools/daily-posts/search-index.mjs
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { decodeHtml } from "../obfuscate/codec.mjs";
+import { decodeHtml, stripVkHtml } from "../obfuscate/codec.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -23,6 +23,8 @@ const TYPES = {
   tool: "ماشین‌حساب حقوقی",
   glossary: "واژه‌نامه‌ی حقوقی",
   path: "مسیر پرونده",
+  faq: "پرسش و پاسخ",
+  systems: "مرکز سامانه‌ها",
 };
 
 const OTHER_PAGES = [
@@ -30,6 +32,8 @@ const OTHER_PAGES = [
   ["mashinhesab.html", "tool"],
   ["vajename.html", "glossary"],
   ["masir-parvande.html", "path"],
+  ["faq.html", "faq"],
+  ["samaneha.html", "systems"],
 ];
 
 const decode = (text) =>
@@ -43,6 +47,20 @@ const decode = (text) =>
     .replace(/&#39;/g, "'")
     .replace(/\s+/g, " ")
     .trim();
+
+function reviewDate(html) {
+  const modified = html.match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})"/i);
+  if (modified) return modified[1];
+  const published = html.match(/"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})"/i);
+  return published ? published[1] : "";
+}
+
+function readMinutes(html) {
+  const main = html.match(/<main\b[\s\S]*?<\/main>/i);
+  const text = stripVkHtml(main ? main[0] : html);
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 180));
+}
 
 function pageEntry(file, type, url) {
   const full = path.join(ROOT, file);
@@ -61,6 +79,8 @@ function pageEntry(file, type, url) {
     title,
     text: decode(desc || ""),
     url,
+    readMin: readMinutes(html),
+    reviewISO: reviewDate(html),
   };
 }
 
@@ -81,7 +101,7 @@ export function updateSearchIndex() {
     }
   }
 
-  // آرشیو ماده‌ها، ماشین‌حساب‌ها، واژه‌نامه و مسیر پرونده
+  // آرشیو ماده‌ها، ماشین‌حساب‌ها، واژه‌نامه، مسیر پرونده، پرسش‌ها و مرکز سامانه‌ها
   for (const [file, type] of OTHER_PAGES) {
     const entry = pageEntry(file, type, file);
     if (entry) entries.push(entry);
@@ -89,7 +109,7 @@ export function updateSearchIndex() {
 
   const dateISO = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran" }).format(new Date());
   const js = `/* فهرست جستجوی سریع سراسری — خودکار با اجرای روزانه و بازسازی صفحه‌ها به‌روز می‌شود.
-   ساختار هر مورد: type (نوع صفحه)، typeLabel، title، text (توضیح صفحه) و url.
+   ساختار هر مورد: type (نوع صفحه)، typeLabel، title، text (توضیح صفحه)، url، readMin و reviewISO.
    اجرا: node tools/daily-posts/search-index.mjs */
 window.VK_SEARCH_INDEX = ${JSON.stringify({ updatedISO: dateISO, items: entries }, null, 2)};
 `;
