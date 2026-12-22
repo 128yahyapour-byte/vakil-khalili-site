@@ -3677,6 +3677,35 @@ h4 {
   color: var(--vk-text-muted);
 }
 
+.vk-search__suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.vk-search__suggest[hidden] {
+  display: none;
+}
+
+.vk-search__suggest-btn {
+  padding: 0.35rem 0.7rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--vk-text);
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  cursor: pointer;
+  transition: border-color var(--vk-transition-fast), color var(--vk-transition-fast);
+}
+
+.vk-search__suggest-btn:hover,
+.vk-search__suggest-btn:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
 .vk-search__results {
   margin: 10px 0 0;
   padding: 0;
@@ -3712,6 +3741,12 @@ h4 {
   font-weight: 700;
 }
 
+.vk-search__meta {
+  font-size: 0.75rem;
+  color: var(--vk-text-muted);
+  overflow-wrap: anywhere;
+}
+
 .vk-search__snippet {
   font-size: 0.8125rem;
   color: var(--vk-text-muted);
@@ -3726,6 +3761,21 @@ h4 {
 
 .vk-search__empty[hidden] {
   display: none;
+}
+
+.vk-search__nearest {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--vk-text);
+}
+
+.vk-search__nearest[hidden] {
+  display: none;
+}
+
+.vk-search__nearest a {
+  color: var(--vk-accent-strong);
+  font-weight: 600;
 }
 
 /* چاپ و کپی نتیجه‌ی ماشین‌حساب‌ها */
@@ -5127,5 +5177,181 @@ main option {
 
   body.vk-actionbar-ready .vk-call {
     display: none;
+  }
+}
+
+
+
+/* دادخواست‌ساز مرحله‌ای (dadkhast-saz) */
+
+.vk-dadkhast__grid {
+  display: grid;
+  gap: var(--vk-space-3);
+  margin-top: var(--vk-space-2);
+}
+
+.vk-dadkhast__grid .vk-form {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0;
+}
+
+.vk-dadkhast__side {
+  display: grid;
+  gap: var(--vk-space-2);
+  align-content: start;
+}
+
+.vk-dadkhast__side .vk-calc__result,
+.vk-dadkhast__side .vk-calc__actions {
+  margin-top: 0;
+}
+
+.vk-dadkhast__text {
+  margin: 0;
+  padding: var(--vk-space-2);
+  font-size: 0.9375rem;
+  line-height: 1.9;
+  color: var(--vk-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+@media (min-width: 980px) {
+  .vk-dadkhast__grid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: start;
+  }
+}
+
+@media print {
+  .vk-print .vk-dadkhast__text {
+    padding: 0;
+    color: #111111;
+    background: #ffffff;
+    border: 0;
+  }
+}
+
+
+
+/* میز خدمت هوشمند در بالای صفحه‌های راهنما و ماده */
+
+.vk-desk {
+  padding: 0;
+}
+
+.vk-desk__box {
+  margin-top: var(--vk-space-2);
+  padding: 12px 14px;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+  box-shadow: var(--vk-shadow-sm);
+}
+
+.vk-desk__title {
+  margin: 0;
+  font-family: var(--vk-font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--vk-text);
+}
+
+.vk-desk__hint {
+  margin: 2px 0 10px;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-desk__list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--vk-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-desk__opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 9px 12px;
+  color: var(--vk-text);
+  text-decoration: none;
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  transition: background var(--vk-transition-fast), border-color var(--vk-transition-fast);
+}
+
+.vk-desk__ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  color: var(--vk-accent-strong);
+  background: color-mix(in srgb, var(--vk-gold-500) 14%, transparent);
+  border-radius: var(--vk-radius-pill);
+}
+
+.vk-desk__ic svg {
+  width: 18px;
+  height: 18px;
+}
+
+.vk-desk__txt {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.vk-desk__txt strong {
+  font-family: var(--vk-font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--vk-text);
+}
+
+.vk-desk__txt span {
+  font-size: 0.75rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+}
+
+.vk-desk__opt:hover,
+.vk-desk__opt:focus-visible {
+  background: color-mix(in srgb, var(--vk-gold-500) 10%, var(--vk-surface));
+  border-color: var(--vk-gold-500);
+}
+
+.vk-desk__opt:hover strong,
+.vk-desk__opt:focus-visible strong {
+  color: var(--vk-accent-strong);
+}
+
+.vk-desk__opt:focus-visible {
+  outline: 2px solid var(--vk-accent);
+  outline-offset: 2px;
+}
+
+@media (min-width: 640px) {
+  .vk-desk__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 980px) {
+  .vk-desk__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
