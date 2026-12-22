@@ -4769,3 +4769,60 @@ main option {
     flex: 1 0 100%;
   }
 }
+
+/* جدول مقایسه‌ی انواع وکالت (راهنمای انتخاب وکیل) */
+
+.vk-types {
+  margin-top: var(--vk-space-2);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vk-types table {
+  width: 100%;
+  min-width: 640px;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-collapse: collapse;
+  border-radius: var(--vk-radius-md);
+}
+
+.vk-types caption {
+  padding-bottom: var(--vk-space-1);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+  text-align: start;
+}
+
+.vk-types th,
+.vk-types td {
+  padding: 10px 12px;
+  font-size: 0.875rem;
+  line-height: 1.9;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-types thead th {
+  font-weight: 700;
+  color: var(--vk-text);
+  background: var(--vk-bg-alt);
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-types tbody th {
+  font-weight: 700;
+  color: var(--vk-text);
+  white-space: nowrap;
+}
+
+.vk-types tbody td {
+  color: var(--vk-text-muted);
+}
+
+.vk-types tbody tr:last-child th,
+.vk-types tbody tr:last-child td {
+  border-bottom: 0;
+}
