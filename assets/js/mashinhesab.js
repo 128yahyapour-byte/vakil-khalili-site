@@ -1159,6 +1159,9 @@
       }
 
       if (mohlatResult) {
+        mohlatResult.setAttribute("data-cal-greg", lastGreg.gy + "-" + lastGreg.gm + "-" + lastGreg.gd);
+        mohlatResult.setAttribute("data-cal-type", type.label || typeKey);
+        mohlatResult.setAttribute("data-cal-key", typeKey);
         mohlatResult.hidden = false;
         mohlatResult.focus();
       }

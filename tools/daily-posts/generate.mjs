@@ -467,6 +467,7 @@ export function renderPage(post, item, dateISO, dateFa, dateModifiedISO = dateIS
   const keywords = esc(post.keywords || `${item.article} ${item.law} ${item.topic} وکیل مشهد`);
   const url = `${SITE}/ghanoon/${post.slug}.html`;
   const img = `${SITE}/assets/img/ghanoon/${post.slug}.png`;
+  const reviewFa = faDate(new Date(`${dateModifiedISO || dateISO}T09:00:00+03:30`));
   const ogImage = post.artImage || img;
   const ogHeight = post.artImage ? "720" : "800";
   const simpleHtml = post.simple.map((p) => `<p class="vk-muted" style="margin-top:16px">${esc(p)}</p>`).join("\n\t\t");
@@ -642,6 +643,12 @@ ${tocItems.map((t) => `        <li><a href="#${t.id}">${esc(t.label)}</a></li>`)
         </nav>
         <p class="vk-eyebrow">ماده‌های قانونی به زبان ساده — ${esc(cat.label)}</p>
         <h1 class="vk-hero__title" style="margin-bottom:16px">${title}</h1>
+        <p class="vk-verified">
+          <span class="vk-verified__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.3"/></svg></span>
+          <span>بررسی و تأیید حقوقی:</span>
+          <a href="../index.html#about">هاله خلیلی</a>
+          <span>— آخرین بازبینی: ${esc(reviewFa)}</span>
+        </p>
         <p class="vk-hero__lead">${desc}</p>
         <p class="vk-hero__lead" style="font-size:0.9rem">انتشار: ${esc(dateFa)} · ${esc(item.article)} ${esc(item.law)}</p>
         <div class="vk-hero__actions" style="margin-top:24px">

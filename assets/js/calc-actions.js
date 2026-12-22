@@ -433,6 +433,189 @@
     };
   }
 
+  /* ---------- افزودن آخرین روز مهلت به تقویم دستگاه (فایل ics) ---------- */
+
+  function pad2(value) {
+    var text = String(value);
+    return text.length < 2 ? "0" + text : text;
+  }
+
+  function escapeIcsText(text) {
+    return String(text == null ? "" : text)
+      .replace(/\\/g, "\\\\")
+      .replace(/\r?\n/g, "\\n")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,");
+  }
+
+  function icsStampNow() {
+    var now = new Date();
+    return (
+      now.getUTCFullYear() +
+      pad2(now.getUTCMonth() + 1) +
+      pad2(now.getUTCDate()) +
+      "T" +
+      pad2(now.getUTCHours()) +
+      pad2(now.getUTCMinutes()) +
+      pad2(now.getUTCSeconds()) +
+      "Z"
+    );
+  }
+
+  /* شکستن خط‌های ics تا ۷۵ بایت، بدون وابستگی بیرونی */
+  function foldIcsLine(line) {
+    var chunks = [];
+    var current = "";
+    var bytes = 0;
+    var limit = 75;
+
+    for (var i = 0; i < line.length; i += 1) {
+      var ch = line.charAt(i);
+      var code = line.charCodeAt(i);
+      var size = 1;
+
+      if (code > 0x7f) {
+        if (code >= 0xd800 && code <= 0xdbff && i + 1 < line.length) {
+          var next = line.charCodeAt(i + 1);
+          if (next >= 0xdc00 && next <= 0xdfff) {
+            ch += line.charAt(i + 1);
+            i += 1;
+            size = 4;
+          } else {
+            size = 3;
+          }
+        } else {
+          size = code > 0x7ff ? 3 : 2;
+        }
+      }
+
+      if (bytes + size > limit && current) {
+        chunks.push(current);
+        current = "";
+        bytes = 0;
+        limit = 74;
+      }
+      current += ch;
+      bytes += size;
+    }
+
+    if (current) chunks.push(current);
+    return chunks.join("\r\n ");
+  }
+
+  function icsSourceName() {
+    var heading = doc.querySelector("main h1") || doc.querySelector("h1");
+    var name = heading ? clean(heading.textContent) : "";
+    if (!name) name = clean(doc.title || "");
+    return name || "ماشین‌حساب‌های حقوقی";
+  }
+
+  function buildMohlatIcs(result) {
+    if (!result) return null;
+
+    var greg = String(result.getAttribute("data-cal-greg") || "").split("-");
+    var gy = parseInt(greg[0], 10);
+    var gm = parseInt(greg[1], 10);
+    var gd = parseInt(greg[2], 10);
+    if (isNaN(gy) || isNaN(gm) || isNaN(gd)) return null;
+
+    var date = new Date(Date.UTC(gy, gm - 1, gd, 12));
+    if (
+      isNaN(date.getTime()) ||
+      date.getUTCFullYear() !== gy ||
+      date.getUTCMonth() !== gm - 1 ||
+      date.getUTCDate() !== gd
+    ) {
+      return null;
+    }
+
+    var startDate = String(gy) + pad2(gm) + pad2(gd);
+    var nextDay = new Date(date.getTime() + 86400000);
+    var endDate =
+      nextDay.getUTCFullYear() + pad2(nextDay.getUTCMonth() + 1) + pad2(nextDay.getUTCDate());
+
+    var typeLabel = clean(result.getAttribute("data-cal-type")) || "مهلت قانونی";
+    var typeKey = clean(result.getAttribute("data-cal-key")).replace(/[^a-zA-Z0-9_-]/g, "");
+    if (!typeKey) typeKey = "mohlat";
+
+    var dateText;
+    try {
+      dateText = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC"
+      }).format(date);
+    } catch (error) {
+      dateText = toFaDigits(String(gy) + "/" + pad2(gm) + "/" + pad2(gd));
+    }
+
+    var url = pageUrl();
+    var title = "مهلت " + typeLabel + " — آخرین روز: " + dateText;
+    var description =
+      "یادآوری: این مهلت تخمینی و آموزشی است و جایگزین نظر مرجع قضایی نیست.\n" +
+      "صفحه‌ی مبدأ: «" + icsSourceName() + "» (" + url + ")";
+
+    var lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//vakilkhalili.ir//mashinhesab//FA",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "BEGIN:VEVENT",
+      "UID:mohlat-" + typeKey + "-" + startDate + "@vakilkhalili.ir",
+      "DTSTAMP:" + icsStampNow(),
+      "DTSTART;VALUE=DATE:" + startDate,
+      "DTEND;VALUE=DATE:" + endDate,
+      "SUMMARY:" + escapeIcsText(title),
+      "DESCRIPTION:" + escapeIcsText(description),
+      "URL:" + escapeIcsText(url),
+      "END:VEVENT",
+      "END:VCALENDAR"
+    ];
+
+    return {
+      text: lines.map(foldIcsLine).join("\r\n") + "\r\n",
+      filename: "mohlat-" + typeKey + "-" + startDate + ".ics"
+    };
+  }
+
+  function calendarUrlApi() {
+    return window.URL || window.webkitURL || null;
+  }
+
+  function canMakeCalendar() {
+    if (typeof window.Blob === "undefined") return false;
+    var api = calendarUrlApi();
+    if (!api || typeof api.createObjectURL !== "function") return false;
+    var probe = doc.createElement("a");
+    return "download" in probe;
+  }
+
+  function downloadIcs(text, filename) {
+    try {
+      var blob = new window.Blob([text], { type: "text/calendar;charset=utf-8" });
+      var api = calendarUrlApi();
+      var objectUrl = api.createObjectURL(blob);
+      var link = doc.createElement("a");
+      link.href = objectUrl;
+      link.download = filename;
+      link.rel = "noopener";
+      link.style.position = "fixed";
+      link.style.top = "-1000px";
+      doc.body.appendChild(link);
+      link.click();
+      doc.body.removeChild(link);
+      window.setTimeout(function () {
+        if (api && typeof api.revokeObjectURL === "function") api.revokeObjectURL(objectUrl);
+      }, 2000);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
   /* ---------- افزودن دکمه‌ها کنار کادر نتیجه‌ی هر محاسبه‌گر ---------- */
 
   [].slice.call(doc.querySelectorAll(".vk-calc")).forEach(function (article) {
@@ -471,6 +654,59 @@
     telegramLink.rel = "noopener";
     telegramLink.setAttribute("aria-label", "اشتراک نتیجه‌ی این محاسبه در تلگرام");
 
+    /* دکمه‌ی افزودن آخرین روز مهلت به تقویم دستگاه؛ فقط برای محاسبه‌گر «مهلت‌های قانونی» */
+    var calendarBtn = null;
+    var calendarStatus = null;
+    var calendarTimer = null;
+
+    if (result.id === "mohlat-result") {
+      calendarBtn = doc.createElement("button");
+      calendarBtn.type = "button";
+      calendarBtn.className = "vk-btn vk-btn--ghost vk-calc__action";
+      calendarBtn.textContent = "افزودن به تقویم";
+      calendarBtn.setAttribute("aria-label", "افزودن آخرین روز مهلت به تقویم دستگاه");
+
+      calendarStatus = doc.createElement("p");
+      calendarStatus.className = "vk-calc__copied";
+      calendarStatus.setAttribute("role", "status");
+      calendarStatus.setAttribute("aria-live", "polite");
+      calendarStatus.hidden = true;
+
+      var showCalendarStatus = function (message) {
+        if (!calendarStatus) return;
+        calendarStatus.textContent = message;
+        calendarStatus.hidden = false;
+        if (calendarTimer) window.clearTimeout(calendarTimer);
+        calendarTimer = window.setTimeout(function () {
+          calendarStatus.hidden = true;
+          calendarStatus.textContent = "";
+        }, 5000);
+      };
+
+      calendarBtn.addEventListener("click", function () {
+        if (result.hidden) {
+          showCalendarStatus("اول مهلت را محاسبه کنید.");
+          return;
+        }
+        if (!canMakeCalendar()) {
+          showCalendarStatus(
+            "مرورگر شما ساخت یا دانلود فایل تقویم را پشتیبانی نمی‌کند؛ با مرورگر دیگری امتحان کنید."
+          );
+          return;
+        }
+        var ics = buildMohlatIcs(result);
+        if (!ics) {
+          showCalendarStatus("ساخت فایل تقویم ممکن نشد؛ دوباره مهلت را محاسبه کنید.");
+          return;
+        }
+        if (!downloadIcs(ics.text, ics.filename)) {
+          showCalendarStatus("ساخت یا دانلود فایل تقویم ممکن نشد؛ دوباره امتحان کنید.");
+          return;
+        }
+        showCalendarStatus("فایل تقویم آماده شد؛ اگر دانلود شروع نشد دوباره بزنید.");
+      });
+    }
+
     function refreshShare() {
       var urls = shareUrls(article);
       whatsappLink.href = urls.whatsapp;
@@ -502,14 +738,22 @@
     actions.appendChild(copyBtn);
     actions.appendChild(whatsappLink);
     actions.appendChild(telegramLink);
+    if (calendarBtn) actions.appendChild(calendarBtn);
     actions.appendChild(copied);
+    if (calendarStatus) actions.appendChild(calendarStatus);
     result.parentNode.insertBefore(actions, result.nextSibling);
 
     /* دکمه‌ها تا وقتی نتیجه‌ای نیست، دیده نمی‌شوند */
     if (window.MutationObserver) {
       new MutationObserver(function () {
         actions.hidden = result.hidden;
-        if (!result.hidden) refreshShare();
+        if (!result.hidden) {
+          refreshShare();
+        } else if (calendarStatus) {
+          calendarStatus.hidden = true;
+          calendarStatus.textContent = "";
+          if (calendarTimer) window.clearTimeout(calendarTimer);
+        }
       }).observe(result, { attributes: true, attributeFilter: ["hidden"] });
     }
   });
