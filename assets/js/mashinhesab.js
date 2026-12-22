@@ -55,6 +55,44 @@
 
   /* ---------- مهریه به نرخ روز (تبصره ماده ۱۰۸۲ قانون مدنی) ---------- */
 
+  /* تب‌های حالت مهریه: وجه نقد، سکه و حج */
+  var mehriehTabs = [].slice.call(doc.querySelectorAll("[data-mehrieh-tab]"));
+
+  if (mehriehTabs.length) {
+    var selectMehriehTab = function (name, focus) {
+      mehriehTabs.forEach(function (tab) {
+        var active = tab.getAttribute("data-mehrieh-tab") === name;
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.setAttribute("tabindex", active ? "0" : "-1");
+        var panel = doc.getElementById(tab.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !active;
+        if (active && focus) tab.focus();
+      });
+    };
+
+    mehriehTabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () {
+        selectMehriehTab(tab.getAttribute("data-mehrieh-tab"), false);
+      });
+      tab.addEventListener("keydown", function (event) {
+        var next = null;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          var step = event.key === "ArrowLeft" ? 1 : -1;
+          next = mehriehTabs[(index + step + mehriehTabs.length) % mehriehTabs.length];
+        } else if (event.key === "Home") {
+          next = mehriehTabs[0];
+        } else if (event.key === "End") {
+          next = mehriehTabs[mehriehTabs.length - 1];
+        }
+        if (!next) return;
+        event.preventDefault();
+        selectMehriehTab(next.getAttribute("data-mehrieh-tab"), true);
+      });
+    });
+
+    selectMehriehTab("cash", false);
+  }
+
   var mehriehForm = doc.getElementById("mehrieh-form");
 
   if (mehriehForm) {
@@ -164,6 +202,210 @@
       }
     });
   }
+
+  /* ---------- مهریه به سکه و حج (همان تبصره ماده ۱۰۸۲؛ قیمت روز از فایل داده‌ی محلی) ---------- */
+
+  (function () {
+    var gold = window.VK_GOLD_HAJJ || {};
+
+    function todayIso() {
+      try {
+        return new Intl.DateTimeFormat("en-CA", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          timeZone: "Asia/Tehran"
+        }).format(new Date());
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function faDayLabel(iso, fallback) {
+      if (fallback) return fallback;
+      if (!iso) return "";
+      try {
+        return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          timeZone: "Asia/Tehran"
+        }).format(new Date(iso + "T12:00:00+03:30"));
+      } catch (error) {
+        return iso;
+      }
+    }
+
+    /* تاریخ و منبع قیمت؛ اگر قیمت امروز ثبت نشده باشد، صریح گفته می‌شود */
+    function priceContext(info) {
+      if (!info || typeof info.price !== "number") return "";
+      var today = todayIso();
+      var date = faDayLabel(info.date, info.dateFa);
+      var text =
+        "قیمت ثبت‌شده" +
+        (date ? " در " + date : "") +
+        (info.source ? " — منبع: " + info.source : "") +
+        ".";
+      if (today && info.date && info.date !== today) {
+        text +=
+          " قیمت امروز (" + faDayLabel(today) + ") ثبت نشده؛ از آخرین قیمت ثبت‌شده در " +
+          (date || "تاریخ نامشخص") + " استفاده شد.";
+      }
+      return text;
+    }
+
+    function setFieldError(errorId, field, message) {
+      var error = doc.getElementById(errorId);
+      if (error) {
+        error.textContent = message || "";
+        error.hidden = !message;
+      }
+      if (field) field.setAttribute("aria-invalid", message ? "true" : "false");
+    }
+
+    function showResult(result) {
+      if (!result) return;
+      result.hidden = false;
+      result.focus();
+    }
+
+    /* ---------- حالت سکه: نوع سکه، تعداد، قیمت روز هر سکه ---------- */
+
+    var coinForm = doc.getElementById("mehrieh-coin-form");
+    if (coinForm) {
+      var coinType = doc.getElementById("mehrieh-coin-type");
+      var coinCount = doc.getElementById("mehrieh-coin-count");
+      var coinPrice = doc.getElementById("mehrieh-coin-price");
+      var coinSource = doc.getElementById("mehrieh-coin-price-source");
+      var coinResult = doc.getElementById("mehrieh-coin-result");
+      var coinValue = doc.getElementById("mehrieh-coin-value");
+      var coinNote = doc.getElementById("mehrieh-coin-note");
+
+      var coinInfo = gold.coins || {};
+      var coinPrices = coinInfo.prices || {};
+      var coinLabels = { tamam: "سکه‌ی تمام", nim: "نیم سکه", rob: "ربع سکه" };
+
+      function fillCoinPrice() {
+        var type = coinType ? coinType.value : "tamam";
+        var price = coinPrices[type];
+        var context = priceContext(coinInfo);
+        if (typeof price === "number") {
+          if (coinPrice && coinPrice.getAttribute("data-vk-auto") !== "0") {
+            coinPrice.value = faNumber(price);
+            coinPrice.setAttribute("data-vk-auto", "1");
+          }
+          if (coinSource) coinSource.textContent = context;
+        } else if (coinSource) {
+          coinSource.textContent =
+            "قیمت این نوع سکه در فایل داده‌ی محلی نیست؛ قیمت روز را خودتان وارد کنید و بعد بررسی کنید.";
+        }
+      }
+
+      if (coinType) coinType.addEventListener("change", fillCoinPrice);
+      if (coinPrice) {
+        coinPrice.addEventListener("input", function () {
+          coinPrice.setAttribute("data-vk-auto", "0");
+        });
+      }
+      fillCoinPrice();
+
+      if (coinCount && coinPrice) {
+        coinForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          setFieldError("mehrieh-coin-count-error", coinCount, "");
+          setFieldError("mehrieh-coin-price-error", coinPrice, "");
+
+          var firstInvalid = null;
+          var count = parseNumber(coinCount.value);
+          if (isNaN(count) || count <= 0 || Math.floor(count) !== count) {
+            setFieldError("mehrieh-coin-count-error", coinCount, "تعداد سکه را به عدد درست وارد کنید؛ مثلاً ۱۰۰.");
+            firstInvalid = coinCount;
+          }
+
+          var price = parseNumber(coinPrice.value);
+          if (isNaN(price) || price <= 0) {
+            setFieldError("mehrieh-coin-price-error", coinPrice, "قیمت روز هر سکه را به ریال و فقط به عدد وارد کنید.");
+            firstInvalid = firstInvalid || coinPrice;
+          }
+
+          if (firstInvalid) {
+            if (coinResult) coinResult.hidden = true;
+            firstInvalid.focus();
+            return;
+          }
+
+          var label = coinLabels[coinType ? coinType.value : "tamam"] || "سکه";
+          var total = count * price;
+          if (coinValue) coinValue.textContent = faNumber(total);
+          if (coinNote) {
+            coinNote.textContent =
+              faNumber(count) + " × " + label + " × " + faNumber(price) + " ریال = " + faNumber(total) +
+              " ریال — " + priceContext(coinInfo);
+          }
+          showResult(coinResult);
+        });
+      }
+    }
+
+    /* ---------- حالت حج: قیمت روز حج تمتع و تعداد نفرات ---------- */
+
+    var hajjForm = doc.getElementById("mehrieh-hajj-form");
+    if (hajjForm) {
+      var hajjCount = doc.getElementById("mehrieh-hajj-count");
+      var hajjPrice = doc.getElementById("mehrieh-hajj-price");
+      var hajjSource = doc.getElementById("mehrieh-hajj-price-source");
+      var hajjResult = doc.getElementById("mehrieh-hajj-result");
+      var hajjValue = doc.getElementById("mehrieh-hajj-value");
+      var hajjNote = doc.getElementById("mehrieh-hajj-note");
+
+      var hajjInfo = gold.hajj || {};
+      var hajjContext = priceContext(hajjInfo);
+      if (hajjPrice && typeof hajjInfo.price === "number") {
+        hajjPrice.value = faNumber(hajjInfo.price);
+      }
+      if (hajjSource) {
+        hajjSource.textContent =
+          hajjContext ||
+          "قیمت روز حج در فایل داده‌ی محلی نیست؛ قیمت روز را خودتان وارد کنید و بعد بررسی کنید.";
+      }
+
+      if (hajjCount && hajjPrice) {
+        hajjForm.addEventListener("submit", function (event) {
+          event.preventDefault();
+          setFieldError("mehrieh-hajj-count-error", hajjCount, "");
+          setFieldError("mehrieh-hajj-price-error", hajjPrice, "");
+
+          var firstInvalid = null;
+          var count = parseNumber(hajjCount.value);
+          if (isNaN(count) || count <= 0 || Math.floor(count) !== count) {
+            setFieldError("mehrieh-hajj-count-error", hajjCount, "تعداد نفرات را به عدد درست وارد کنید؛ مثلاً ۲.");
+            firstInvalid = hajjCount;
+          }
+
+          var price = parseNumber(hajjPrice.value);
+          if (isNaN(price) || price <= 0) {
+            setFieldError("mehrieh-hajj-price-error", hajjPrice, "قیمت روز حج تمتع را به ریال و فقط به عدد وارد کنید.");
+            firstInvalid = firstInvalid || hajjPrice;
+          }
+
+          if (firstInvalid) {
+            if (hajjResult) hajjResult.hidden = true;
+            firstInvalid.focus();
+            return;
+          }
+
+          var total = count * price;
+          if (hajjValue) hajjValue.textContent = faNumber(total);
+          if (hajjNote) {
+            hajjNote.textContent =
+              faNumber(count) + " نفر × " + faNumber(price) + " ریال = " + faNumber(total) +
+              " ریال — " + hajjContext;
+          }
+          showResult(hajjResult);
+        });
+      }
+    }
+  })();
 
   /* ---------- خسارت تأخیر تأدیه (ماده ۵۲۲ قانون آیین دادرسی مدنی) ---------- */
 

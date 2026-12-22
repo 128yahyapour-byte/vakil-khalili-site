@@ -4826,3 +4826,306 @@ main option {
 .vk-types tbody tr:last-child td {
   border-bottom: 0;
 }
+
+/* لینک پررنگ ماشین‌حساب‌ها در سربرگ */
+
+.vk-header__nav--calc {
+  color: var(--vk-accent-strong);
+  background: color-mix(in srgb, var(--vk-gold-500) 14%, var(--vk-surface));
+  border-color: color-mix(in srgb, var(--vk-gold-500) 55%, var(--vk-border));
+}
+
+.vk-header__nav--calc:hover,
+.vk-header__nav--calc:focus-visible {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-color: var(--vk-gold-600);
+}
+
+/* فهرست دسته‌بندی‌شده‌ی ماشین‌حساب‌ها */
+
+.vk-tools {
+  display: grid;
+  gap: var(--vk-space-2);
+}
+
+.vk-tools__group {
+  padding: var(--vk-space-2);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+  box-shadow: var(--vk-shadow-sm);
+}
+
+.vk-tools__title {
+  margin: 0 0 var(--vk-space-1);
+  padding-bottom: var(--vk-space-1);
+  font-size: 1.0625rem;
+  color: var(--vk-text);
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-tools__list {
+  display: grid;
+  gap: var(--vk-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-tool {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  color: var(--vk-text);
+  text-decoration: none;
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  transition: background var(--vk-transition-fast), border-color var(--vk-transition-fast);
+}
+
+.vk-tool strong {
+  font-family: var(--vk-font-display);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--vk-text);
+}
+
+.vk-tool span {
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+}
+
+.vk-tool:hover,
+.vk-tool:focus-visible {
+  background: color-mix(in srgb, var(--vk-gold-500) 10%, var(--vk-surface));
+  border-color: var(--vk-gold-500);
+}
+
+.vk-tool:hover strong,
+.vk-tool:focus-visible strong {
+  color: var(--vk-accent-strong);
+}
+
+@media (min-width: 640px) {
+  .vk-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (min-width: 980px) {
+  .vk-tools {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* دسته‌بندی و بازگشت به فهرست در هر ماشین‌حساب */
+
+.vk-calc__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+}
+
+.vk-calc__crumbs a,
+.vk-calc__back a {
+  color: var(--vk-accent-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vk-calc__crumbs a:hover,
+.vk-calc__crumbs a:focus-visible,
+.vk-calc__back a:hover,
+.vk-calc__back a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vk-calc__back {
+  margin: var(--vk-space-2) 0 0;
+  font-size: 0.8125rem;
+}
+
+/* تب‌های حالت‌های ماشین‌حساب مهریه (وجه نقد، سکه و حج) */
+
+.vk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 var(--vk-space-2);
+  padding-bottom: var(--vk-space-1);
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-tab {
+  padding: 8px 20px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+  background: transparent;
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  cursor: pointer;
+  transition: background var(--vk-transition-fast), border-color var(--vk-transition-fast),
+    color var(--vk-transition-fast);
+}
+
+.vk-tab:hover,
+.vk-tab:focus-visible {
+  color: var(--vk-accent-strong);
+  border-color: var(--vk-accent);
+}
+
+.vk-tab[aria-selected="true"] {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-color: var(--vk-gold-600);
+}
+
+.vk-tabpanel[hidden] {
+  display: none;
+}
+
+.vk-field__help {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+
+/* نوار اکشن جمع‌وجور موبایل در صفحه‌های راهنما و ماده */
+
+.vk-actionbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .vk-actionbar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 46;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: min(420px, calc(100% - 24px));
+    margin-inline: auto;
+    padding: 6px;
+    background: var(--vk-surface);
+    border: 1px solid var(--vk-border);
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(8, 17, 32, 0.22);
+    transition: transform var(--vk-transition-base), opacity var(--vk-transition-base),
+      visibility var(--vk-transition-base);
+  }
+
+  .vk-actionbar[hidden] {
+    display: none;
+  }
+
+  .vk-actionbar.is-hidden {
+    transform: translateY(calc(100% + 24px));
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .vk-actionbar__btn {
+    flex: 1 1 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 44px;
+    padding: 6px;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--vk-text);
+    text-decoration: none;
+    white-space: nowrap;
+    background: var(--vk-surface);
+    border: 1px solid var(--vk-border);
+    border-radius: var(--vk-radius-pill);
+    cursor: pointer;
+    transition: border-color var(--vk-transition-fast), color var(--vk-transition-fast),
+      background var(--vk-transition-fast);
+  }
+
+  .vk-actionbar__btn svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+
+  .vk-actionbar__btn:hover,
+  .vk-actionbar__btn:focus-visible {
+    border-color: var(--vk-accent);
+    color: var(--vk-accent-strong);
+  }
+
+  .vk-actionbar__btn--gold {
+    color: var(--vk-neutral-950);
+    background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+    border-color: var(--vk-gold-600);
+  }
+
+  .vk-actionbar__btn--gold:hover,
+  .vk-actionbar__btn--gold:focus-visible {
+    color: var(--vk-neutral-950);
+    border-color: var(--vk-gold-600);
+  }
+
+  .vk-actionbar__close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: var(--vk-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .vk-actionbar__close svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .vk-actionbar__close:hover,
+  .vk-actionbar__close:focus-visible {
+    color: var(--vk-text);
+    background: var(--vk-bg-alt);
+  }
+
+  .vk-actionbar__btn:focus-visible,
+  .vk-actionbar__close:focus-visible {
+    outline: 2px solid var(--vk-accent);
+    outline-offset: 2px;
+  }
+
+  body.vk-actionbar-ready {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.vk-actionbar-ready .vk-call {
+    display: none;
+  }
+}
