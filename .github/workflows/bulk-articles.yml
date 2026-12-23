@@ -1,0 +1,91 @@
+name: انتشار ماده‌های قانونی تا ۱۰۰۰
+
+# بدون سرویس و بدون مدل: ساخت قطعی ماده‌های تازه از فهرست‌های درون مخزن (bulk-extra)،
+# بازبینی دوپاسه و اصلاح ایرادها، ورود به سایت و همگام‌سازی فهرست‌ها و نقشه‌ی سایت.
+# اجرا با هر push روی این فایل‌ها یا دستی از Actions → Run workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/daily-posts/bulk-articles.mjs"
+      - "tools/daily-posts/bulk-laws.mjs"
+      - "tools/daily-posts/bulk-extra-*.mjs"
+      - "tools/daily-posts/verify-content.mjs"
+      - ".github/workflows/bulk-articles.yml"
+  workflow_dispatch:
+    inputs:
+      review_passes:
+        description: "تعداد پاس‌های بازبینی محتوا"
+        required: false
+        default: "2"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bulk-articles
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: ساخت مطلب‌های ماده‌های قانونی
+        run: node tools/daily-posts/bulk-articles.mjs
+
+      - name: بازبینی دوپاسه‌ی محتوا و اصلاح ایرادها
+        env:
+          REVIEW_PASSES: ${{ inputs.review_passes || '2' }}
+        run: node tools/daily-posts/verify-content.mjs --passes="$REVIEW_PASSES"
+
+      - name: ورود مطلب‌ها به سایت
+        run: node tools/daily-posts/import-posts.mjs
+
+      - name: همگام‌سازی نقشه‌ی سایت و داده‌ی مقایسه
+        run: node tools/daily-posts/sync-compare-sitemap.mjs
+
+      - name: گزارش شمارش
+        if: always()
+        run: |
+          pages=$(ls ghanoon/*.html 2>/dev/null | wc -l)
+          posts=$(ls tools/daily-posts/posts/*.json 2>/dev/null | wc -l)
+          echo "صفحه‌های ghanoon: $pages — JSON مطلب‌ها: $posts" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit و push
+        if: success()
+        run: |
+          set -u
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "تغییری برای کامیت نیست."
+            exit 0
+          fi
+          git commit -m "انتشار ماده‌های قانونی تا ۱۰۰۰: ساخت، بازبینی دوپاسه و ورود"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main; then
+              if git push; then
+                echo "push شد (تلاش $i)."
+                exit 0
+              fi
+            else
+              git rebase --abort || true
+            fi
+            sleep 20
+          done
+          echo "✖ push ناموفق بود."
+          exit 1
+
+      - name: بررسی سلامت سایت
+        if: success()
+        run: node tools/agent/check-site.mjs
