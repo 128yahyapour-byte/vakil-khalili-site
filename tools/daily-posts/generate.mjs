@@ -7,6 +7,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { updateRelated } from "./related.mjs";
 import { updateArchive } from "./archive.mjs";
@@ -111,22 +112,65 @@ const userPrompt = (item) => `یک مطلب آموزشی برای این ماد�
 
 let activeModel = null;
 
+/** درخواست POST با curl؛ برای محیط‌هایی که fetch نود به سرویس وصل نمی‌شود. */
+function curlPost(url, body) {
+  const r = spawnSync(
+    "curl",
+    [
+      "-sS",
+      "-m",
+      "180",
+      "-X",
+      "POST",
+      "-H",
+      "Content-Type: application/json",
+      "-H",
+      `Authorization: Bearer ${KEY}`,
+      "--data-binary",
+      "@-",
+      "-w",
+      "\n%{http_code}",
+      url,
+    ],
+    { input: JSON.stringify(body), encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }
+  );
+  if (r.error) throw new Error(`curl: ${r.error.message}`);
+  const out = r.stdout || "";
+  const idx = out.lastIndexOf("\n");
+  const status = Number((idx === -1 ? "" : out.slice(idx + 1)).trim()) || (r.status === 0 ? 200 : 500);
+  const text = idx === -1 ? out : out.slice(0, idx);
+  if (r.status !== 0 && status === 0) throw new Error(`curl ${r.status}: ${(r.stderr || "").slice(0, 300)}`);
+  return { status, text };
+}
+
 async function callModel(model, messages, jsonMode) {
   const body = { model, messages, temperature: 0.4, max_tokens: 8000 };
   if (jsonMode) body.response_format = { type: "json_object" };
-  const res = await fetch(`${API_BASE}/chat/completions`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
-    body: JSON.stringify(body),
-  });
-  if (res.status === 400 && jsonMode) return callModel(model, messages, false); // بعضی مدل‌ها response_format نمی‌پذیرند
-  const text = await res.text();
-  if (!res.ok) throw new Error(`FreeModel ${res.status}: ${text.slice(0, 300)}`);
+  let status = 0;
+  let text = "";
+  try {
+    const res = await fetch(`${API_BASE}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
+      body: JSON.stringify(body),
+    });
+    status = res.status;
+    text = await res.text();
+  } catch {
+    const out = curlPost(`${API_BASE}/chat/completions`, body);
+    status = out.status;
+    text = out.text;
+  }
+  if (status === 400 && jsonMode) return callModel(model, messages, false); // بعضی مدل‌ها response_format نمی‌پذیرند
+  if (status < 200 || status >= 300) throw new Error(`FreeModel ${status}: ${text.slice(0, 300)}`);
   let data;
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error(`FreeModel پاسخ نامعتبر (${res.status}): ${text.slice(0, 300)}`);
+    throw new Error(`FreeModel پاسخ نامعتبر (${status}): ${text.slice(0, 300)}`);
+  }
+  if (data && data.error) {
+    throw new Error(`FreeModel ${data.error.status || "خطا"}: ${String(data.error.message || "").slice(0, 300)}`);
   }
   return data.choices?.[0]?.message?.content ?? "";
 }
