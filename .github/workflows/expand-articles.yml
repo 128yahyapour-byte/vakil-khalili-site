@@ -34,9 +34,21 @@ jobs:
           curl -sS -m 20 -o /dev/null -w "freemodel http: %{http_code}\n" https://freemodel.in/v1/models || echo "curl failed: $?"
           getent hosts freemodel.in || true
 
+      - name: آزمایش پاسخ مدل
+        env:
+          FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+        run: |
+          curl -sS -m 60 https://freemodel.in/v1/chat/completions \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $FREEMODEL_API_KEY" \
+            -d '{"model":"claude-haiku-5.5","messages":[{"role":"user","content":"سلام"}],"max_tokens":16}' | head -c 500
+          echo
+
       - name: تولید ماده‌ها تا ۴۰۰ صفحه
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
+          FREEMODEL_MODEL: "claude-haiku-5.5"
+          FREEMODEL_FALLBACK_MODEL: "glm-5.3-flash"
           NODE_OPTIONS: "--dns-result-order=ipv4first"
         run: |
           set -u

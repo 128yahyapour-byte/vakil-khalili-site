@@ -120,8 +120,14 @@ async function callModel(model, messages, jsonMode) {
     body: JSON.stringify(body),
   });
   if (res.status === 400 && jsonMode) return callModel(model, messages, false); // بعضی مدل‌ها response_format نمی‌پذیرند
-  if (!res.ok) throw new Error(`FreeModel ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const data = await res.json();
+  const text = await res.text();
+  if (!res.ok) throw new Error(`FreeModel ${res.status}: ${text.slice(0, 300)}`);
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`FreeModel پاسخ نامعتبر (${res.status}): ${text.slice(0, 300)}`);
+  }
   return data.choices?.[0]?.message?.content ?? "";
 }
 
