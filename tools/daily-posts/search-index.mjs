@@ -14,6 +14,7 @@ import { decodeHtml, stripVkHtml } from "../obfuscate/codec.mjs";
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
 const GHANOON = path.join(ROOT, "ghanoon");
+const GHAVANIN = path.join(ROOT, "ghavanin");
 const OUT = path.join(ROOT, "assets", "js", "search-index.js");
 
 const TYPES = {
@@ -25,6 +26,9 @@ const TYPES = {
   path: "مسیر پرونده",
   faq: "پرسش و پاسخ",
   systems: "مرکز سامانه‌ها",
+  assessment: "ارزیابی آمادگی پرونده",
+  reference: "مرجع قوانین کشور",
+  law: "قانون کشور",
 };
 
 const OTHER_PAGES = [
@@ -32,6 +36,8 @@ const OTHER_PAGES = [
   ["mashinhesab.html", "tool"],
   ["vajename.html", "glossary"],
   ["masir-parvande.html", "path"],
+  ["arzyabi-parvande.html", "assessment"],
+  ["ghavanin.html", "reference"],
   ["faq.html", "faq"],
   ["samaneha.html", "systems"],
 ];
@@ -97,6 +103,14 @@ export function updateSearchIndex() {
   if (fs.existsSync(GHANOON)) {
     for (const name of fs.readdirSync(GHANOON).filter((f) => f.endsWith(".html")).sort()) {
       const entry = pageEntry(`ghanoon/${name}`, "ghanoon", `ghanoon/${name}`);
+      if (entry) entries.push(entry);
+    }
+  }
+
+  // صفحه‌های مرجع قوانین کشور
+  if (fs.existsSync(GHAVANIN)) {
+    for (const name of fs.readdirSync(GHAVANIN).filter((f) => f.endsWith(".html")).sort()) {
+      const entry = pageEntry(`ghavanin/${name}`, "law", `ghavanin/${name}`);
       if (entry) entries.push(entry);
     }
   }

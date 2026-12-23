@@ -1,0 +1,82 @@
+name: مرجع قوانین کشور
+
+# ساخت صفحه‌ی «مرجع قوانین کشور» (ghavanin.html) و صفحه‌ی هر قانون (ghavanin/<slug>.html)
+# از داده‌ی درون مخزن، به‌روزرسانی sitemap، نقشه‌ی سایت، فهرست جستجو و پیوند سربرگ صفحه‌ها.
+# بدون سرویس بیرونی و بدون مدل؛ ماهانه هم برای تازه‌نگه‌داشتن تاریخ بازبینی اجرا می‌شود.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/ghavanin/**"
+      - "assets/css/ghavanin.css"
+      - "assets/js/ghavanin.js"
+      - "tools/daily-posts/search-index.mjs"
+      - ".github/workflows/ghavanin.yml"
+  workflow_dispatch: {}
+  schedule:
+    - cron: "0 4 1 * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ghavanin
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: ساخت مرجع قوانین کشور
+        run: node tools/ghavanin/build-laws.mjs
+
+      - name: بررسی مرجع قوانین
+        run: node tools/ghavanin/check-laws.mjs
+
+      - name: بررسی سلامت سایت
+        run: node tools/agent/check-site.mjs
+
+      - name: گزارش شمارش
+        if: always()
+        run: |
+          laws=$(ls ghavanin/*.html 2>/dev/null | wc -l)
+          pages=$(ls ghanoon/*.html 2>/dev/null | wc -l)
+          {
+            echo "صفحه‌های مرجع قوانین: $laws"
+            echo "صفحه‌های ghanoon: $pages"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit و push
+        if: success()
+        run: |
+          set -u
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "تغییری برای کامیت نیست."
+            exit 0
+          fi
+          git commit -m "ساخت و به‌روزرسانی مرجع قوانین کشور"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main; then
+              if git push; then
+                echo "push شد (تلاش $i)."
+                exit 0
+              fi
+            else
+              git rebase --abort || true
+            fi
+            sleep 20
+          done
+          echo "✖ push ناموفق بود."
+          exit 1
