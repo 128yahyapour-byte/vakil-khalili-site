@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { CATEGORIES, CATALOG } from "./laws-data.mjs";
+import { CATEGORIES, CATALOG, lawTimeline } from "./laws-data.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -38,6 +38,20 @@ for (const entry of CATALOG) {
   for (const key of ["title", "summary", "tags"]) {
     if (typeof entry[key] !== "string" || !entry[key].trim()) fail(`${entry.slug}: فیلد ${key} خالی است`);
   }
+  const history = lawTimeline(entry);
+  if (!Array.isArray(history) || !history.length) {
+    fail(`${entry.slug}: خط زمانی تصویب و اصلاحات ندارد`);
+    continue;
+  }
+  for (const event of history) {
+    if (typeof event.date !== "string" || !/[۰-۹0-9]{4}/.test(event.date)) {
+      fail(`${entry.slug}: تاریخ رویداد تاریخچه نامعتبر است`);
+    }
+    if (typeof event.title !== "string" || !event.title.trim()) fail(`${entry.slug}: عنوان رویداد تاریخچه خالی است`);
+    if (typeof event.source !== "string" || !/^https:\/\//.test(event.source)) {
+      fail(`${entry.slug}: منبع رسمی رویداد تاریخچه ثبت نشده است`);
+    }
+  }
 }
 
 /* ---------- صفحه‌ها ---------- */
@@ -48,6 +62,7 @@ const pages = [
     file: path.join(OUT_DIR, `${entry.slug}.html`),
     canonical: `${SITE}/ghavanin/${entry.slug}.html`,
     title: entry.title,
+    isLaw: true,
   })),
 ];
 
@@ -100,6 +115,12 @@ function checkPage(page) {
   }
 
   if (/<h1\b/i.test(html) === false) fail(`${rel(file)}: h1 ندارد`);
+
+  if (page.isLaw) {
+    if (!html.includes('id="history"')) fail(`${rel(file)}: بخش تاریخچه‌ی تصویب و اصلاحات نیست`);
+    if (!html.includes("vk-gh-timeline__item")) fail(`${rel(file)}: خط زمانی تاریخچه ساخته نشده است`);
+    if (!/https:\/\/(?:qavanin\.ir|rc\.majlis\.ir)\//.test(html)) fail(`${rel(file)}: پیوند منبع رسمی در تاریخچه نیست`);
+  }
 
   for (const match of html.matchAll(/<a\b[^>]*\btarget=["']_blank["'][^>]*>/gi)) {
     if (!/\brel=["'][^"']*noopener/i.test(match[0])) fail(`${rel(file)}: لینک _blank بدون noopener`);
@@ -169,6 +190,9 @@ if (fs.existsSync(hubSearchFile)) {
   if (!html.includes("assets/js/ghavanin-articles.js")) fail("ghavanin.html: پیوند فهرست ماده‌های مرجع نیست");
   if (!html.includes("data-gh-hits")) fail("ghavanin.html: بخش نتیجه‌ی جستجوی ماده‌ها نیست");
   if (!html.includes("vk-filter__icon")) fail("ghavanin.html: نشان ذره‌بین در کادر جستجو نیست");
+  if (!html.includes("vk-gh-card__state")) fail("ghavanin.html: نشان وضعیت اعتبار و آخرین تغییر کنار کارت قانون نیست");
+  if (!html.includes("vk-gh-badge--status")) fail("ghavanin.html: نشان وضعیت اعتبار در کارت‌های قانون نیست");
+  if (!html.includes("vk-gh-badge--amended")) fail("ghavanin.html: نشان «اصلاح‌شده» در کارت‌های قانون نیست");
 }
 
 /* ---------- گزارش ---------- */

@@ -21,6 +21,9 @@ import {
   GUIDE_SUGGESTIONS,
   CALCULATOR_SUGGESTIONS,
   LAW_SUGGESTIONS,
+  lawTimeline,
+  lawValidity,
+  lawSourceLabel,
 } from "./laws-data.mjs";
 import { LAWS, toEnDigits } from "../daily-posts/bulk-laws.mjs";
 import { updateSearchIndex } from "../daily-posts/search-index.mjs";
@@ -109,6 +112,8 @@ const laws = CATALOG.map((entry, index) => {
     yearNum: Number(yearEn) || 0,
     status: amended ? "amended" : "valid",
     totalNum: typeof entry.total === "number" ? entry.total : -1,
+    timeline: lawTimeline(entry),
+    validity: lawValidity(entry),
   };
 });
 const usedLaws = new Set(laws.map((law) => law.matchLaw).filter(Boolean));
@@ -717,6 +722,10 @@ function lawCardHtml(law, prefix) {
           </div>
           <h3 class="vk-gh-card__title"><a href="${prefix}${law.href}">${esc(law.title)}</a></h3>
           <p class="vk-gh-card__summary">${esc(law.summary)}</p>
+          <p class="vk-gh-card__state">
+            <span class="vk-gh-badge vk-gh-badge--status vk-gh-badge--${esc(law.validity.status)}">${esc(law.validity.label)}</span>
+            <span class="vk-gh-card__change">${esc(law.validity.change)}</span>
+          </p>
           <ul class="vk-gh-card__meta">
             ${law.year ? `<li><span>تصویب</span><strong>${esc(law.year)}</strong></li>` : ""}
             ${law.amended ? `<li><span>آخرین اصلاح</span><strong>${esc(law.amended)}</strong></li>` : ""}
@@ -851,6 +860,46 @@ function lawLinksHtml(law) {
         <a href="../mashinhesab.html">همه‌ی ماشین‌حساب‌ها</a> ·
         <a href="../articles.html">راهنماهای حقوقی</a> ·
         <a href="tel:${PHONE}">تماس با دفتر</a>
+      </p>
+    </div>
+  </section>`;
+}
+
+/* ---------- خط زمانی تصویب و اصلاحات هر قانون ---------- */
+
+function historyTimelineHtml(law) {
+  const events = Array.isArray(law.timeline) ? law.timeline : [];
+  if (!events.length) return "";
+  const items = events
+    .map((event) => {
+      const source = String(event.source || "");
+      return `        <li class="vk-gh-timeline__item">
+          <span class="vk-gh-timeline__dot" aria-hidden="true"></span>
+          <p class="vk-gh-timeline__date">${esc(event.date)}</p>
+          <h3 class="vk-gh-timeline__title">${esc(event.title)}</h3>
+          ${event.note ? `<p class="vk-gh-timeline__note">${esc(event.note)}</p>` : ""}
+          ${
+            source
+              ? `<a class="vk-gh-timeline__source" href="${esc(source)}" target="_blank" rel="noopener">منبع رسمی: ${esc(lawSourceLabel(source))} ↗</a>`
+              : ""
+          }
+        </li>`;
+    })
+    .join("\n");
+  return `  <section class="vk-gh-section vk-gh-section--sand" id="history" aria-labelledby="gh-law-history-title">
+    <div class="vk-wrap">
+      <div class="vk-head vk-reveal">
+        <p class="vk-eyebrow">تاریخچه و اعتبار</p>
+        <h2 id="gh-law-history-title">تاریخچه‌ی تصویب و اصلاحات ${esc(law.title)}</h2>
+        <p>خط زمانی تصویب، اصلاحات و نسخه‌های شناخته‌شده‌ی این قانون با تاریخ و منبع رسمی؛ پیش از استناد، متن روز را از همان مرجع رسمی بررسی کنید.</p>
+      </div>
+      <ol class="vk-gh-timeline">
+${items}
+      </ol>
+      <p class="vk-gh-timeline__validity">
+        وضعیت اعتبار در این فهرست:
+        <strong>${esc(law.validity.label)}</strong>
+        ${law.amended ? `— آخرین تغییر ثبت‌شده: ${esc(law.amended)}` : "— اصلاح ثبت‌شده‌ای در این فهرست ندارد"}
       </p>
     </div>
   </section>`;
@@ -1098,6 +1147,8 @@ ${headerHtml(prefix, "")}
   ${relatedHtml}
 
   ${lawLinksHtml(law)}
+
+  ${historyTimelineHtml(law)}
 
   <section class="vk-gh-section vk-gh-section--sand" id="faq" aria-labelledby="gh-law-faq-title">
     <div class="vk-wrap vk-gh-faq">
