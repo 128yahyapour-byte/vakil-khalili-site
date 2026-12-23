@@ -637,7 +637,7 @@ function buildLawPage(law) {
     },
     {
       q: `برای استناد به ${law.title} چه فرمتی بنویسیم؟`,
-      a: `در متن‌ها و لایحه‌ها بنویسید «ماده … قانون ${law.title}» و شماره‌ی ماده را از متن رسمی بررسی کنید؛ این صفحه راهنمای آموزشی است و جای متن رسمی را نمی‌گیرد.`,
+      a: `در متن‌ها و لایحه‌ها بنویسید «ماده … ${law.title}» و شماره‌ی ماده را از متن رسمی بررسی کنید؛ این صفحه راهنمای آموزشی است و جای متن رسمی را نمی‌گیرد.`,
     },
   ];
   const graph = [
@@ -722,7 +722,7 @@ ${law.posts
         <p>برای این قانون هنوز مطلب آموزشی در سایت منتشر نشده است. فهرست قانون و پیوند به متن رسمی در دسترس است؛ برای انتشار راهنمای ماده‌های این قانون یا بررسی پرونده با دفتر تماس بگیرید.</p>
         <div class="vk-gh-empty__actions">
           ${officialLinksHtml()}
-          <a class="vk-btn vk-btn--gold" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`سلام؛ برای قانون ${law.title} درخواست راهنما و بررسی دارم.`)}" target="_blank" rel="noopener">درخواست راهنما از دفتر</a>
+          <a class="vk-btn vk-btn--gold" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`سلام؛ برای ${law.title} درخواست راهنما و بررسی دارم.`)}" target="_blank" rel="noopener">درخواست راهنما از دفتر</a>
         </div>
       </div>
     </div>
@@ -822,7 +822,7 @@ ${headerHtml(prefix, "")}
         <li class="vk-gh-info">
           <span class="vk-gh-info__num">۰۱</span>
           <h3>شکل استناد</h3>
-          <p>در دادخواست، لایحه یا قرارداد بنویسید «ماده … قانون ${esc(law.title)}» و شماره‌ی ماده را با متن رسمی تطبیق دهید.</p>
+          <p>در دادخواست، لایحه یا قرارداد بنویسید «ماده … ${esc(law.title)}» و شماره‌ی ماده را با متن رسمی تطبیق دهید.</p>
         </li>
         <li class="vk-gh-info">
           <span class="vk-gh-info__num">۰۲</span>
