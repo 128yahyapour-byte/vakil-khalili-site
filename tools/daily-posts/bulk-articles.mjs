@@ -32,6 +32,8 @@ import { EXTRA_17 } from "./bulk-extra-17.mjs";
 import { EXTRA_18 } from "./bulk-extra-18.mjs";
 import { EXTRA_19 } from "./bulk-extra-19.mjs";
 import { KEY_ARTICLES } from "./key-articles.mjs";
+import { FILL_THEMES, DEFAULT_FILL_THEMES } from "./bulk-extra-20.mjs";
+import { CATALOG } from "../ghavanin/laws-data.mjs";
 import { LAWS, CAT_OF, articleName } from "./bulk-laws.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -433,6 +435,24 @@ for (const file of fs.existsSync(POSTS) ? fs.readdirSync(POSTS).filter((f) => f.
 
 const seenSlugs = new Set();
 const seenKeys = new Set();
+
+/* تکمیل همه‌ی ماده‌های قانون‌هایی که «تعداد ماده‌های قانون» آن‌ها در مرجع قوانین ثبت شده است */
+let filled = 0;
+for (const entry of CATALOG) {
+  const total = Number(entry && entry.total);
+  const code = String((entry && entry.slug) || "");
+  if (!code || !LAWS[code] || !Number.isFinite(total) || total <= 0) continue;
+  const themes = Array.isArray(FILL_THEMES[code]) && FILL_THEMES[code].length ? FILL_THEMES[code] : DEFAULT_FILL_THEMES;
+  for (let num = 1; num <= total; num += 1) {
+    const article = articleName(code, num);
+    if (existingKeys.has(`${LAWS[code]}|${article}`)) continue;
+    const theme = themes[(num - 1) % themes.length];
+    ITEMS.push([code, num, `${theme} — ${article}`, CAT_OF[code] || "hoghoghi"]);
+    filled += 1;
+  }
+}
+console.log(`تکمیل همه‌ی ماده‌های قانون: ${filled} ردیف تازه به فهرست افزوده شد.`);
+
 for (const [code, num, topic, category] of ITEMS) {
   if (!LAWS[code] || !topic || !category) {
     console.error(`✖ ردیف ناقص: ${code}-${num}`);
