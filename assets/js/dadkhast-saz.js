@@ -244,37 +244,41 @@
     }, COPIED_MS);
   }
 
-  /* ---------- واتساپ: درخواست بررسی و استعلام قیمت ---------- */
+  /* ---------- واتساپ: درخواست بررسی و متن استعلام قیمت ---------- */
 
-  function shareHref(kind) {
+  function shareHref() {
     var tpl = currentTemplate();
     var url = pageUrl();
-    var body;
-
-    if (kind === "review") {
-      body =
-        "سلام؛ در دادخواست‌ساز مرحله‌ای برای قالب «" + tpl.label + "» متن نمونه آماده کردم. " +
-        "لطفاً برای بررسی و بازبینی دادخواست وقت مشاوره بدهید.\n\n" +
-        (currentText || "متن هنوز تولید نشده است.") +
-        "\n\n" + url;
-    } else {
-      var amount = formatAmount(amountInput ? amountInput.value : "");
-      var summary = clean(descInput ? descInput.value : "");
-      if (summary.length > 240) summary = summary.slice(0, 240) + "…";
-      body =
-        "سلام؛ برای دادخواست «" + tpl.label + "» درخواست استعلام قیمت دارم. " +
-        "لطفاً هزینه‌ی بررسی و تنظیم این دادخواست را اعلام کنید.\n" +
-        "بهای خواسته: " + (amount ? amount + " ریال" : "—") + "\n" +
-        "شرح مختصر: " + (summary || "—") + "\n" +
-        url;
-    }
+    var body =
+      "سلام؛ در دادخواست‌ساز مرحله‌ای برای قالب «" + tpl.label + "» متن نمونه آماده کردم. " +
+      "لطفاً برای بررسی و بازبینی دادخواست وقت مشاوره بدهید.\n\n" +
+      (currentText || "متن هنوز تولید نشده است.") +
+      "\n\n" + url;
 
     return OFFICE_WA + "?text=" + encodeURIComponent(toFaDigits(body));
   }
 
   function refreshShare() {
-    if (reviewLink) reviewLink.href = shareHref("review");
-    if (quoteLink) quoteLink.href = shareHref("quote");
+    if (reviewLink) reviewLink.href = shareHref();
+  }
+
+  /* خلاصه‌ی موضوع برای پنجره‌ی «استعلام قیمت بدون تعهد» */
+  function quotePreset() {
+    var tpl = currentTemplate();
+    var plaintiff = clean(plaintiffInput ? plaintiffInput.value : "");
+    var defendant = clean(defendantInput ? defendantInput.value : "");
+    var amount = formatAmount(amountInput ? amountInput.value : "");
+    var desc = clean(descInput ? descInput.value : "");
+
+    var parts = ["دادخواست " + tpl.label];
+    if (plaintiff) parts.push("خواهان: " + plaintiff);
+    if (defendant) parts.push("خوانده: " + defendant);
+    if (amount) parts.push("بهای خواسته: " + amount + " ریال");
+    if (desc) parts.push("شرح: " + desc);
+
+    var text = parts.join("؛ ");
+    if (text.length > 280) text = text.slice(0, 280) + "…";
+    return text;
   }
 
   /* ---------- کپی متن ---------- */
@@ -425,14 +429,20 @@
   if (copyBtn) copyBtn.addEventListener("click", copyCurrent);
   if (printBtn) printBtn.addEventListener("click", printCurrent);
 
-  [reviewLink, quoteLink].forEach(function (link) {
-    if (!link) return;
+  if (reviewLink) {
     ["pointerenter", "mouseenter", "pointerdown", "mousedown", "focus", "touchstart", "click"].forEach(
       function (eventName) {
-        link.addEventListener(eventName, refreshShare);
+        reviewLink.addEventListener(eventName, refreshShare);
       }
     );
-  });
+  }
+
+  if (quoteLink) {
+    quoteLink.addEventListener("click", function () {
+      quoteLink.setAttribute("data-vk-price-service", "دادخواست — " + currentTemplate().label);
+      quoteLink.setAttribute("data-vk-price-subject", quotePreset());
+    });
+  }
 
   updateTemplateUI();
   refreshShare();

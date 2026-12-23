@@ -41,7 +41,7 @@ for (const file of fs.readdirSync(ghanoonDir).filter((f) => f.endsWith(".html"))
   if (!html.includes("vk-header__nav")) {
     html = html.replace(
       `<div class="vk-header__actions">\n      <a class="vk-btn vk-btn--gold" href="tel:+989151195197">تماس تلفنی</a>`,
-      `<div class="vk-header__actions">\n      <a class="vk-header__nav" href="../articles.html">مقالات قانونی</a>\n      <a class="vk-btn vk-btn--gold" href="tel:+989151195197">تماس تلفنی</a>`
+      `<div class="vk-header__actions">\n      <a class="vk-header__nav vk-header__nav--calc" href="../mashinhesab.html#calculator-list" aria-label="ماشین‌حساب‌های حقوقی">ماشین‌حساب‌ها</a>\n      <a class="vk-header__nav" href="../articles.html">مقالات قانونی</a>\n      <a class="vk-btn vk-btn--gold" href="tel:+989151195197">تماس تلفنی</a>`
     );
   }
 

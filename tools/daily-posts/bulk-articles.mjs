@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * ساخت یک‌جای ۸۸۶ مطلب ماده‌ی قانونی تازه (بدون مدل و بدون سرویس) — تا صفحه‌های ghanoon به ۱۰۰۰ برسند.
- * ۲۸۶ ردیف اول در همین فایل و ۶۰۰ ردیف تازه در bulk-extra-1..4.mjs؛
+ * ساخت یک‌جای مطلب‌های ماده‌ی قانونی تازه (بدون مدل و بدون سرویس) — صفحه‌های ghanoon را از ۲۰۰۰ فراتر می‌برد.
+ * ۲۸۶ ردیف اول در همین فایل و ۱۶۰۰ ردیف تازه در bulk-extra-1..9.mjs؛
+ * ماده‌های کلیدی قانون‌های تازه‌ی مرجع قوانین هم از key-articles.mjs می‌آیند.
  * برای هر ردیف [کد قانون، شماره‌ی ماده، موضوع، دسته] یک JSON مطلب با همان قالب سایت
  * در tools/daily-posts/posts/<slug>.json ساخته می‌شود؛ review و import-posts صفحه‌ها، فهرست‌ها،
  * نقشه‌ی سایت و داده‌ی مقایسه را از روی همین JSONها می‌سازند.
@@ -15,34 +16,18 @@ import { EXTRA_1 } from "./bulk-extra-1.mjs";
 import { EXTRA_2 } from "./bulk-extra-2.mjs";
 import { EXTRA_3 } from "./bulk-extra-3.mjs";
 import { EXTRA_4 } from "./bulk-extra-4.mjs";
-import { CAT_OF } from "./bulk-laws.mjs";
+import { EXTRA_5 } from "./bulk-extra-5.mjs";
+import { EXTRA_6 } from "./bulk-extra-6.mjs";
+import { EXTRA_7 } from "./bulk-extra-7.mjs";
+import { EXTRA_8 } from "./bulk-extra-8.mjs";
+import { EXTRA_9 } from "./bulk-extra-9.mjs";
+import { KEY_ARTICLES } from "./key-articles.mjs";
+import { LAWS, CAT_OF, articleName } from "./bulk-laws.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const POSTS = path.join(DIR, "posts");
 const ROOT = path.resolve(DIR, "..", "..");
 const GHANOON = path.join(ROOT, "ghanoon");
-
-const LAWS = {
-  qm: "قانون مدنی",
-  qma: "قانون مجازات اسلامی (کتاب تعزیرات)",
-  qaadm: "قانون آیین دادرسی مدنی",
-  qads: "قانون آیین دادرسی کیفری",
-  qtj: "قانون تجارت",
-  qkar: "قانون کار",
-  qtamin: "قانون تأمین اجتماعی",
-  qth: "قانون ثبت اسناد و املاک",
-  qrm: "قانون روابط موجر و مستأجر ۱۳۷۶",
-  qchk: "قانون صدور چک",
-  qcy: "قانون جرایم رایانه‌ای",
-  qhk: "قانون حمایت خانواده",
-  qsh: "قانون شهرداری",
-  qmal: "قانون مالیات‌های مستقیم",
-  qpf: "قانون پیش‌فروش ساختمان",
-  qap: "قانون تملک آپارتمان‌ها",
-  qef: "قانون افراز و فروش املاک مشاع",
-  qnm: "قانون نحوه اجرای محکومیت‌های مالی",
-  qmav: "قانون مالیات بر ارزش افزوده",
-};
 
 const CAT_LABEL = {
   khanevadeh: "خانواده",
@@ -341,16 +326,29 @@ const ITEMS = [
   ["qmav", 2, "مودیان مالیات بر ارزش افزوده", "hoghoghi"],
 ];
 
-/* ۶۰۰ ردیف تازه (بخش‌های ۱ تا ۴) با دسته‌ی پیش‌فرض هر قانون */
-for (const [code, num, topic] of [...EXTRA_1, ...EXTRA_2, ...EXTRA_3, ...EXTRA_4]) {
+/* ۱۶۰۰ ردیف تازه (بخش‌های ۱ تا ۹) با دسته‌ی پیش‌فرض هر قانون */
+for (const [code, num, topic] of [
+  ...EXTRA_1,
+  ...EXTRA_2,
+  ...EXTRA_3,
+  ...EXTRA_4,
+  ...EXTRA_5,
+  ...EXTRA_6,
+  ...EXTRA_7,
+  ...EXTRA_8,
+  ...EXTRA_9,
+]) {
   ITEMS.push([code, num, topic, CAT_OF[code] || "hoghoghi"]);
 }
 
-const faDigits = (value) => String(value).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+/* ماده‌ی کلیدی قانون‌های تازه‌ی مرجع قوانین که هنوز صفحه‌ی ghanoon ندارند */
+for (const [code, num, topic] of KEY_ARTICLES) {
+  ITEMS.push([code, num, topic, CAT_OF[code] || "hoghoghi"]);
+}
 
 function postOf(code, num, topic, category) {
   const law = LAWS[code];
-  const article = `ماده ${faDigits(num)}`;
+  const article = articleName(code, num);
   const cat = CAT_LABEL[category] || CAT_LABEL.hoghoghi;
   const slug = `${code}-${num}`;
   return {

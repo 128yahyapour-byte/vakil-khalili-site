@@ -92,7 +92,7 @@ const ghanoonPages = fs.existsSync(PAGES_DIR)
 const CATEGORY_MAP = new Map(CATEGORIES.map((category) => [category.id, category]));
 const laws = CATALOG.map((entry, index) => {
   const category = CATEGORY_MAP.get(entry.cat) || CATEGORIES[0];
-  const matchLaw = entry.matchLaw || (entry.site ? LAWS[entry.site] : "") || "";
+  const matchLaw = entry.matchLaw || (entry.site ? LAWS[entry.site] : "") || entry.title;
   const posts = matchLaw ? postsByLaw.get(matchLaw) || [] : [];
   const yearEn = String(toEnDigits(entry.year || "")).replace(/\D/g, "");
   const amended = String(entry.amended || "").trim();

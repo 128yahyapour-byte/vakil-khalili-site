@@ -43,6 +43,63 @@
     }
   })();
 
+  /* ---------- نشان بررسی و آخرین بازبینی برای صفحه‌های ماده‌ی بدون نشان ---------- */
+
+  (function () {
+    if (doc.querySelector(".vk-verified")) return;
+
+    var scripts = doc.querySelectorAll('script[type="application/ld+json"]');
+    var modified = "";
+    for (var s = 0; s < scripts.length; s += 1) {
+      var match = scripts[s].textContent.match(/"dateModified"\s*:\s*"(\d{4}-\d{2}-\d{2})"/);
+      if (match) {
+        modified = match[1];
+        break;
+      }
+    }
+    if (!modified) return;
+
+    var dateText = "";
+    try {
+      dateText = new Intl.DateTimeFormat("fa-IR", {
+        timeZone: "Asia/Tehran",
+        dateStyle: "long"
+      }).format(new Date(modified + "T09:00:00+03:30"));
+    } catch (error) {
+      return;
+    }
+    if (!dateText) return;
+
+    var heading = doc.querySelector(".vk-hero__title") || doc.querySelector("main h1") || doc.querySelector("h1");
+    if (!heading || !heading.parentNode) return;
+
+    var inGhana = location.pathname.indexOf("/ghanoon/") !== -1;
+    var badge = doc.createElement("p");
+    badge.className = "vk-verified";
+
+    var icon = doc.createElement("span");
+    icon.className = "vk-verified__icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.3"/></svg>';
+
+    var label = doc.createElement("span");
+    label.textContent = "بررسی و تأیید حقوقی: ";
+
+    var link = doc.createElement("a");
+    link.href = inGhana ? "../index.html#about" : "index.html#about";
+    link.textContent = "هاله خلیلی";
+
+    var date = doc.createElement("span");
+    date.textContent = " — آخرین بازبینی: " + dateText;
+
+    badge.appendChild(icon);
+    badge.appendChild(label);
+    badge.appendChild(link);
+    badge.appendChild(date);
+    heading.parentNode.insertBefore(badge, heading.nextSibling);
+  })();
+
   var root = doc.documentElement;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;

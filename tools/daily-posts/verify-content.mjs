@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { LAWS, CAT_OF, CAT_LABEL, faDigits } from "./bulk-laws.mjs";
+import { LAWS, CAT_OF, CAT_LABEL, faDigits, articleName } from "./bulk-laws.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -88,10 +88,13 @@ const textValues = (post) => {
   return values;
 };
 
+const LAW_CODES = Object.keys(LAWS).sort((a, b) => b.length - a.length || a.localeCompare(b));
+
 const slugInfo = (slug) => {
-  const parts = String(slug).split("-");
-  const code = parts[0] || "";
-  const numberPart = parts.find((part) => /^\d+$/.test(part)) || "";
+  const text = String(slug || "");
+  const code = LAW_CODES.find((item) => text === item || text.startsWith(`${item}-`)) || "";
+  const rest = code ? text.slice(code.length + 1) : text;
+  const numberPart = rest.split("-").find((part) => /^\d+$/.test(part)) || "";
   return { code, num: numberPart ? Number(numberPart) : NaN };
 };
 
@@ -145,7 +148,7 @@ function normalizePost(slug, original) {
   const fix = (msg) => fixes.push(msg);
   const out = { ...original };
   const law = LAWS[code];
-  const article = `ماده ${faDigits(num)}`;
+  const article = articleName(code, num);
   const category = CAT_OF[code] || "hoghoghi";
 
   if (out.slug !== slug) {
@@ -336,7 +339,7 @@ function audit(allPosts) {
     }
     if (doc.slug !== slug) issues.push(`${slug}: فیلد slug با نام فایل نمی‌خواند`);
     if (doc.law !== LAWS[code]) issues.push(`${slug}: فیلد law با نامک نمی‌خواند`);
-    if (doc.article !== `ماده ${faDigits(num)}`) issues.push(`${slug}: فیلد article با نامک نمی‌خواند`);
+    if (doc.article !== articleName(code, num)) issues.push(`${slug}: فیلد article با نامک نمی‌خواند`);
     if (!Object.prototype.hasOwnProperty.call(CAT_LABEL, doc.category)) {
       issues.push(`${slug}: دسته معتبر نیست`);
     }

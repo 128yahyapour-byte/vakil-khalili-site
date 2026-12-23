@@ -280,6 +280,7 @@ ${listItems}
       </span>
     </a>
     <div class="vk-header__actions">
+      <a class="vk-header__nav vk-header__nav--calc" href="mashinhesab.html#calculator-list" aria-label="ماشین‌حساب‌های حقوقی">ماشین‌حساب‌ها</a>
       <a class="vk-header__nav" href="articles.html">مقالات قانونی</a>
       <a class="vk-btn vk-btn--gold" href="tel:+989151195197">تماس تلفنی</a>
     </div>
