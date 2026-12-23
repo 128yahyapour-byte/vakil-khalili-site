@@ -1,0 +1,65 @@
+name: بررسی و ساخت مرجع قوانین (شاخه‌ی laws-fix)
+
+# اجرای ساخت و بررسی مرجع قوانین روی شاخه‌ی کاری laws-fix تا خروجی
+# ghavanin.html و صفحه‌های قانون‌ها پیش از ادغام در main به‌روز و بررسی شوند.
+
+on:
+  push:
+    branches: [laws-fix]
+    paths:
+      - "tools/ghavanin/**"
+      - "assets/js/ghavanin.js"
+      - "assets/css/ghavanin.css"
+      - "tools/daily-posts/search-index.mjs"
+      - ".github/workflows/ghavanin-laws-fix.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ghavanin-laws-fix
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: ساخت مرجع قوانین کشور
+        run: node tools/ghavanin/build-laws.mjs
+
+      - name: بررسی مرجع قوانین
+        run: node tools/ghavanin/check-laws.mjs
+
+      - name: بررسی سلامت سایت
+        run: node tools/agent/check-site.mjs
+
+      - name: Commit و push
+        if: success()
+        run: |
+          set -u
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "تغییری برای کامیت نیست."
+            exit 0
+          fi
+          git commit -m "ساخت و به‌روزرسانی مرجع قوانین کشور"
+          for i in 1 2 3; do
+            if git push; then
+              echo "push شد."
+              exit 0
+            fi
+            git pull --rebase origin laws-fix || git rebase --abort || true
+            sleep 15
+          done
+          echo "✖ push ناموفق بود."
+          exit 1
