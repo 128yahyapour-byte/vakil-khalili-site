@@ -38,7 +38,7 @@ jobs:
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
         run: |
-          curl -sS -m 60 https://freemodel.in/v1/chat/completions \
+          curl -sS -m 30 https://freemodel.in/v1/chat/completions \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $FREEMODEL_API_KEY" \
             -d '{"model":"claude-haiku-5.5","messages":[{"role":"user","content":"سلام"}],"max_tokens":16}' | head -c 500
@@ -47,8 +47,9 @@ jobs:
       - name: تولید ماده‌ها تا ۴۰۰ صفحه
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
-          FREEMODEL_MODEL: "claude-haiku-5.5"
-          FREEMODEL_FALLBACK_MODEL: "glm-5.3-flash"
+          FREEMODEL_MODEL: "deepseek-v4.1-flash-1017"
+          FREEMODEL_FALLBACK_MODEL: "claude-haiku-5.5"
+          FREEMODEL_USE_CURL: "1"
           NODE_OPTIONS: "--dns-result-order=ipv4first"
         run: |
           set -u
@@ -78,7 +79,7 @@ jobs:
             git push || true
             if [ "$after" -le "$before" ]; then
               miss=$((miss + 1))
-              if [ "$miss" -ge 3 ]; then echo "سه دور بی‌افزایش؛ توقف."; break; fi
+              if [ "$miss" -ge 5 ]; then echo "پنج دور بی‌افزایش؛ توقف."; break; fi
             else
               miss=0
             fi

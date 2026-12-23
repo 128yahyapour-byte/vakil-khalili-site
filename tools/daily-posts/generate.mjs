@@ -119,7 +119,9 @@ function curlPost(url, body) {
     [
       "-sS",
       "-m",
-      "180",
+      "150",
+      "--connect-timeout",
+      "20",
       "-X",
       "POST",
       "-H",
@@ -143,36 +145,70 @@ function curlPost(url, body) {
   return { status, text };
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function callModel(model, messages, jsonMode) {
   const body = { model, messages, temperature: 0.4, max_tokens: 8000 };
   if (jsonMode) body.response_format = { type: "json_object" };
-  let status = 0;
-  let text = "";
-  try {
-    const res = await fetch(`${API_BASE}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
-      body: JSON.stringify(body),
-    });
-    status = res.status;
-    text = await res.text();
-  } catch {
-    const out = curlPost(`${API_BASE}/chat/completions`, body);
-    status = out.status;
-    text = out.text;
+  const useCurl = process.env.FREEMODEL_USE_CURL === "1";
+  let lastError = new Error("FreeModel: پاسخ نیامد");
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (attempt) await sleep(4000 * attempt);
+    let status = 0;
+    let text = "";
+    let rawError = null;
+    if (useCurl) {
+      try {
+        const out = curlPost(`${API_BASE}/chat/completions`, body);
+        status = out.status;
+        text = out.text;
+      } catch (err) {
+        rawError = err;
+      }
+    } else {
+      try {
+        const res = await fetch(`${API_BASE}/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
+          body: JSON.stringify(body),
+        });
+        status = res.status;
+        text = await res.text();
+      } catch {
+        // fetch نود گاهی در runner وصل نمی‌شود؛ با curl درخواست تکرار می‌شود
+        try {
+          const out = curlPost(`${API_BASE}/chat/completions`, body);
+          status = out.status;
+          text = out.text;
+        } catch (err) {
+          rawError = err;
+        }
+      }
+    }
+    if (rawError) {
+      lastError = new Error(`${model} — ${rawError.message}`);
+      continue;
+    }
+    if (status === 400 && jsonMode) return callModel(model, messages, false); // بعضی مدل‌ها response_format نمی‌پذیرند
+    if (status === 429 || status >= 500) {
+      lastError = new Error(`${model} — FreeModel ${status}: ${text.slice(0, 160)}`);
+      continue;
+    }
+    if (status < 200 || status >= 300) throw new Error(`${model} — FreeModel ${status}: ${text.slice(0, 300)}`);
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      lastError = new Error(`${model} — FreeModel پاسخ نامعتبر (${status}): ${text.slice(0, 160)}`);
+      continue;
+    }
+    if (data && data.error) {
+      lastError = new Error(`${model} — FreeModel ${data.error.status || "خطا"}: ${String(data.error.message || "").slice(0, 160)}`);
+      continue;
+    }
+    return data.choices?.[0]?.message?.content ?? "";
   }
-  if (status === 400 && jsonMode) return callModel(model, messages, false); // بعضی مدل‌ها response_format نمی‌پذیرند
-  if (status < 200 || status >= 300) throw new Error(`FreeModel ${status}: ${text.slice(0, 300)}`);
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    throw new Error(`FreeModel پاسخ نامعتبر (${status}): ${text.slice(0, 300)}`);
-  }
-  if (data && data.error) {
-    throw new Error(`FreeModel ${data.error.status || "خطا"}: ${String(data.error.message || "").slice(0, 300)}`);
-  }
-  return data.choices?.[0]?.message?.content ?? "";
+  throw lastError;
 }
 
 /** مدل اصلی را می‌پرسد؛ اگر در دسترس نبود (مثلاً در تعمیر بود)، مدل جایگزین را امتحان می‌کند. */
@@ -187,6 +223,7 @@ async function askModel(messages, jsonMode = true) {
       return content;
     } catch (err) {
       lastError = err;
+      console.error(`⚠ مدل ${model}: ${err.message}`);
     }
   }
   throw lastError;
@@ -401,11 +438,15 @@ async function refillQueue(taken) {
 
   let rounds = 0;
   let stall = 0;
-  while (remaining() < target && rounds < 120 && stall < 3) {
+  while (remaining() < target && rounds < 120 && stall < 5) {
     rounds += 1;
     const before = remaining();
     const added = await refillRound(pairs, slugs, existing);
-    if (added < 0) return;
+    if (added < 0) {
+      stall += 1;
+      await sleep(12000);
+      continue;
+    }
     if (remaining() > before) {
       console.log(`✔ صف ماده‌ها ${added} آیتم تازه گرفت (باقی‌مانده: ${remaining()} از هدف ${target}).`);
       stall = 0;
