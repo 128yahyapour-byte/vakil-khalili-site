@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * ساخت یک‌جای ۸۸۶ مطلب ماده‌ی قانونی تازه (بدون مدل و بدون سرویس) — تا صفحه‌های ghanoon به ۱۰۰۰ برسند.
- * ۲۸۶ ردیف اول در همین فایل و ۶۰۰ ردیف تازه در bulk-extra-1..4.mjs؛
+ * ساخت یک‌جای ۱۸۸۶ مطلب ماده‌ی قانونی تازه (بدون مدل و بدون سرویس) — تا صفحه‌های ghanoon به ۲۰۰۰ برسند.
+ * ۲۸۶ ردیف اول در همین فایل و ۱۶۰۰ ردیف تازه در bulk-extra-1..9.mjs؛
  * برای هر ردیف [کد قانون، شماره‌ی ماده، موضوع، دسته] یک JSON مطلب با همان قالب سایت
  * در tools/daily-posts/posts/<slug>.json ساخته می‌شود؛ review و import-posts صفحه‌ها، فهرست‌ها،
  * نقشه‌ی سایت و داده‌ی مقایسه را از روی همین JSONها می‌سازند.
@@ -15,6 +15,11 @@ import { EXTRA_1 } from "./bulk-extra-1.mjs";
 import { EXTRA_2 } from "./bulk-extra-2.mjs";
 import { EXTRA_3 } from "./bulk-extra-3.mjs";
 import { EXTRA_4 } from "./bulk-extra-4.mjs";
+import { EXTRA_5 } from "./bulk-extra-5.mjs";
+import { EXTRA_6 } from "./bulk-extra-6.mjs";
+import { EXTRA_7 } from "./bulk-extra-7.mjs";
+import { EXTRA_8 } from "./bulk-extra-8.mjs";
+import { EXTRA_9 } from "./bulk-extra-9.mjs";
 import { CAT_OF } from "./bulk-laws.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -341,8 +346,18 @@ const ITEMS = [
   ["qmav", 2, "مودیان مالیات بر ارزش افزوده", "hoghoghi"],
 ];
 
-/* ۶۰۰ ردیف تازه (بخش‌های ۱ تا ۴) با دسته‌ی پیش‌فرض هر قانون */
-for (const [code, num, topic] of [...EXTRA_1, ...EXTRA_2, ...EXTRA_3, ...EXTRA_4]) {
+/* ۱۶۰۰ ردیف تازه (بخش‌های ۱ تا ۹) با دسته‌ی پیش‌فرض هر قانون */
+for (const [code, num, topic] of [
+  ...EXTRA_1,
+  ...EXTRA_2,
+  ...EXTRA_3,
+  ...EXTRA_4,
+  ...EXTRA_5,
+  ...EXTRA_6,
+  ...EXTRA_7,
+  ...EXTRA_8,
+  ...EXTRA_9,
+]) {
   ITEMS.push([code, num, topic, CAT_OF[code] || "hoghoghi"]);
 }
 
