@@ -14,7 +14,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { LAWS, CAT_OF, CAT_LABEL, faDigits, articleName } from "./bulk-laws.mjs";
+import { LAWS, CAT_OF, CAT_LABEL, articleName } from "./bulk-laws.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
