@@ -4798,6 +4798,21 @@ main option {
   display: none;
 }
 
+.vk-compare__share {
+  margin-top: var(--vk-space-3);
+}
+
+.vk-compare__share-msg {
+  margin: var(--vk-space-1) 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+}
+
+.vk-compare__share-msg[hidden] {
+  display: none;
+}
+
 .vk-compare__cols {
   display: grid;
   grid-template-columns: 1fr;
@@ -5744,4 +5759,184 @@ main option {
   .vk-priceask__box {
     padding: var(--vk-space-2);
   }
+}
+
+/* ارزیابی آمادگی پرونده (arzyabi-parvande) */
+
+.vk-cat-btn[aria-pressed="true"] {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-color: var(--vk-gold-600);
+}
+
+.vk-cat-btn[aria-pressed="true"] .vk-cat-btn__hint {
+  color: rgba(12, 27, 46, 0.72);
+}
+
+.vk-arzyabi__list {
+  display: grid;
+  gap: var(--vk-space-2);
+  margin: var(--vk-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-arzyabi__q {
+  padding: 12px 14px;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-arzyabi__q-text {
+  margin: 0;
+  font-family: var(--vk-font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.9;
+  color: var(--vk-text);
+}
+
+.vk-arzyabi__num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-end: 4px;
+  font-family: var(--vk-font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-radius: var(--vk-radius-pill);
+}
+
+.vk-arzyabi__ans {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vk-space-1);
+  margin-top: var(--vk-space-1);
+}
+
+.vk-arzyabi__ans .vk-chip {
+  padding: 6px 16px;
+}
+
+.vk-arzyabi__progress {
+  margin: 14px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-arzyabi__empty {
+  margin: var(--vk-space-2) 0 0;
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--vk-text);
+}
+
+.vk-arzyabi__empty[hidden] {
+  display: none;
+}
+
+.vk-arzyabi__result {
+  padding: var(--vk-space-3);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-top: 3px solid var(--vk-gold-500);
+  border-radius: var(--vk-radius-md);
+  box-shadow: var(--vk-shadow-sm);
+}
+
+.vk-arzyabi__result:focus {
+  outline: none;
+}
+
+.vk-arzyabi__result h3 {
+  margin: var(--vk-space-3) 0 0;
+  font-size: clamp(1.0625rem, 2.2vw, 1.25rem);
+  color: var(--vk-text);
+}
+
+.vk-arzyabi__status {
+  display: inline-block;
+  margin: 4px 0 0;
+  padding: 4px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+  background: color-mix(in srgb, var(--vk-gold-500) 12%, var(--vk-surface));
+  border: 1px solid var(--vk-border-inverse);
+  border-radius: var(--vk-radius-pill);
+}
+
+.vk-arzyabi__status[data-state="incomplete"] {
+  color: var(--vk-seal);
+  border-color: color-mix(in srgb, var(--vk-seal) 45%, var(--vk-border));
+}
+
+@media (prefers-color-scheme: dark) {
+  .vk-arzyabi__status[data-state="incomplete"] {
+    color: #f2b9a4;
+  }
+}
+
+.vk-arzyabi__score {
+  margin: 10px 0 6px;
+  font-family: var(--vk-font-display);
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--vk-text);
+}
+
+.vk-arzyabi__todos {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-arzyabi__todo {
+  padding-top: 10px;
+  border-top: 1px dashed var(--vk-border);
+}
+
+.vk-arzyabi__todo:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.vk-arzyabi__todo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.vk-arzyabi__todo-head strong {
+  font-size: 0.9375rem;
+  line-height: 1.9;
+  color: var(--vk-text);
+}
+
+.vk-arzyabi__state {
+  flex: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+}
+
+.vk-arzyabi__fix {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-arzyabi__result .vk-contact__note {
+  margin-top: 12px;
 }

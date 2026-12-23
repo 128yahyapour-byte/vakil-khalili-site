@@ -18,6 +18,11 @@
   var statusEl = doc.getElementById("compare-status");
   var resultEl = doc.getElementById("compare-result");
   var colsEl = doc.getElementById("compare-cols");
+  var shareWa = doc.getElementById("compare-share-wa");
+  var shareTg = doc.getElementById("compare-share-tg");
+  var shareCopy = doc.getElementById("compare-share-copy");
+  var shareStatus = doc.getElementById("compare-share-status");
+  var shareUrl = "";
 
   var byUrl = {};
   items.forEach(function (item) {
@@ -173,6 +178,7 @@
     var second = byUrl[selectB ? selectB.value : ""];
 
     if (!first || !second) {
+      shareUrl = "";
       if (resultEl) resultEl.hidden = true;
       setStatus(
         "برای مقایسه، هر دو ماده یا راهنمای قانونی را از فهرست انتخاب کنید و دکمه‌ی «مقایسه» را بزنید.",
@@ -186,6 +192,8 @@
       colsEl.appendChild(buildColumn(first));
       colsEl.appendChild(buildColumn(second));
     }
+
+    updateShare(first, second);
 
     if (resultEl) {
       resultEl.hidden = false;
@@ -238,6 +246,103 @@
       if (key === "a" || key === "b") guess[key] = value;
     });
     return guess;
+  }
+
+  /* ---------- اشتراک‌گذاری کارت مقایسه ---------- */
+
+  function shareText(first, second) {
+    return (
+      "مقایسه‌ی دو ماده‌ی قانونی — دفتر وکالت خلیلی\n" +
+      clean(first.title) +
+      "\n" +
+      clean(second.title)
+    );
+  }
+
+  function updateShare(first, second) {
+    shareUrl = paramsUrl(first.url, second.url);
+    var text = shareText(first, second);
+
+    if (shareWa) {
+      shareWa.href = "https://wa.me/?text=" + encodeURIComponent(text + "\n" + shareUrl);
+    }
+    if (shareTg) {
+      shareTg.href =
+        "https://t.me/share/url?url=" + encodeURIComponent(shareUrl) + "&text=" + encodeURIComponent(text);
+    }
+    if (shareStatus) {
+      shareStatus.hidden = true;
+      shareStatus.textContent = "";
+    }
+  }
+
+  var shareMsgTimer = null;
+  var copyLabelTimer = null;
+  var copyLabel = shareCopy ? shareCopy.textContent : "کپی لینک مقایسه";
+
+  function showShareMessage(message) {
+    if (!shareStatus) return;
+    shareStatus.textContent = message || "";
+    shareStatus.hidden = !message;
+    if (shareMsgTimer) window.clearTimeout(shareMsgTimer);
+    shareMsgTimer = null;
+    if (message) {
+      shareMsgTimer = window.setTimeout(function () {
+        shareStatus.hidden = true;
+        shareStatus.textContent = "";
+        shareMsgTimer = null;
+      }, 4000);
+    }
+  }
+
+  function showCopied() {
+    showShareMessage("لینک مقایسه کپی شد.");
+    if (!shareCopy) return;
+    shareCopy.textContent = "لینک کپی شد";
+    shareCopy.classList.add("is-copied");
+    if (copyLabelTimer) window.clearTimeout(copyLabelTimer);
+    copyLabelTimer = window.setTimeout(function () {
+      shareCopy.textContent = copyLabel;
+      shareCopy.classList.remove("is-copied");
+      copyLabelTimer = null;
+    }, 3000);
+  }
+
+  function fallbackCopyText(text) {
+    var field = doc.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.top = "-1000px";
+    field.style.opacity = "0";
+    doc.body.appendChild(field);
+    field.select();
+    var ok = false;
+    try {
+      ok = doc.execCommand("copy");
+    } catch (error) {
+      ok = false;
+    }
+    doc.body.removeChild(field);
+    return ok;
+  }
+
+  if (shareCopy) {
+    shareCopy.addEventListener("click", function () {
+      if (!shareUrl) {
+        showShareMessage("برای کپی لینک، ابتدا دو ماده را مقایسه کنید.");
+        return;
+      }
+      function failed() {
+        if (fallbackCopyText(shareUrl)) showCopied();
+        else showShareMessage("کپی لینک ممکن نشد؛ نشانی را از نوار مرورگر کپی کنید.");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(showCopied, failed);
+      } else {
+        failed();
+      }
+    });
   }
 
   /* ---------- رویدادها و شروع ---------- */
