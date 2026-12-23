@@ -54,21 +54,172 @@
     var countEl = doc.querySelector("[data-gh-count]");
     var empty = doc.querySelector("[data-gh-empty]");
     var resets = [].slice.call(doc.querySelectorAll("[data-gh-reset]"));
+    var yearRadios = [].slice.call(doc.querySelectorAll('input[name="gh-year"]'));
+    var statusRadios = [].slice.call(doc.querySelectorAll('input[name="gh-status"]'));
+    var sortRadios = [].slice.call(doc.querySelectorAll('input[name="gh-sort"]'));
 
-    var entries = items.map(function (el) {
+    function numberAttr(el, name, fallback) {
+      var raw = el.getAttribute(name);
+      if (raw === null || raw === "") return fallback;
+      var value = Number(raw);
+      return isNaN(value) ? fallback : value;
+    }
+
+    var entries = items.map(function (el, index) {
       return {
         el: el,
+        index: index,
         cat: el.getAttribute("data-gh-cat") || "",
         site: el.getAttribute("data-gh-site") === "1",
+        year: el.getAttribute("data-gh-year") || "",
+        yearNum: numberAttr(el, "data-gh-year", 0),
+        status: el.getAttribute("data-gh-status") || "valid",
+        totalNum: numberAttr(el, "data-gh-total", -1),
+        postsNum: numberAttr(el, "data-gh-posts", 0),
         search: normalize(el.getAttribute("data-gh-search") || el.textContent || "")
       };
     });
     var groupEntries = groups.map(function (el) {
       return { el: el, cat: el.getAttribute("data-gh-cat") || "", visible: 0 };
     });
+    var gridEntries = [].slice.call(doc.querySelectorAll(".vk-gh-grid")).map(function (grid) {
+      return {
+        grid: grid,
+        items: entries.filter(function (entry) { return entry.el.parentNode === grid; })
+      };
+    }).filter(function (grid) { return grid.items.length > 0; });
+
+    /* ---------- ماده‌های قانونی: جستجو با همان کادر ---------- */
+
+    var hitBox = doc.querySelector("[data-gh-hits]");
+    var hitList = doc.querySelector("[data-gh-hit-list]");
+    var hitCount = doc.querySelector("[data-gh-hit-count]");
+    var hitEmpty = doc.querySelector("[data-gh-hit-empty]");
+    var hitMore = doc.querySelector("[data-gh-hit-more]");
+    var hitNext = doc.querySelector("[data-gh-hit-next]");
+    var MAX_HITS = 12;
+
+    var lawTitles = {};
+    var lawCats = {};
+    for (var m = 0; m < items.length; m += 1) {
+      var lawLink = items[m].querySelector(".vk-gh-card__title a");
+      if (!lawLink) continue;
+      var lawSlug = (lawLink.getAttribute("href") || "").replace(/^.*ghavanin\//, "").replace(/\.html$/, "");
+      if (!lawSlug) continue;
+      lawTitles[lawSlug] = (lawLink.textContent || "").trim();
+      lawCats[lawSlug] = items[m].getAttribute("data-gh-cat") || "";
+    }
+
+    var articleRaw = window.VK_GHAVANIN_ARTICLES || [];
+    var articleEntries = [];
+    for (var n = 0; n < articleRaw.length; n += 1) {
+      var row = articleRaw[n] || [];
+      if (!row[3]) continue;
+      var articleNumber = normalize(row[1] || "").replace(/[^0-9]/g, "");
+      articleEntries.push({
+        law: String(row[0] || ""),
+        article: String(row[1] || ""),
+        title: String(row[2] || ""),
+        slug: String(row[3] || ""),
+        number: articleNumber,
+        search: normalize(`${lawTitles[row[0]] || ""} ${row[1] || ""} ${row[2] || ""}`),
+      });
+    }
+
+    var hitMatches = [];
+    var hitShown = 0;
+
+    function buildHit(entry) {
+      var li = doc.createElement("li");
+      li.className = "vk-gh-hit";
+      var link = doc.createElement("a");
+      link.href = "ghanoon/" + entry.slug + ".html";
+      var law = doc.createElement("span");
+      law.className = "vk-gh-hit__law";
+      law.textContent = lawTitles[entry.law] || entry.law;
+      var num = doc.createElement("strong");
+      num.className = "vk-gh-hit__num";
+      num.textContent = entry.article;
+      var title = doc.createElement("span");
+      title.className = "vk-gh-hit__title";
+      title.textContent = entry.title;
+      link.appendChild(law);
+      link.appendChild(num);
+      link.appendChild(title);
+      li.appendChild(link);
+      return li;
+    }
+
+    function paintHits() {
+      if (!hitList) return;
+      while (hitList.firstChild) hitList.removeChild(hitList.firstChild);
+      var limit = Math.min(hitMatches.length, hitShown);
+      for (var i = 0; i < limit; i += 1) hitList.appendChild(buildHit(hitMatches[i]));
+      if (hitMore) hitMore.hidden = limit >= hitMatches.length;
+      if (hitEmpty) hitEmpty.hidden = !(hitMatches.length === 0 && normalize(input.value) !== "");
+    }
+
+    function setHits(list) {
+      hitMatches = list;
+      hitShown = Math.min(MAX_HITS, list.length);
+      if (hitBox) hitBox.hidden = normalize(input.value) === "";
+      if (hitCount) hitCount.textContent = faNum(list.length);
+      paintHits();
+    }
+
+    function articleMatches(entry, query) {
+      var tokens = query.split(" ").filter(Boolean);
+      for (var i = 0; i < tokens.length; i += 1) {
+        var token = tokens[i];
+        if (/^[0-9]+$/.test(token)) {
+          if (entry.number !== token) return false;
+        } else if (entry.search.indexOf(token) === -1) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    if (hitNext) {
+      hitNext.addEventListener("click", function () {
+        hitShown = Math.min(hitMatches.length, hitShown + MAX_HITS);
+        paintHits();
+      });
+    }
 
     var activeCat = "all";
     var onlySite = false;
+    var activeYear = "";
+    var activeStatus = "all";
+    var sortMode = "new";
+
+    function compareEntries(a, b) {
+      if (sortMode === "old") return a.yearNum - b.yearNum || a.index - b.index;
+      if (sortMode === "count") {
+        return (
+          b.totalNum - a.totalNum ||
+          b.postsNum - a.postsNum ||
+          b.yearNum - a.yearNum ||
+          a.index - b.index
+        );
+      }
+      return b.yearNum - a.yearNum || a.index - b.index;
+    }
+
+    function radioChecked(list, value) {
+      for (var i = 0; i < list.length; i += 1) list[i].checked = list[i].value === value;
+    }
+
+    function bindRadios(list, onChange) {
+      for (var i = 0; i < list.length; i += 1) {
+        list[i].addEventListener("change", function () {
+          if (!this.checked) return;
+          onChange(this.value);
+          apply();
+          updateUrl();
+        });
+      }
+    }
 
     function updateUrl() {
       if (!window.history || !window.history.replaceState) return;
@@ -78,8 +229,14 @@
       else params.delete("q");
       if (activeCat !== "all") params.set("cat", activeCat);
       else params.delete("cat");
+      if (activeYear) params.set("year", activeYear);
+      else params.delete("year");
+      if (activeStatus !== "all") params.set("status", activeStatus);
+      else params.delete("status");
       if (onlySite) params.set("site", "1");
       else params.delete("site");
+      if (sortMode !== "new") params.set("sort", sortMode);
+      else params.delete("sort");
       var query = params.toString();
       try {
         window.history.replaceState(null, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
@@ -97,6 +254,8 @@
         var entry = entries[j];
         var ok =
           (activeCat === "all" || entry.cat === activeCat) &&
+          (!activeYear || entry.year === activeYear) &&
+          (activeStatus === "all" || entry.status === activeStatus) &&
           (!onlySite || entry.site) &&
           matchesTokens(entry.search, query);
         entry.el.hidden = !ok;
@@ -114,8 +273,25 @@
       for (var h = 0; h < groupEntries.length; h += 1) {
         groupEntries[h].el.hidden = groupEntries[h].visible === 0;
       }
+
+      for (var k = 0; k < gridEntries.length; k += 1) {
+        var grid = gridEntries[k];
+        var sorted = grid.items.slice().sort(compareEntries);
+        for (var s = 0; s < sorted.length; s += 1) grid.grid.appendChild(sorted[s].el);
+      }
+
       if (countEl) countEl.textContent = faNum(shown);
       if (empty) empty.hidden = shown !== 0;
+
+      var hits = [];
+      if (query) {
+        for (var a = 0; a < articleEntries.length; a += 1) {
+          var art = articleEntries[a];
+          if (activeCat !== "all" && lawCats[art.law] !== activeCat) continue;
+          if (articleMatches(art, query)) hits.push(art);
+        }
+      }
+      setHits(hits);
     }
 
     function setCategory(cat) {
@@ -132,6 +308,16 @@
         updateUrl();
       });
     }
+
+    bindRadios(yearRadios, function (value) {
+      activeYear = value || "";
+    });
+    bindRadios(statusRadios, function (value) {
+      activeStatus = value || "all";
+    });
+    bindRadios(sortRadios, function (value) {
+      sortMode = value || "new";
+    });
 
     input.addEventListener("input", function () {
       apply();
@@ -160,6 +346,12 @@
         if (siteOnly) siteOnly.checked = false;
         onlySite = false;
         setCategory("all");
+        activeYear = "";
+        activeStatus = "all";
+        sortMode = "new";
+        radioChecked(yearRadios, "");
+        radioChecked(statusRadios, "all");
+        radioChecked(sortRadios, "new");
         apply();
         updateUrl();
         input.focus();
@@ -178,6 +370,24 @@
       siteOnly.checked = true;
       onlySite = true;
     }
+    var initialYear = initial.get("year") || "";
+    if (initialYear && yearRadios.some(function (radio) { return radio.value === initialYear; })) {
+      activeYear = initialYear;
+      radioChecked(yearRadios, initialYear);
+    } else {
+      activeYear = "";
+      radioChecked(yearRadios, "");
+    }
+    var initialStatus = initial.get("status") || "all";
+    if ((initialStatus === "valid" || initialStatus === "amended") && statusRadios.some(function (radio) { return radio.value === initialStatus; })) {
+      activeStatus = initialStatus;
+    } else {
+      activeStatus = "all";
+    }
+    radioChecked(statusRadios, activeStatus);
+    var initialSort = initial.get("sort") || "new";
+    sortMode = initialSort === "old" || initialSort === "count" ? initialSort : "new";
+    radioChecked(sortRadios, sortMode);
     setCategory(activeCat);
     apply();
   })();

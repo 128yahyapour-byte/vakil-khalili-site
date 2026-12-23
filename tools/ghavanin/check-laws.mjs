@@ -153,6 +153,24 @@ else {
   }
 }
 
+/* ---------- فهرست ماده‌های مرجع در جستجوی هاب ---------- */
+
+const articlesFile = path.join(ROOT, "assets", "js", "ghavanin-articles.js");
+if (!fs.existsSync(articlesFile)) fail("assets/js/ghavanin-articles.js وجود ندارد");
+else {
+  const js = fs.readFileSync(articlesFile, "utf8");
+  if (!js.includes("window.VK_GHAVANIN_ARTICLES")) fail("فهرست ماده‌های مرجع: داده در فایل نیست");
+  if (!js.includes("ghavanin/build-laws")) warn("فهرست ماده‌های مرجع: یادداشت سازنده در فایل نیست");
+}
+
+const hubSearchFile = path.join(ROOT, "ghavanin.html");
+if (fs.existsSync(hubSearchFile)) {
+  const html = fs.readFileSync(hubSearchFile, "utf8");
+  if (!html.includes("assets/js/ghavanin-articles.js")) fail("ghavanin.html: پیوند فهرست ماده‌های مرجع نیست");
+  if (!html.includes("data-gh-hits")) fail("ghavanin.html: بخش نتیجه‌ی جستجوی ماده‌ها نیست");
+  if (!html.includes("vk-filter__icon")) fail("ghavanin.html: نشان ذره‌بین در کادر جستجو نیست");
+}
+
 /* ---------- گزارش ---------- */
 
 console.log(`بررسی مرجع قوانین: ${CATALOG.length} قانون، ${pages.length} صفحه`);

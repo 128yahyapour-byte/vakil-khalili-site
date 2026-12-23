@@ -156,3 +156,169 @@ export const CATALOG = [
   { slug: "amr-be-maroof", title: "قانون حمایت از آمران به معروف و ناهیان از منکر", cat: "omoomi", year: "۱۳۹۴", amended: "", total: null, recent: false, summary: "حمایت از آمران به معروف و ناهیان از منکر، شرایط و حدود امر به معروف.", tags: "امر به معروف, نهی از منکر, حمایت, حقوق عمومی" },
   { slug: "barname-haftom", title: "قانون برنامه پنج‌ساله هفتم پیشرفت جمهوری اسلامی ایران", cat: "omoomi", year: "۱۴۰۳", amended: "", total: null, recent: true, summary: "برنامه‌ی توسعه‌ی پنج‌ساله‌ی هفتم؛ اهداف، احکام و تکالیف دستگاه‌ها.", tags: "برنامه هفتم, برنامه توسعه, پیشرفت, احکام برنامه" },
 ];
+
+
+
+/**
+ * راهنمای صفحه‌های مرتبط هر قانون
+ * ---------------------------------------------------------------
+ * «راهنماهای مرتبط همان دسته» و «ماشین‌حساب‌های مناسب همان قانون» در صفحه‌ی هر قانون
+ * به‌صورت خودکار از همین فهرست‌ها ساخته می‌شوند. برای تغییر پیشنهادها فقط همین بخش را
+ * ویرایش کنید؛ اگر برای دسته یا قانونی مورد مناسبی نباشد، صفحه پیام روشن نشان می‌دهد.
+ *
+ * - GUIDE_PAGES: نامک فایل راهنما در ریشه‌ی سایت → عنوان و توضیح یک‌خطی.
+ * - CALCULATORS: کلید ماشین‌حساب → عنوان، توضیح و نشانی لنگر در mashinhesab.html.
+ * - GUIDE_SUGGESTIONS: دسته‌ی قانون → فهرست نامک راهنماهای همان دسته.
+ * - CALCULATOR_SUGGESTIONS: دسته‌ی قانون → فهرست کلید ماشین‌حساب‌های مناسب همان دسته.
+ * - LAW_SUGGESTIONS: تنظیم دقیق یک قانون خاص (guides و/یا calculators) که بر پیش‌فرض دسته مقدّم است.
+ */
+
+export const GUIDE_PAGES = {
+  "vakil-khanevadeh-mashhad.html": {
+    title: "وکیل خانواده در مشهد",
+    note: "طلاق توافقی و یک‌طرفه، مهریه، نفقه، حضانت و ملاقات فرزند.",
+  },
+  "vakil-keifari-mashhad.html": {
+    title: "وکیل کیفری در مشهد",
+    note: "دفاع در چک و سفته، کلاهبرداری، خیانت در امانت، ضرب و جرح و حوادث رانندگی.",
+  },
+  "vakil-hoghoghi-mashhad.html": {
+    title: "وکیل حقوقی در مشهد",
+    note: "مطالبه وجه، فسخ و ابطال قرارداد، مطالبه خسارت و دعاوی قراردادها.",
+  },
+  "vakil-melki-mashhad.html": {
+    title: "وکیل ملکی و ثبتی در مشهد",
+    note: "الزام به تنظیم سند، خلع ید و تخلیه، مشارکت در ساخت، رهن و اجاره و دعاوی ثبتی.",
+  },
+  "vakil-ers-mashhad.html": {
+    title: "وکیل ارث و وصیت در مشهد",
+    note: "گواهی حصر وراثت، تقسیم ترکه، وصیت، مالیات بر ارث و اختلاف میان ورثه.",
+  },
+  "vakil-kar-mashhad.html": {
+    title: "وکیل کار و تأمین اجتماعی در مشهد",
+    note: "قرارداد کار و اخراج، سنوات و دستمزد، بیمه و حوادث کار و مرجع و مهلت شکایت.",
+  },
+  "vakil-tejarat-mashhad.html": {
+    title: "وکیل تجاری و شرکت‌ها در مشهد",
+    note: "ثبت و تغییرات شرکت، چک و سفته، قرارداد تجاری، دعاوی شرکا و ورشکستگی.",
+  },
+  "vakil-ejra-mashhad.html": {
+    title: "وکیل اجرای احکام در مشهد",
+    note: "صدور اجراییه و توقیف اموال، جلب محکوم‌علیه، ممنوع‌الخروجی و مزایده.",
+  },
+  "vakil-edari-mashhad.html": {
+    title: "وکیل اداری و دیوان عدالت اداری در مشهد",
+    note: "شکایت از ادارات و شهرداری، آرای هیئت‌های اداری و استخدامی و دیوان عدالت.",
+  },
+  "vakil-maliyat-mashhad.html": {
+    title: "وکیل مالیاتی در مشهد",
+    note: "برگه‌ی تشخیص و اعتراض، مالیات بر ارزش افزوده و درآمد و هیئت حل اختلاف مالیاتی.",
+  },
+  "vakil-tajdidnazar-mashhad.html": {
+    title: "وکیل واخواهی، تجدیدنظر و فرجام در مشهد",
+    note: "واخواهی از رأی غیابی، مهلت تجدیدنظر، فرجام‌خواهی و اعاده‌ی دادرسی.",
+  },
+  "vakil-behtar-mashhad.html": {
+    title: "راهنمای انتخاب وکیل در مشهد",
+    note: "معیارهای انتخاب وکیل، پرسش‌های پیش از سپردن وکالت و نشانه‌های هشدار.",
+  },
+  "vakil-khan-mashhad.html": {
+    title: "وکیل خانم در مشهد",
+    note: "انتخاب وکیل زن در مشهد؛ تجربه در خانواده، طلاق، مهریه و حضانت.",
+  },
+};
+
+export const CALCULATORS = {
+  mehrieh: {
+    title: "ماشین‌حساب مهریه به نرخ روز",
+    note: "ارزش امروز مهریه بر پایه‌ی شاخص سالانه‌ی بانک مرکزی و تبصره ماده ۱۰۸۲.",
+    href: "mashinhesab.html#mehrieh",
+  },
+  ers: {
+    title: "ماشین‌حساب سهم‌الارث",
+    note: "سهم هر وارث از ترکه بر پایه‌ی فروض قانون مدنی و عول و رد.",
+    href: "mashinhesab.html#ers",
+  },
+  khesarat: {
+    title: "ماشین‌حساب خسارت تأخیر تأدیه",
+    note: "اصل دین، خسارت و جمع کل از سررسید تا پرداخت بر پایه‌ی ماده ۵۲۲.",
+    href: "mashinhesab.html#khesarat",
+  },
+  aqsat: {
+    title: "ماشین‌حساب اقساط محکوم‌به",
+    note: "جدول قسط‌بندی محکوم‌به با شماره، سررسید و مبلغ هر قسط.",
+    href: "mashinhesab.html#aqsat",
+  },
+  diyah: {
+    title: "ماشین‌حساب دیه",
+    note: "دیه‌ی عمد، شبه عمد و خطای محض با تغلیظ ماه حرام.",
+    href: "mashinhesab.html#diyah",
+  },
+  fees: {
+    title: "ماشین‌حساب هزینه‌ی دادرسی",
+    note: "هزینه‌ی دادرسی، تمبر و ریز هزینه‌ی مرحله‌ی رسیدگی.",
+    href: "mashinhesab.html#fees",
+  },
+  mohlat: {
+    title: "ماشین‌حساب مهلت‌های قانونی",
+    note: "آخرین روز تجدیدنظرخواهی، فرجام‌خواهی و اعاده‌ی دادرسی.",
+    href: "mashinhesab.html#mohlat",
+  },
+};
+
+/** راهنماهای مرتبط بر پایه‌ی دسته‌ی قانون (نامک فایل راهنماها). */
+export const GUIDE_SUGGESTIONS = {
+  madani: ["vakil-hoghoghi-mashhad.html"],
+  khanevadeh: ["vakil-khanevadeh-mashhad.html"],
+  keifari: ["vakil-keifari-mashhad.html"],
+  dadsari: ["vakil-tajdidnazar-mashhad.html", "vakil-ejra-mashhad.html"],
+  tejarat: ["vakil-tejarat-mashhad.html"],
+  kar: ["vakil-kar-mashhad.html"],
+  melki: ["vakil-melki-mashhad.html"],
+  mali: ["vakil-maliyat-mashhad.html"],
+  edari: ["vakil-edari-mashhad.html"],
+};
+
+/** ماشین‌حساب‌های مناسب بر پایه‌ی دسته‌ی قانون (کلید CALCULATORS). */
+export const CALCULATOR_SUGGESTIONS = {
+  dadsari: ["fees", "mohlat"],
+  edari: ["fees", "mohlat"],
+  mali: ["mohlat"],
+  melki: ["fees"],
+};
+
+/** تنظیم دقیق برای یک قانون خاص؛ بر پیش‌فرض دسته مقدّم است. */
+export const LAW_SUGGESTIONS = {
+  qm: {
+    guides: ["vakil-hoghoghi-mashhad.html", "vakil-ers-mashhad.html"],
+    calculators: ["mehrieh", "ers", "khesarat"],
+  },
+  "omoor-hasbi": {
+    guides: ["vakil-ers-mashhad.html"],
+    calculators: ["ers"],
+  },
+  qhk: {
+    calculators: ["mehrieh", "fees"],
+  },
+  qma: {
+    calculators: ["diyah"],
+  },
+  qaadm: {
+    calculators: ["fees", "mohlat", "khesarat"],
+  },
+  qads: {
+    calculators: ["fees", "mohlat", "diyah"],
+  },
+  "ejra-ahkam-madani": {
+    calculators: ["aqsat", "fees", "mohlat"],
+  },
+  qnm: {
+    calculators: ["aqsat", "fees"],
+  },
+  qtj: {
+    calculators: ["khesarat", "fees"],
+  },
+  qchk: {
+    calculators: ["khesarat", "fees"],
+  },
+};
