@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * تولید مطلب روزانه‌ی ماده‌های قانونی سایت vakilkhalili.ir
- * برای هر ۳ ماده‌ی بعدیِ صف، یک صفحه‌ی HTML با ساختار سایت + کارت فهرست + نقشه‌ی سایت ساخته می‌شود.
+ * برای هر ماده‌ی بعدیِ صف، یک صفحه‌ی HTML با ساختار سایت + کارت فهرست + نقشه‌ی سایت ساخته می‌شود.
  * تصویر هر مطلب جداگانه با render-image.py ساخته می‌شود.
  * اجرا:  FREEMODEL_API_KEY=... node tools/daily-posts/generate.mjs
  */
@@ -21,7 +21,9 @@ const SITE = "https://vakilkhalili.ir";
 const API_BASE = process.env.FREEMODEL_BASE_URL || "https://freemodel.in/v1";
 const MODEL = process.env.FREEMODEL_MODEL || "deepseek-v4.1-flash-1017";
 const FALLBACK_MODEL = process.env.FREEMODEL_FALLBACK_MODEL || "claude-haiku-5.5";
-const COUNT = Number(process.env.POSTS_PER_DAY || 3);
+/** تعداد ماده‌های این اجرا: «all» یعنی همه‌ی صف (بدون سقف روزانه)؛ پیش‌فرض همه. */
+const COUNT_RAW = String(process.env.POSTS_PER_DAY ?? "all").trim().toLowerCase();
+const COUNT = COUNT_RAW === "all" ? Number.MAX_SAFE_INTEGER : Number(COUNT_RAW || 0);
 const MIN_QUEUE = Number(process.env.MIN_QUEUE_REMAINING || 6);
 const REFILL_COUNT = Number(process.env.QUEUE_REFILL || 12);
 /** اندازه‌ی هدف صف؛ با این متغیر صف تا همین تعداد ماده پر می‌شود (۰ = خاموش). */
@@ -118,10 +120,10 @@ function curlPost(url, body) {
     "curl",
     [
       "-sS",
-      "-m",
-      "150",
       "--connect-timeout",
-      "20",
+      "15",
+      "-m",
+      "90",
       "-X",
       "POST",
       "-H",
@@ -152,8 +154,8 @@ async function callModel(model, messages, jsonMode) {
   if (jsonMode) body.response_format = { type: "json_object" };
   const useCurl = process.env.FREEMODEL_USE_CURL === "1";
   let lastError = new Error("FreeModel: پاسخ نیامد");
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    if (attempt) await sleep(4000 * attempt);
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (attempt) await sleep(5000);
     let status = 0;
     let text = "";
     let rawError = null;
@@ -438,13 +440,13 @@ async function refillQueue(taken) {
 
   let rounds = 0;
   let stall = 0;
-  while (remaining() < target && rounds < 120 && stall < 5) {
+  while (remaining() < target && rounds < 120 && stall < 3) {
     rounds += 1;
     const before = remaining();
     const added = await refillRound(pairs, slugs, existing);
     if (added < 0) {
       stall += 1;
-      await sleep(12000);
+      await sleep(8000);
       continue;
     }
     if (remaining() > before) {

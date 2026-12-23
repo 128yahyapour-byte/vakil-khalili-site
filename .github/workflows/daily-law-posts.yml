@@ -1,8 +1,7 @@
 name: مطلب روزانه ماده‌های قانونی
 
-# ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی): نگهداری روزانه (تصویرهای جامانده، بازبینی صف خالی).
-# تولید مطلب در اجرای زمان‌بندی‌شده خاموش است تا کلید رایگان FreeModel نسوزد؛
-# تولید فقط با Run workflow و ورودی count انجام می‌شود (مثلاً count=3 برای ریتم روزانه).
+# ساعت ۰۹:۳۰ تهران (۰۵:۳۰ یو‌تی‌سی): تولید و انتشار همه‌ی ماده‌های صف (بدون سقف روزانه).
+# هر اجرا همه‌ی آیتم‌های صف را که منتشر نشده‌اند می‌سازد؛ صف هم خودکار از مدل پر می‌شود.
 # میزبانی فقط GitHub Pages است: هر push روی main، دامنه vakilkhalili.ir را خودکار به‌روز می‌کند.
 # اجرای دستی: تب Actions همین workflow → Run workflow
 on:
@@ -11,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       count:
-        description: "تعداد ماده‌های این اجرا (پیش‌فرض ۳؛ برای مصرف کامل صف عدد بزرگ بده، مثلاً ۲۳)"
+        description: "تعداد ماده‌های این اجرا (پیش‌فرض all = همه‌ی صف)"
         required: false
-        default: "3"
+        default: "all"
 
 permissions:
   contents: write
@@ -35,8 +34,15 @@ jobs:
       - name: تولید مطلب‌ها با FreeModel
         env:
           FREEMODEL_API_KEY: ${{ secrets.FREEMODEL_API_KEY }}
-          # اجرای زمان‌بندی‌شده تولید نمی‌کند (کلید نسوزد)؛ برای تولید، Run workflow با count
-          POSTS_PER_DAY: ${{ inputs.count || 0 }}
+          FREEMODEL_MODEL: "deepseek-v4.1-flash-1017"
+          FREEMODEL_FALLBACK_MODEL: "claude-haiku-5.5"
+          FREEMODEL_USE_CURL: "1"
+          NODE_OPTIONS: "--dns-result-order=ipv4first"
+          # بدون سقف روزانه: پیش‌فرض همه‌ی صف؛ صف هم تا ۴۰۰ ماده پر می‌شود
+          POSTS_PER_DAY: ${{ inputs.count || 'all' }}
+          QUEUE_TARGET: "400"
+          QUEUE_REFILL: "30"
+          MIN_QUEUE_REMAINING: "24"
         run: node tools/daily-posts/generate.mjs
 
       - uses: actions/setup-python@v5
@@ -54,7 +60,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ghanoon ghanoon-archive.html articles.html assets/js/search-index.js sitemap.xml rss.xml vakil-*.html tools/daily-posts
           if [ -d assets/img/ghanoon ]; then git add assets/img/ghanoon; fi
-          git commit -m "مطلب روزانه ماده‌های قانونی: سه ماده با تصویر" || echo "nothing to commit"
+          git commit -m "مطلب‌های تازه‌ی ماده‌های قانونی" || echo "nothing to commit"
           git pull --rebase origin main || true
           git push
 
