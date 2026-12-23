@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * بررسی سلامت سایت: لینک‌های شکسته، تگ‌های لازم سئو، اسکیمای JSON-LD نامعتبر،
- * تصویرهای og:image، هماهنگی sitemap.xml با فایل‌ها، نشانه‌های articles.html،
- * سلب‌مسئولیت صفحه‌های ماده‌ها، سلامت JSONهای خط تولید.
+ * بررسی سلامت سایت: لینک‌های شکسته، تگ‌های لازم سئو، اسکیمای JSON-LD و نوع‌های ساختاری،
+ * لینک‌های target="_blank" بدون rel="noopener"، تصویرهای og:image، هماهنگی sitemap.xml با فایل‌ها،
+ * نشانه‌های articles.html، سلب‌مسئولیت صفحه‌های ماده‌ها، سلامت JSONهای خط تولید.
  *
  * خروج با کد ۱ فقط وقتی ایراد بازدارنده (error) باشد؛ هشدارها کد خروج را عوض نمی‌کنند.
  * اجرا:  node tools/agent/check-site.mjs
@@ -150,6 +150,156 @@ function remember(map, value, file, label) {
   else warn(`${rel(file)}: ${label} تکراری با ${previous}`);
 }
 
+/* صفحات راهنما و صفحه‌های کلیدی که باید اسکیمای مشخص داشته باشند */
+const GUIDE_PAGES = new Set([
+  "vakil-behtar-mashhad.html",
+  "vakil-edari-mashhad.html",
+  "vakil-ejra-mashhad.html",
+  "vakil-ers-mashhad.html",
+  "vakil-hoghoghi-mashhad.html",
+  "vakil-kar-mashhad.html",
+  "vakil-keifari-mashhad.html",
+  "vakil-khan-mashhad.html",
+  "vakil-khanevadeh-mashhad.html",
+  "vakil-maliyat-mashhad.html",
+  "vakil-melki-mashhad.html",
+  "vakil-tajdidnazar-mashhad.html",
+  "vakil-tejarat-mashhad.html",
+  "masir-parvande.html",
+  "shoro.html",
+  "arzyabi-parvande.html",
+  "tarafe-vekalat.html",
+  "vajename.html",
+  "dadkhast-saz.html",
+]);
+
+const FAQ_GUIDES = new Set([
+  "vakil-behtar-mashhad.html",
+  "vakil-edari-mashhad.html",
+  "vakil-ejra-mashhad.html",
+  "vakil-ers-mashhad.html",
+  "vakil-hoghoghi-mashhad.html",
+  "vakil-kar-mashhad.html",
+  "vakil-keifari-mashhad.html",
+  "vakil-khan-mashhad.html",
+  "vakil-khanevadeh-mashhad.html",
+  "vakil-maliyat-mashhad.html",
+  "vakil-melki-mashhad.html",
+  "vakil-tajdidnazar-mashhad.html",
+  "vakil-tejarat-mashhad.html",
+  "masir-parvande.html",
+  "shoro.html",
+  "arzyabi-parvande.html",
+  "tarafe-vekalat.html",
+  "vajename.html",
+  "dadkhast-saz.html",
+]);
+
+const faDate = (iso) =>
+  new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", dateStyle: "long" }).format(
+    new Date(`${iso}T09:00:00+03:30`),
+  );
+
+function collectSchema(html) {
+  const types = new Set();
+  const modified = new Set();
+  const ratings = [];
+  let found = false;
+
+  const walk = (value) => {
+    if (Array.isArray(value)) {
+      for (const item of value) walk(item);
+      return;
+    }
+    if (!value || typeof value !== "object") return;
+    const type = value["@type"];
+    if (typeof type === "string") types.add(type);
+    else if (Array.isArray(type)) {
+      for (const item of type) if (typeof item === "string") types.add(item);
+    }
+    if (typeof value.dateModified === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.dateModified)) {
+      modified.add(value.dateModified);
+    }
+    if (value.aggregateRating && typeof value.aggregateRating === "object") {
+      ratings.push(value.aggregateRating);
+    }
+    for (const child of Object.values(value)) walk(child);
+  };
+
+  for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try {
+      const data = JSON.parse(m[1]);
+      found = true;
+      walk(data);
+    } catch {
+      /* خطای JSON در جای دیگری گزارش می‌شود */
+    }
+  }
+  return { types, modified, ratings, found };
+}
+
+function checkBlankTargets(html, file) {
+  for (const m of html.matchAll(/<a\b[^>]*\btarget=["']_blank["'][^>]*>/gi)) {
+    const relAttr = (m[0].match(/\brel=["']([^"']*)["']/i) || [])[1] || "";
+    if (!/\bnoopener\b/i.test(relAttr)) {
+      fail('لینک target="_blank" بدون rel="noopener" است.', file);
+    }
+  }
+}
+
+function checkSchema(html, file, schema) {
+  const name = path.basename(file);
+
+  if (schema.ratings.length) {
+    for (const rating of schema.ratings) {
+      if (!rating.ratingValue || !(rating.reviewCount || rating.ratingCount)) {
+        fail("aggregateRating بدون داده‌ی واقعی ثبت شده است؛ ratingValue و reviewCount/ratingCount لازم است.", file);
+      }
+    }
+  } else if (schema.types.has("AggregateRating")) {
+    fail("aggregateRating بدون داده‌ی واقعی ثبت شده است؛ ratingValue و reviewCount/ratingCount لازم است.", file);
+  }
+
+  if (GUIDE_PAGES.has(name)) {
+    if (!schema.types.has("Article") && !schema.types.has("HowTo")) {
+      fail("اسکیمای Article یا HowTo روی صفحه‌ی راهنما نیست.", file);
+    }
+    if (!schema.types.has("BreadcrumbList")) fail("اسکیمای BreadcrumbList روی صفحه‌ی راهنما نیست.", file);
+    if (!schema.types.has("LegalService")) fail("اسکیمای LegalService روی صفحه‌ی راهنما نیست.", file);
+    if (!schema.types.has("Person")) fail("اسکیمای Person روی صفحه‌ی راهنما نیست.", file);
+  }
+  if (FAQ_GUIDES.has(name) && !schema.types.has("FAQPage")) {
+    fail("اسکیمای FAQPage روی صفحه‌ی راهنما نیست.", file);
+  }
+  if (name === "index.html") {
+    if (!schema.types.has("WebSite")) fail("اسکیمای WebSite در صفحه‌ی اصلی نیست.", file);
+    if (!schema.types.has("SearchAction")) fail("اسکیمای SearchAction در صفحه‌ی اصلی نیست.", file);
+  }
+  if (name === "tarafe-vekalat.html" && !schema.types.has("Service")) {
+    fail("اسکیمای Service در صفحه‌ی تعرفه وکالت نیست.", file);
+  }
+  if (name === "samaneha.html" && !schema.types.has("ItemList")) {
+    fail("اسکیمای ItemList در صفحه‌ی سامانه‌ها نیست.", file);
+  }
+  if (name === "about.html" && (!schema.types.has("AboutPage") || !schema.types.has("Person"))) {
+    fail("اسکیمای AboutPage و Person در صفحه‌ی درباره‌ما کامل نیست.", file);
+  }
+
+  // تاریخ «آخرین بازبینی» دیده‌شده باید با dateModified اسکیما یکی باشد
+  if (schema.modified.size && /vk-verified/.test(html)) {
+    const match = decodeHtml(html).match(/آخرین بازبینی:\s*([^<—\n]+)/);
+    if (!match) {
+      warn(`${rel(file)}: تاریخ «آخرین بازبینی» در متن دیده‌شده پیدا نشد.`);
+    } else {
+      const expected = [...schema.modified].map((iso) => faDate(iso));
+      const actual = match[1].trim();
+      if (!expected.includes(actual)) {
+        fail(`تاریخ «آخرین بازبینی» (${actual}) با dateModified (${expected.join("، ")}) نمی‌خواند.`, file);
+      }
+    }
+  }
+}
+
 function checkPage(file) {
   const html = fs.readFileSync(file, "utf8");
   const isArticle = rel(file).startsWith(`ghanoon${path.sep}`);
@@ -182,6 +332,10 @@ function checkPage(file) {
       fail(`اسکیمای JSON-LD نامعتبر است: ${err.message}`, file);
     }
   }
+
+  const schema = collectSchema(html);
+  if (schema.found) checkSchema(html, file, schema);
+  checkBlankTargets(html, file);
 
   // متن صفحه در کد HTML رمزگذاری شده (data-x)؛ برای بررسی، اول روشن میشود
   if (isArticle && !/جایگزین مشاوره/.test(decodeHtml(html))) {

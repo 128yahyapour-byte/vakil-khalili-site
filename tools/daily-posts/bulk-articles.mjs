@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * ساخت یک‌جای ۱۸۸۶ مطلب ماده‌ی قانونی تازه (بدون مدل و بدون سرویس) — تا صفحه‌های ghanoon به ۲۰۰۰ برسند.
- * ۲۸۶ ردیف اول در همین فایل و ۱۶۰۰ ردیف تازه در bulk-extra-1..9.mjs؛
+ * ساخت یک‌جای مطلب‌های ماده‌ی قانونی تازه (بدون مدل و بدون سرویس) — صفحه‌های ghanoon را از ۲۰۰۰ فراتر می‌برد.
+ * ۲۸۶ ردیف اول در همین فایل و ۳۶۰۰ ردیف تازه در bulk-extra-1..19.mjs؛
+ * ماده‌های کلیدی قانون‌های تازه‌ی مرجع قوانین هم از key-articles.mjs می‌آیند.
  * برای هر ردیف [کد قانون، شماره‌ی ماده، موضوع، دسته] یک JSON مطلب با همان قالب سایت
  * در tools/daily-posts/posts/<slug>.json ساخته می‌شود؛ review و import-posts صفحه‌ها، فهرست‌ها،
  * نقشه‌ی سایت و داده‌ی مقایسه را از روی همین JSONها می‌سازند.
@@ -20,34 +21,23 @@ import { EXTRA_6 } from "./bulk-extra-6.mjs";
 import { EXTRA_7 } from "./bulk-extra-7.mjs";
 import { EXTRA_8 } from "./bulk-extra-8.mjs";
 import { EXTRA_9 } from "./bulk-extra-9.mjs";
-import { CAT_OF } from "./bulk-laws.mjs";
+import { EXTRA_10 } from "./bulk-extra-10.mjs";
+import { EXTRA_11 } from "./bulk-extra-11.mjs";
+import { EXTRA_12 } from "./bulk-extra-12.mjs";
+import { EXTRA_13 } from "./bulk-extra-13.mjs";
+import { EXTRA_14 } from "./bulk-extra-14.mjs";
+import { EXTRA_15 } from "./bulk-extra-15.mjs";
+import { EXTRA_16 } from "./bulk-extra-16.mjs";
+import { EXTRA_17 } from "./bulk-extra-17.mjs";
+import { EXTRA_18 } from "./bulk-extra-18.mjs";
+import { EXTRA_19 } from "./bulk-extra-19.mjs";
+import { KEY_ARTICLES } from "./key-articles.mjs";
+import { LAWS, CAT_OF, articleName } from "./bulk-laws.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const POSTS = path.join(DIR, "posts");
 const ROOT = path.resolve(DIR, "..", "..");
 const GHANOON = path.join(ROOT, "ghanoon");
-
-const LAWS = {
-  qm: "قانون مدنی",
-  qma: "قانون مجازات اسلامی (کتاب تعزیرات)",
-  qaadm: "قانون آیین دادرسی مدنی",
-  qads: "قانون آیین دادرسی کیفری",
-  qtj: "قانون تجارت",
-  qkar: "قانون کار",
-  qtamin: "قانون تأمین اجتماعی",
-  qth: "قانون ثبت اسناد و املاک",
-  qrm: "قانون روابط موجر و مستأجر ۱۳۷۶",
-  qchk: "قانون صدور چک",
-  qcy: "قانون جرایم رایانه‌ای",
-  qhk: "قانون حمایت خانواده",
-  qsh: "قانون شهرداری",
-  qmal: "قانون مالیات‌های مستقیم",
-  qpf: "قانون پیش‌فروش ساختمان",
-  qap: "قانون تملک آپارتمان‌ها",
-  qef: "قانون افراز و فروش املاک مشاع",
-  qnm: "قانون نحوه اجرای محکومیت‌های مالی",
-  qmav: "قانون مالیات بر ارزش افزوده",
-};
 
 const CAT_LABEL = {
   khanevadeh: "خانواده",
@@ -346,7 +336,7 @@ const ITEMS = [
   ["qmav", 2, "مودیان مالیات بر ارزش افزوده", "hoghoghi"],
 ];
 
-/* ۱۶۰۰ ردیف تازه (بخش‌های ۱ تا ۹) با دسته‌ی پیش‌فرض هر قانون */
+/* ۳۶۰۰ ردیف تازه (بخش‌های ۱ تا ۱۹) با دسته‌ی پیش‌فرض هر قانون */
 for (const [code, num, topic] of [
   ...EXTRA_1,
   ...EXTRA_2,
@@ -357,23 +347,37 @@ for (const [code, num, topic] of [
   ...EXTRA_7,
   ...EXTRA_8,
   ...EXTRA_9,
+  ...EXTRA_10,
+  ...EXTRA_11,
+  ...EXTRA_12,
+  ...EXTRA_13,
+  ...EXTRA_14,
+  ...EXTRA_15,
+  ...EXTRA_16,
+  ...EXTRA_17,
+  ...EXTRA_18,
+  ...EXTRA_19,
 ]) {
   ITEMS.push([code, num, topic, CAT_OF[code] || "hoghoghi"]);
 }
 
-const faDigits = (value) => String(value).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+/* ماده‌ی کلیدی قانون‌های تازه‌ی مرجع قوانین که هنوز صفحه‌ی ghanoon ندارند */
+for (const [code, num, topic] of KEY_ARTICLES) {
+  ITEMS.push([code, num, topic, CAT_OF[code] || "hoghoghi"]);
+}
 
 function postOf(code, num, topic, category) {
   const law = LAWS[code];
-  const article = `ماده ${faDigits(num)}`;
+  const article = articleName(code, num);
+  const thisArticle = code === "asasi" ? "این اصل" : "این ماده";
   const cat = CAT_LABEL[category] || CAT_LABEL.hoghoghi;
   const slug = `${code}-${num}`;
   return {
     slug,
     title: topic,
-    metaDescription: `${article} ${law} درباره ${topic}؛ مفاد، شرایط و نکته‌های عملی این ماده را به زبان ساده بخوانید.`,
+    metaDescription: `${article} ${law} درباره ${topic}؛ مفاد، شرایط و نکته‌های عملی ${thisArticle} را به زبان ساده بخوانید.`,
     keywords: `${article} ${law}, ${topic}, وکیل مشهد, وکیل زن مشهد, وکیل خانم مشهد, وکیل هاله خلیلی, وکیل خلیلی مشهد, ${cat}`,
-    articleText: `مفاد ${article} ${law} درباره ${topic} است. این ماده شرایط و آثار این موضوع را در چارچوب ${law} روشن می‌کند و برای استناد در پرونده باید متن قانون و نظر مرجع قضایی با هم بررسی شود.`,
+    articleText: `مفاد ${article} ${law} درباره ${topic} است. ${thisArticle} شرایط و آثار این موضوع را در چارچوب ${law} روشن می‌کند و برای استناد در پرونده باید متن قانون و نظر مرجع قضایی با هم بررسی شود.`,
     simple: [
       `${article} ${law} به موضوع ${topic} پرداخته است. متن قانون را با دقت بخوانید و آن را با مدارک پرونده‌ی خود بسنجید.`,
       `در عمل، برای استفاده از این ماده باید شرایط و مستندات مربوط به ${topic} را آماده کنید. ارزیابی پرونده پیش از اقدام، از اشتباه جلوگیری می‌کند.`,
@@ -389,7 +393,7 @@ function postOf(code, num, topic, category) {
     faq: [
       {
         q: `${article} ${law} درباره‌ی چیست؟`,
-        a: `این ماده درباره‌ی ${topic} است و شرایط و آثار آن را در چارچوب ${law} بیان می‌کند.`,
+        a: `${thisArticle} درباره‌ی ${topic} است و شرایط و آثار آن را در چارچوب ${law} بیان می‌کند.`,
       },
       {
         q: `برای استفاده از ${article} چه مدارکی لازم است؟`,

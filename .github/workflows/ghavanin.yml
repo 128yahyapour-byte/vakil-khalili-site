@@ -20,7 +20,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ghavanin
+  group: law-reference
   cancel-in-progress: false
 
 jobs:

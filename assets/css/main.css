@@ -1423,6 +1423,18 @@ h4 {
   max-width: 40em;
 }
 
+.vk-video {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  margin-top: var(--vk-space-2);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+  background: var(--vk-ink);
+  box-shadow: var(--vk-shadow-sm);
+}
+
 .vk-sign {
   display: grid;
   gap: 2px;
@@ -1739,6 +1751,19 @@ h4 {
   display: flex;
   flex-wrap: wrap;
   gap: var(--vk-space-1);
+}
+
+.vk-cta .vk-contact__note {
+  color: var(--vk-text-inverse-muted);
+}
+
+.vk-cta .vk-contact__note a {
+  color: var(--vk-gold-300);
+}
+
+.vk-cta .vk-contact__note a:hover,
+.vk-cta .vk-contact__note a:focus-visible {
+  color: var(--vk-text-inverse);
 }
 
 /* ---------- ۱۷. تماس ---------- */

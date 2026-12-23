@@ -13,6 +13,7 @@ import { renderPage, updateArticlesIndex, isoDate } from "./generate.mjs";
 import { updateRelated } from "./related.mjs";
 import { stripVkHtml } from "../obfuscate/codec.mjs";
 import { obfuscatePages } from "../obfuscate/encode.mjs";
+import { updateServiceDesk } from "./service-desk.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
@@ -260,6 +261,7 @@ ${pageText}
   writeJson(PUBLISHED_FILE, published);
   writeJson(REPORT_FILE, { at: new Date().toISOString(), items: report });
   const fixedCount = report.filter((r) => r.fixed).length;
+  updateServiceDesk();
   if (fixedCount) updateRelated();
   obfuscatePages();
   console.log(`بازبینی ${PASSES} پاسه تمام شد: ${fixedCount} مطلب اصلاح شد.`);

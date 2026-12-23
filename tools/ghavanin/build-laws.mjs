@@ -13,7 +13,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { CATEGORIES, CATALOG } from "./laws-data.mjs";
+import {
+  CATEGORIES,
+  CATALOG,
+  GUIDE_PAGES,
+  CALCULATORS,
+  GUIDE_SUGGESTIONS,
+  CALCULATOR_SUGGESTIONS,
+  LAW_SUGGESTIONS,
+} from "./laws-data.mjs";
 import { LAWS, toEnDigits } from "../daily-posts/bulk-laws.mjs";
 import { updateSearchIndex } from "../daily-posts/search-index.mjs";
 
@@ -84,8 +92,10 @@ const ghanoonPages = fs.existsSync(PAGES_DIR)
 const CATEGORY_MAP = new Map(CATEGORIES.map((category) => [category.id, category]));
 const laws = CATALOG.map((entry, index) => {
   const category = CATEGORY_MAP.get(entry.cat) || CATEGORIES[0];
-  const matchLaw = entry.matchLaw || (entry.site ? LAWS[entry.site] : "") || "";
+  const matchLaw = entry.matchLaw || (entry.site ? LAWS[entry.site] : "") || entry.title;
   const posts = matchLaw ? postsByLaw.get(matchLaw) || [] : [];
+  const yearEn = String(toEnDigits(entry.year || "")).replace(/\D/g, "");
+  const amended = String(entry.amended || "").trim();
   return {
     ...entry,
     index,
@@ -95,6 +105,10 @@ const laws = CATALOG.map((entry, index) => {
     posts,
     href: `ghavanin/${entry.slug}.html`,
     canonical: `${SITE}/ghavanin/${entry.slug}.html`,
+    yearEn,
+    yearNum: Number(yearEn) || 0,
+    status: amended ? "amended" : "valid",
+    totalNum: typeof entry.total === "number" ? entry.total : -1,
   };
 });
 const usedLaws = new Set(laws.map((law) => law.matchLaw).filter(Boolean));
@@ -113,6 +127,29 @@ const lawsWithSite = laws.filter((law) => law.posts.length > 0).length;
 const totalArticlesOnSite = laws.reduce((sum, law) => sum + law.posts.length, 0);
 const categoryCounts = new Map(CATEGORIES.map((category) => [category.id, 0]));
 for (const law of laws) categoryCounts.set(law.cat, (categoryCounts.get(law.cat) || 0) + 1);
+
+/* فیلترهای پیشرفته: سال تصب، وضعیت، دارای ماده در سایت و مرتب‌سازی */
+const filterYears = (() => {
+  const counts = new Map();
+  for (const law of laws) {
+    if (!law.yearEn) continue;
+    counts.set(law.yearEn, (counts.get(law.yearEn) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([en, count]) => ({ en, label: faNum(en), count }))
+    .sort((a, b) => Number(b.en) - Number(a.en));
+})();
+const validCount = laws.filter((law) => law.status === "valid").length;
+const amendedCount = laws.filter((law) => law.status === "amended").length;
+const countOrder = [...laws].sort(
+  (a, b) =>
+    b.totalNum - a.totalNum ||
+    b.posts.length - a.posts.length ||
+    b.yearNum - a.yearNum ||
+    a.index - b.index,
+);
+const countRanks = new Map(countOrder.map((law, rank) => [law.href, rank]));
+for (const law of laws) law.countRank = countRanks.get(law.href) || 0;
 
 const SHORT_LABELS = {
   qm: "قانون مدنی",
@@ -215,7 +252,7 @@ const faqSchema = (id, questions) => ({
   })),
 });
 
-const pageHead = ({ prefix, title, description, keywords, canonical, graph }) => `<head>
+const pageHead = ({ prefix, title, description, keywords, canonical, graph, extra = "" }) => `<head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)}</title>
@@ -247,13 +284,14 @@ const pageHead = ({ prefix, title, description, keywords, canonical, graph }) =>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="${prefix}assets/css/main.css">
   <link rel="stylesheet" href="${prefix}assets/css/ghavanin.css">
+${extra}
   <script type="application/ld+json">
 ${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2)}
   </script>
 </head>`;
 
-const footScripts = (prefix) => `  <script src="${prefix}assets/js/main.js"></script>
-  <script src="${prefix}assets/js/ghavanin.js"></script>
+const footScripts = (prefix, extra = "") => `  <script src="${prefix}assets/js/main.js"></script>
+${extra}  <script src="${prefix}assets/js/ghavanin.js"></script>
 </body>
 </html>`;
 
@@ -353,6 +391,44 @@ function buildHub() {
     ),
   ].join("\n            ");
 
+  const yearOptions = [
+    `<span class="vk-gh-opt"><input class="vk-gh-radio" type="radio" name="gh-year" id="gh-year-all" value="" checked><label class="vk-chip" for="gh-year-all">همه‌ی سال‌ها</label></span>`,
+    ...filterYears.map(
+      (year) =>
+        `<span class="vk-gh-opt"><input class="vk-gh-radio" type="radio" name="gh-year" id="gh-year-${year.en}" value="${year.en}"><label class="vk-chip" for="gh-year-${year.en}">${year.label}<span class="vk-chip__num">${faNum(year.count)}</span></label></span>`,
+    ),
+  ].join("\n            ");
+
+  const statusOptions = [
+    `<span class="vk-gh-opt"><input class="vk-gh-radio" type="radio" name="gh-status" id="gh-status-all" value="all" checked><label class="vk-chip" for="gh-status-all">همه</label></span>`,
+    `<span class="vk-gh-opt"><input class="vk-gh-radio" type="radio" name="gh-status" id="gh-status-valid" value="valid"><label class="vk-chip" for="gh-status-valid">معتبر<span class="vk-chip__num">${faNum(validCount)}</span></label></span>`,
+    `<span class="vk-gh-opt"><input class="vk-gh-radio" type="radio" name="gh-status" id="gh-status-amended" value="amended"><label class="vk-chip" for="gh-status-amended">اصلاح‌شده<span class="vk-chip__num">${faNum(amendedCount)}</span></label></span>`,
+  ].join("\n            ");
+
+  const sortOptions = [
+    `<span class="vk-gh-opt"><input class="vk-gh-radio" type="radio" name="gh-sort" id="gh-sort-new" value="new" checked><label class="vk-chip" for="gh-sort-new">تازه‌ترین</label></span>`,
+    `<span class="vk-gh-opt"><input class="vk-gh-radio" type="radio" name="gh-sort" id="gh-sort-old" value="old"><label class="vk-chip" for="gh-sort-old">قدیمی‌ترین</label></span>`,
+    `<span class="vk-gh-opt"><input class="vk-gh-radio" type="radio" name="gh-sort" id="gh-sort-count" value="count"><label class="vk-chip" for="gh-sort-count">بیشترین ماده</label></span>`,
+  ].join("\n            ");
+
+  /* فیلتر بدون جاوااسکریپت با :has برای مرورگرهایی که آن را پشتیبانی می‌کنند */
+  const advCss = [
+    ...filterYears.flatMap((year) => [
+      `body:has(#gh-year-${year.en}:checked) [data-gh-item]:not([data-gh-year="${year.en}"]) { display: none; }`,
+      `body:has(#gh-year-${year.en}:checked) [data-gh-group]:not(:has([data-gh-item][data-gh-year="${year.en}"])) { display: none; }`,
+    ]),
+    `body:has(#gh-status-valid:checked) [data-gh-item]:not([data-gh-status="valid"]) { display: none; }`,
+    `body:has(#gh-status-valid:checked) [data-gh-group]:not(:has([data-gh-item][data-gh-status="valid"])) { display: none; }`,
+    `body:has(#gh-status-amended:checked) [data-gh-item]:not([data-gh-status="amended"]) { display: none; }`,
+    `body:has(#gh-status-amended:checked) [data-gh-group]:not(:has([data-gh-item][data-gh-status="amended"])) { display: none; }`,
+    `body:has(#gh-site-only:checked) [data-gh-item][data-gh-site="0"] { display: none; }`,
+    `body:has(#gh-site-only:checked) [data-gh-group]:not(:has([data-gh-item][data-gh-site="1"])) { display: none; }`,
+    `body:has(#gh-sort-new:checked) .vk-gh-grid > [data-gh-item] { order: var(--gh-new, 0); }`,
+    `body:has(#gh-sort-old:checked) .vk-gh-grid > [data-gh-item] { order: var(--gh-old, 0); }`,
+    `body:has(#gh-sort-count:checked) .vk-gh-grid > [data-gh-item] { order: var(--gh-count, 0); }`,
+  ].join("\n");
+  const advStyle = `  <style id="ghavanin-adv-css">\n${advCss}\n  </style>`;
+
   const recentCards = recentLaws
     .map(
       (law) => `<li class="vk-gh-recent__item">
@@ -394,7 +470,7 @@ ${groupLaws.map((law) => lawCardHtml(law, "")).join("\n")}
 
   const html = `<!DOCTYPE html>
 <html lang="fa" dir="rtl">
-${pageHead({ prefix: "", title, description, keywords, canonical, graph })}
+${pageHead({ prefix: "", title, description, keywords, canonical, graph, extra: advStyle })}
 <body id="top">
 
 <a class="vk-skip" href="#content">پرش به محتوا</a>
@@ -459,26 +535,62 @@ ${headerHtml("", "reference")}
         <div class="vk-gh-search__head">
           <p class="vk-eyebrow">جستجو و دسته‌بندی</p>
           <h2 id="gh-search-title">قانون مورد نظر را پیدا کنید</h2>
-          <p>نام قانون، موضوع یا کلیدواژه را بنویسید یا از دسته‌ها استفاده کنید؛ همه‌چیز در همان صفحه فیلتر می‌شود.</p>
+          <p>نام قانون، شماره‌ی ماده یا موضوع را بنویسید؛ هم قانون‌ها و هم ماده‌های موجود در سایت همان‌جا پیدا و فیلتر می‌شوند.</p>
         </div>
         <div class="vk-filter__bar">
           <label class="vk-filter__search" for="ghavanin-search">
-            <span class="vk-filter__label">جستجوی قانون یا موضوع</span>
-            <input class="vk-filter__input" id="ghavanin-search" type="search" placeholder="مثلاً چک، ارث، مالیات، شهرداری…" autocomplete="off" spellcheck="false" aria-describedby="ghavanin-status">
+            <span class="vk-filter__label">جستجوی قانون، ماده یا موضوع</span>
+            <span class="vk-filter__field">
+              <svg class="vk-filter__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input class="vk-filter__input" id="ghavanin-search" type="search" placeholder="مثلاً چک، ارث، ماده ۵۶ قانون مدنی…" autocomplete="off" spellcheck="false" aria-describedby="ghavanin-status">
+            </span>
           </label>
           <div class="vk-filter__chips" role="group" aria-label="دسته‌بندی قوانین">
             ${catChips}
           </div>
           <div class="vk-gh-search__tools">
             <label class="vk-gh-switch">
-              <input type="checkbox" data-gh-site-only>
-              <span>فقط قوانین دارای ماده در سایت</span>
+              <input type="checkbox" id="gh-site-only" data-gh-site-only>
+              <span>دارای ماده در سایت</span>
             </label>
             <button class="vk-chip" type="button" data-gh-reset>پاک‌کردن فیلترها</button>
+          </div>
+          <div class="vk-gh-adv" aria-labelledby="gh-adv-title">
+            <p class="vk-gh-adv__title" id="gh-adv-title">جستجوی پیشرفته</p>
+            <div class="vk-gh-adv__row" role="group" aria-labelledby="gh-adv-year-label">
+              <span class="vk-gh-adv__label" id="gh-adv-year-label">سال تصویب</span>
+              <div class="vk-gh-adv__chips vk-gh-adv__chips--years">
+            ${yearOptions}
+              </div>
+            </div>
+            <div class="vk-gh-adv__row" role="group" aria-labelledby="gh-adv-status-label">
+              <span class="vk-gh-adv__label" id="gh-adv-status-label">وضعیت قانون</span>
+              <div class="vk-gh-adv__chips">
+            ${statusOptions}
+              </div>
+            </div>
+            <div class="vk-gh-adv__row" role="group" aria-labelledby="gh-adv-sort-label">
+              <span class="vk-gh-adv__label" id="gh-adv-sort-label">مرتب‌سازی</span>
+              <div class="vk-gh-adv__chips">
+            ${sortOptions}
+              </div>
+            </div>
           </div>
           <p class="vk-filter__status" id="ghavanin-status" role="status" aria-live="polite">
             <strong data-gh-count>${faNum(laws.length)}</strong> قانون نمایش داده می‌شود.
           </p>
+        </div>
+        <div class="vk-gh-hits" data-gh-hits hidden>
+          <div class="vk-gh-hits__head">
+            <p class="vk-eyebrow">ماده‌های قانونی</p>
+            <p class="vk-gh-hits__status" role="status" aria-live="polite"><strong data-gh-hit-count>۰</strong> ماده در سایت پیدا شد.</p>
+          </div>
+          <ul class="vk-gh-hits__list" data-gh-hit-list></ul>
+          <p class="vk-gh-hits__empty" data-gh-hit-empty hidden>ماده‌ای با این عبارت پیدا نشد؛ شماره‌ی ماده را به شکل «ماده ۵۶» بنویسید یا موضوع آن را جستجو کنید.</p>
+          <div class="vk-gh-hits__more" data-gh-hit-more hidden>
+            <button class="vk-chip" type="button" data-gh-hit-next>نمایش ماده‌های بیشتر</button>
+          </div>
+          <p class="vk-gh-hits__note">فقط ماده‌هایی که در سایت توضیح دارند پیدا می‌شوند؛ <a class="vk-link" href="articles.html">همه‌ی ماده‌های سایت</a> در بخش مقالات قانونی آمده است.</p>
         </div>
       </div>
     </div>
@@ -592,12 +704,13 @@ ${faqHtml}
 
 ${footerHtml("")}
 
-${footScripts("")}`;
+${footScripts("", `  <script src="assets/js/ghavanin-articles.js"></script>\n`)}`;
   return html;
 }
 
 function lawCardHtml(law, prefix) {
-  return `        <li class="vk-gh-card" data-gh-item data-gh-cat="${esc(law.cat)}" data-gh-site="${law.posts.length ? "1" : "0"}" data-gh-search="${esc(`${law.title} ${law.summary} ${law.tags} ${law.year} ${law.amended} ${law.catLabel}`)}">
+  const sortStyle = `--gh-new:${-law.yearNum};--gh-old:${law.yearNum};--gh-count:${law.countRank || 0}`;
+  return `        <li class="vk-gh-card" data-gh-item data-gh-cat="${esc(law.cat)}" data-gh-site="${law.posts.length ? "1" : "0"}" data-gh-year="${esc(law.yearEn || "")}" data-gh-status="${esc(law.status || "valid")}" data-gh-total="${law.totalNum ?? -1}" data-gh-posts="${law.posts.length}" data-gh-search="${esc(`${law.title} ${law.summary} ${law.tags} ${law.year} ${law.amended} ${law.catLabel}`)}" style="${sortStyle}">
           <div class="vk-gh-card__top">
             <span class="vk-gh-card__cat">${esc(law.catLabel)}</span>
             ${law.recent ? '<span class="vk-gh-badge vk-gh-badge--new">تازه / اصلاح مهم</span>' : ""}
@@ -615,6 +728,132 @@ function lawCardHtml(law, prefix) {
             <a class="vk-gh-ext" href="${OFFICIAL[0].href}" target="_blank" rel="noopener">متن رسمی ↗</a>
           </div>
         </li>`;
+}
+
+/* ---------- پرونده‌ی مرتبط هر قانون: راهنماها و ماشین‌حساب‌ها ---------- */
+
+const mashinhesabIds = (() => {
+  try {
+    const file = path.join(ROOT, "mashinhesab.html");
+    const html = fs.readFileSync(file, "utf8");
+    return new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]));
+  } catch {
+    return new Set();
+  }
+})();
+
+const isGuideFile = (slug) =>
+  typeof slug === "string" &&
+  /^vakil-[a-z0-9-]+\.html$/.test(slug) &&
+  fs.existsSync(path.join(ROOT, slug));
+
+const isCalculator = (key) => {
+  const item = CALCULATORS[key];
+  if (!item || typeof item.href !== "string") return false;
+  const parts = item.href.split("#");
+  return parts[0] === "mashinhesab.html" && !!parts[1] && mashinhesabIds.has(parts[1]);
+};
+
+/** انتخاب خودکار راهنماها و ماشین‌حساب‌های مرتبط از فهرست laws-data.mjs */
+function relatedSuggestions(law) {
+  const override = LAW_SUGGESTIONS[law.slug] || {};
+  const guideList = Array.isArray(override.guides)
+    ? override.guides
+    : GUIDE_SUGGESTIONS[law.cat] || [];
+  const calculatorList = Array.isArray(override.calculators)
+    ? override.calculators
+    : CALCULATOR_SUGGESTIONS[law.cat] || [];
+
+  const guides = [...new Set(guideList)].filter(isGuideFile).map((slug) => {
+    const meta = GUIDE_PAGES[slug] || {};
+    return {
+      slug,
+      title: String(meta.title || slug),
+      note: String(meta.note || ""),
+    };
+  });
+
+  const calculators = [...new Set(calculatorList)].filter(isCalculator).map((key) => {
+    const item = CALCULATORS[key];
+    return {
+      key,
+      title: String(item.title || key),
+      note: String(item.note || ""),
+      href: String(item.href),
+    };
+  });
+
+  return { guides, calculators };
+}
+
+function lawLinksHtml(law) {
+  const { guides, calculators } = relatedSuggestions(law);
+
+  const guideItems = guides
+    .map(
+      (guide) => `            <li class="vk-gh-rel__item">
+              <a href="../${esc(guide.slug)}">
+                <strong>${esc(guide.title)}</strong>
+                ${guide.note ? `<span>${esc(guide.note)}</span>` : ""}
+              </a>
+            </li>`,
+    )
+    .join("\n");
+
+  const calculatorItems = calculators
+    .map(
+      (calculator) => `            <li class="vk-gh-rel__item">
+              <a href="../${esc(calculator.href)}">
+                <strong>${esc(calculator.title)}</strong>
+                ${calculator.note ? `<span>${esc(calculator.note)}</span>` : ""}
+              </a>
+            </li>`,
+    )
+    .join("\n");
+
+  const guideEmpty = `          <p class="vk-gh-rel__empty">
+            <strong>راهنمای مرتبطی برای دسته‌ی «${esc(law.catLabel)}» ثبت نشده است.</strong>
+            <span>هر وقت راهنمای تازه‌ای برای این دسته منتشر شود، به‌صورت خودکار همین‌جا پیشنهاد می‌شود؛ می‌توانید از فهرست راهنماها یا تماس با دفتر کمک بگیرید.</span>
+          </p>`;
+
+  const calculatorEmpty = `          <p class="vk-gh-rel__empty">
+            <strong>ماشین‌حساب مناسبی برای ${esc(law.title)} تعیین نشده است.</strong>
+            <span>فهرست ماشین‌حساب‌های حقوقی دفتر را ببینید یا برای بررسی پرونده با دفتر تماس بگیرید.</span>
+          </p>`;
+
+  return `  <section class="vk-gh-section" id="law-related-guides" aria-labelledby="gh-law-related-guides-title">
+    <div class="vk-wrap">
+      <div class="vk-head vk-reveal">
+        <p class="vk-eyebrow">پرونده‌ی مرتبط این قانون</p>
+        <h2 id="gh-law-related-guides-title">راهنماها و ماشین‌حساب‌های مرتبط</h2>
+        <p>این پیشنهادها به‌صورت خودکار بر پایه‌ی دسته‌ی همین قانون و فهرست تنظیم‌شده در داده‌ی مرجع ساخته می‌شوند؛ هرکدام به صفحه‌ی خودش می‌رود.</p>
+      </div>
+      <div class="vk-gh-rel">
+        <div class="vk-gh-rel__block">
+          <h3>راهنماهای مرتبط دسته‌ی «${esc(law.catLabel)}»</h3>
+          ${
+            guideItems
+              ? `<ul class="vk-gh-rel__list">\n${guideItems}\n          </ul>`
+              : guideEmpty
+          }
+        </div>
+        <div class="vk-gh-rel__block">
+          <h3>ماشین‌حساب‌های مناسب ${esc(law.title)}</h3>
+          ${
+            calculatorItems
+              ? `<ul class="vk-gh-rel__list">\n${calculatorItems}\n          </ul>`
+              : calculatorEmpty
+          }
+        </div>
+      </div>
+      <p class="vk-contact__note" style="margin-top:16px">
+        اگر مورد مناسب پرونده‌ی خود را پیدا نکردید،
+        <a href="../mashinhesab.html">همه‌ی ماشین‌حساب‌ها</a> ·
+        <a href="../articles.html">راهنماهای حقوقی</a> ·
+        <a href="tel:${PHONE}">تماس با دفتر</a>
+      </p>
+    </div>
+  </section>`;
 }
 
 /* ---------- صفحه‌ی هر قانون ---------- */
@@ -690,7 +929,10 @@ function buildLawPage(law) {
       <div class="vk-gh-lawfilter">
         <label class="vk-filter__search" for="law-articles-search">
           <span class="vk-filter__label">جستجو در ماده‌های این قانون</span>
-          <input class="vk-filter__input" id="law-articles-search" type="search" placeholder="شماره‌ی ماده یا موضوع (مثلاً ۵۶، وقف، خیار…)" autocomplete="off" spellcheck="false" data-law-search>
+          <span class="vk-filter__field">
+            <svg class="vk-filter__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input class="vk-filter__input" id="law-articles-search" type="search" placeholder="شماره‌ی ماده یا موضوع (مثلاً ۵۶، وقف، خیار…)" autocomplete="off" spellcheck="false" data-law-search>
+          </span>
         </label>
         <p class="vk-filter__status" role="status" aria-live="polite"><strong data-law-count>${faNum(law.posts.length)}</strong> ماده نمایش داده می‌شود.</p>
       </div>
@@ -855,6 +1097,8 @@ ${headerHtml(prefix, "")}
 
   ${relatedHtml}
 
+  ${lawLinksHtml(law)}
+
   <section class="vk-gh-section vk-gh-section--sand" id="faq" aria-labelledby="gh-law-faq-title">
     <div class="vk-wrap vk-gh-faq">
       <div class="vk-head vk-reveal">
@@ -892,6 +1136,25 @@ ${footScripts(prefix)}`;
   return html;
 }
 
+/* ---------- فهرست ماده‌های سایت برای جستجوی مرجع ---------- */
+
+function writeArticlesIndex() {
+  const rows = [];
+  for (const law of laws) {
+    for (const post of law.posts) {
+      rows.push([law.slug, post.article, post.topic || post.title || post.article, post.slug]);
+    }
+  }
+  const file = path.join(ROOT, "assets", "js", "ghavanin-articles.js");
+  const js = `/* فهرست ماده‌های قانونی سایت برای جستجوی «مرجع قوانین کشور» — خودکار با build-laws ساخته می‌شود.
+   ساختار هر ردیف: [نامک قانون، شماره‌ی ماده، موضوع ماده، نامک صفحه‌ی ماده]
+   اجرا: node tools/ghavanin/build-laws.mjs */
+window.VK_GHAVANIN_ARTICLES = ${JSON.stringify(rows)};
+`;
+  fs.writeFileSync(file, js);
+  return rows.length;
+}
+
 /* ---------- نوشتن صفحه‌ها ---------- */
 
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -905,6 +1168,9 @@ for (const law of laws) {
   written.push(`ghavanin/${law.slug}.html`);
 }
 console.log(`✔ مرجع قوانین: ${faNum(laws.length)} قانون در ${faNum(written.length)} صفحه ساخته شد.`);
+
+const articlesIndexed = writeArticlesIndex();
+console.log(`✔ فهرست ماده‌های مرجع: ${faNum(articlesIndexed)} ماده برای جستجوی صفحه‌ی مرجع.`);
 
 /* ---------- sitemap.xml ---------- */
 
