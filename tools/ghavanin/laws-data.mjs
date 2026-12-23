@@ -322,3 +322,140 @@ export const LAW_SUGGESTIONS = {
     calculators: ["khesarat", "fees"],
   },
 };
+
+/**
+ * تاریخچه‌ی اصلاحات هر قانون
+ * ---------------------------------------------------------------
+ * خط زمانی «تاریخچه‌ی تصویب و اصلاحات» در صفحه‌ی هر قانون از همین داده ساخته می‌شود.
+ * کلید هر مدخل نامک قانون در CATALOG است و هر رویداد این شکل را دارد:
+ *   { date: سال شمسی، title: عنوان کوتاه، note: توضیح یک‌خطی، source: نشانی منبع رسمی }
+ * برای قانونی که رویدادی در این فهرست ندارد، خط زمانی از «سال تصویب» و «آخرین اصلاح»
+ * همان مدخل در CATALOG ساخته می‌شود تا هیچ قانونی بی‌خط زمانی نماند.
+ */
+export const LAW_SOURCES = {
+  qavanin: "https://qavanin.ir/",
+  majlis: "https://rc.majlis.ir/fa/law",
+};
+
+export const LAW_HISTORY = {
+  asasi: [
+    { date: "۱۳۵۸", title: "تصویب قانون اساسی", note: "قانون اساسی جمهوری اسلامی ایران در سال ۱۳۵۸ تصویب شد و مبنای نظام حقوقی کشور قرار گرفت.", source: LAW_SOURCES.majlis },
+    { date: "۱۳۶۸", title: "بازنگری قانون اساسی", note: "قانون اساسی در سال ۱۳۶۸ بازنگری شد؛ متن روز و اصلاحات آن را از منبع رسمی بررسی کنید.", source: LAW_SOURCES.qavanin },
+  ],
+  qm: [
+    { date: "۱۳۰۷", title: "تصویب قانون مدنی", note: "قانون مدنی در سال ۱۳۰۷ تصویب شد و امروز پایه‌ی روابط خصوصی اشخاص و مرجع اصلی عقود و تعهدات است.", source: LAW_SOURCES.majlis },
+  ],
+  qma: [
+    { date: "۱۳۹۲", title: "تصویب قانون مجازات اسلامی", note: "قانون مجازات اسلامی در سال ۱۳۹۲ جایگزین قانون پیشین شد.", source: LAW_SOURCES.majlis },
+    { date: "۱۳۹۹", title: "اصلاح با قانون کاهش مجازات حبس تعزیری", note: "در سال ۱۳۹۹ تعدادی از مقررات این قانون از جمله مجازات‌های حبس تعزیری اصلاح شد.", source: LAW_SOURCES.qavanin },
+  ],
+  qcy: [
+    { date: "۱۳۸۸", title: "تصویب قانون جرایم رایانه‌ای", note: "قانون جرایم رایانه‌ای در سال ۱۳۸۸ تصویب شد و جرایم علیه داده‌ها و سامانه‌ها را سامان داد.", source: LAW_SOURCES.majlis },
+  ],
+  qaadm: [
+    { date: "۱۳۷۹", title: "تصویب قانون آیین دادرسی مدنی", note: "قانون آیین دادرسی مدنی در سال ۱۳۷۹ تصویب شد و قواعد صلاحیت، دادرسی و تجدیدنظر در امور مدنی را تعیین می‌کند.", source: LAW_SOURCES.majlis },
+  ],
+  qads: [
+    { date: "۱۳۹۲", title: "تصویب قانون آیین دادرسی کیفری", note: "قانون آیین دادرسی کیفری در سال ۱۳۹۲ تصویب شد و جایگزین قانون پیشین شد.", source: LAW_SOURCES.majlis },
+    { date: "۱۳۹۴", title: "اصلاح قانون", note: "قانون در سال ۱۳۹۴ اصلاح شد؛ متن روز را از منبع رسمی بررسی کنید.", source: LAW_SOURCES.qavanin },
+  ],
+  qtj: [
+    { date: "۱۳۱۱", title: "تصویب قانون تجارت", note: "قانون تجارت در سال ۱۳۱۱ تصویب شد و چهره‌ی اصلی حقوق تجارت ایران را ساخته است.", source: LAW_SOURCES.majlis },
+    { date: "۱۳۴۷", title: "اصلاح قانون تجارت", note: "قانون تجارت در سال ۱۳۴۷ اصلاح شد؛ آخرین اصلاحات ثبت‌شده در این فهرست آمده است.", source: LAW_SOURCES.qavanin },
+  ],
+  qchk: [
+    { date: "۱۳۵۵", title: "تصویب قانون صدور چک", note: "قانون صدور چک در سال ۱۳۵۵ تصویب شد و قواعد چک بلامحل و مسئولیت صادرکننده را تعیین می‌کند.", source: LAW_SOURCES.majlis },
+    { date: "۱۳۹۷", title: "اصلاحیه‌ی قانون صدور چک", note: "قانون صدور چک در سال ۱۳۹۷ اصلاح شد؛ متن روز را از منبع رسمی بررسی کنید.", source: LAW_SOURCES.qavanin },
+  ],
+  qmal: [
+    { date: "۱۳۶۶", title: "تصویب قانون مالیات‌های مستقیم", note: "قانون مالیات‌های مستقیم در سال ۱۳۶۶ تصویب شد.", source: LAW_SOURCES.majlis },
+    { date: "۱۳۹۴", title: "اصلاح قانون مالیات‌های مستقیم", note: "قانون در سال ۱۳۹۴ اصلاح شد؛ ارقام و مقررات روز را از منبع رسمی بررسی کنید.", source: LAW_SOURCES.qavanin },
+  ],
+  qkar: [
+    { date: "۱۳۶۹", title: "تصویب قانون کار", note: "قانون کار در سال ۱۳۶۹ تصویب شد و روابط کارگر و کارفرما را سامان داد.", source: LAW_SOURCES.majlis },
+  ],
+  qmav: [
+    { date: "۱۴۰۰", title: "تصویب قانون مالیات بر ارزش افزوده", note: "قانون مالیات بر ارزش افزوده در سال ۱۴۰۰ تصویب شد و جایگزین قانون پیشین شد.", source: LAW_SOURCES.majlis },
+  ],
+  "divan-edalat": [
+    { date: "۱۳۹۲", title: "تصویب قانون تشکیلات و آیین دادرسی دیوان عدالت اداری", note: "این قانون در سال ۱۳۹۲ تصویب شد و صلاحیت و آیین دادرسی دیوان را تعیین می‌کند.", source: LAW_SOURCES.majlis },
+    { date: "۱۴۰۲", title: "اصلاح قانون", note: "قانون در سال ۱۴۰۲ اصلاح شد؛ متن روز را از منبع رسمی بررسی کنید.", source: LAW_SOURCES.qavanin },
+  ],
+  pulshoyi: [
+    { date: "۱۳۸۶", title: "تصویب قانون مبارزه با پولشویی", note: "قانون مبارزه با پولشویی در سال ۱۳۸۶ تصویب شد.", source: LAW_SOURCES.majlis },
+    { date: "۱۳۹۷", title: "اصلاح قانون مبارزه با پولشویی", note: "قانون در سال ۱۳۹۷ اصلاح شد؛ تکالیف اشخاص مشمول را از منبع رسمی بررسی کنید.", source: LAW_SOURCES.qavanin },
+  ],
+  "mavade-mokhader": [
+    { date: "۱۳۶۷", title: "تصویب قانون مبارزه با مواد مخدر", note: "قانون مبارزه با مواد مخدر در سال ۱۳۶۷ تصویب شد.", source: LAW_SOURCES.majlis },
+    { date: "۱۳۸۹", title: "اصلاح قانون مبارزه با مواد مخدر", note: "قانون در سال ۱۳۸۹ اصلاح شد و مجازات‌های آن تغییر کرد.", source: LAW_SOURCES.qavanin },
+  ],
+  matbooat: [
+    { date: "۱۳۶۴", title: "تصویب قانون مطبوعات", note: "قانون مطبوعات در سال ۱۳۶۴ تصویب شد.", source: LAW_SOURCES.majlis },
+    { date: "۱۳۷۹", title: "اصلاح قانون مطبوعات", note: "قانون مطبوعات در سال ۱۳۷۹ اصلاح شد؛ متن روز را از منبع رسمی بررسی کنید.", source: LAW_SOURCES.qavanin },
+  ],
+  qhk: [
+    { date: "۱۳۹۱", title: "تصویب قانون حمایت خانواده", note: "قانون حمایت خانواده در سال ۱۳۹۱ تصویب شد و دادگاه خانواده و دعاوی خانوادگی را سامان داد.", source: LAW_SOURCES.majlis },
+  ],
+  qth: [
+    { date: "۱۳۱۰", title: "تصویب قانون ثبت اسناد و املاک", note: "قانون ثبت اسناد و املاک در سال ۱۳۱۰ تصویب شد و نظام ثبت رسمی املاک و اسناد را پایه گذاشت.", source: LAW_SOURCES.majlis },
+  ],
+  qnm: [
+    { date: "۱۳۹۴", title: "تصویب قانون نحوه اجرای محکومیت‌های مالی", note: "قانون نحوه اجرای محکومیت‌های مالی در سال ۱۳۹۴ تصویب شد و جایگزین قانون پیشین شد.", source: LAW_SOURCES.majlis },
+  ],
+  qpf: [
+    { date: "۱۳۸۹", title: "تصویب قانون پیش‌فروش ساختمان", note: "قانون پیش‌فروش ساختمان در سال ۱۳۸۹ تصویب شد و قرارداد پیش‌فروش و تعهدات سازنده و خریدار را تعیین کرد.", source: LAW_SOURCES.majlis },
+  ],
+  qsh: [
+    { date: "۱۳۳۴", title: "تصویب قانون شهرداری", note: "قانون شهرداری در سال ۱۳۳۴ تصویب شد و وظایف و اختیارات شهرداری‌ها را تعیین می‌کند.", source: LAW_SOURCES.majlis },
+  ],
+};
+
+/** برچسب منبع رسمی برای نمایش در خط زمانی */
+export function lawSourceLabel(url) {
+  const value = String(url || "");
+  if (value.includes("rc.majlis.ir")) return "مرکز پژوهش‌های مجلس";
+  if (value.includes("qavanin.ir")) return "سامانه ملی قوانین و مقررات";
+  return "منبع رسمی";
+}
+
+/** خط زمانی هر قانون: رویدادهای LAW_HISTORY، و در نبود آن از سال تصویب و آخرین اصلاح CATALOG */
+export function lawTimeline(entry) {
+  const custom = LAW_HISTORY[entry.slug];
+  if (Array.isArray(custom) && custom.length) {
+    return custom.map((item) => ({ ...item, source: item.source || LAW_SOURCES.majlis }));
+  }
+  const events = [];
+  if (entry.year) {
+    events.push({
+      date: entry.year,
+      title: "تصویب قانون",
+      note: `سال تصویب ثبت‌شده در فهرست مرجع: ${entry.year}.`,
+      source: LAW_SOURCES.majlis,
+    });
+  }
+  if (entry.amended) {
+    events.push({
+      date: entry.amended,
+      title: "آخرین اصلاح شناخته‌شده",
+      note: `آخرین اصلاح ثبت‌شده در فهرست مرجع: ${entry.amended}؛ متن روز را از مرجع رسمی بررسی کنید.`,
+      source: LAW_SOURCES.qavanin,
+    });
+  }
+  return events;
+}
+
+/** نشان وضعیت اعتبار و آخرین تغییر کنار کارت قانون در هاب */
+export function lawValidity(entry) {
+  if (entry.amended) {
+    return {
+      status: "amended",
+      label: "اصلاح‌شده",
+      change: `آخرین تغییر: ${entry.amended}`,
+    };
+  }
+  return {
+    status: "valid",
+    label: "معتبر",
+    change: "بدون اصلاح ثبت‌شده",
+  };
+}
