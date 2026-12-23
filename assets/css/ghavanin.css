@@ -1240,3 +1240,140 @@
     transform: none;
   }
 }
+
+
+
+/* ---------- تاریخچه‌ی تصویب و اصلاحات هر قانون ---------- */
+
+.vk-gh-card__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.vk-gh-card__change {
+  font-size: 0.72rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-gh-card .vk-gh-badge--status {
+  padding: 3px 10px;
+  font-size: 0.7rem;
+}
+
+.vk-gh-badge--valid {
+  color: var(--vk-accent-strong);
+  background: color-mix(in srgb, var(--vk-accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--vk-accent) 35%, transparent);
+}
+
+.vk-gh-badge--amended {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-400), var(--vk-gold-500));
+  border-color: var(--vk-gold-600);
+}
+
+.vk-gh-timeline {
+  position: relative;
+  display: grid;
+  gap: var(--vk-space-2);
+  margin: 0 0 var(--vk-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.vk-gh-timeline::before {
+  content: "";
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 9px;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--vk-accent), transparent);
+}
+
+.vk-gh-timeline__item {
+  position: relative;
+  padding: 14px 18px;
+  padding-inline-start: 34px;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+}
+
+.vk-gh-timeline__dot {
+  position: absolute;
+  inset-inline-start: 4px;
+  top: 20px;
+  width: 12px;
+  height: 12px;
+  background: var(--vk-gold-500);
+  border: 2px solid var(--vk-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--vk-accent) 40%, transparent);
+}
+
+.vk-gh-timeline__date {
+  margin: 0 0 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+}
+
+.vk-gh-timeline__title {
+  margin: 0 0 6px;
+  font-family: var(--vk-font-display);
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
+  line-height: 1.8;
+  color: var(--vk-text);
+}
+
+.vk-gh-timeline__note {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  line-height: 1.95;
+  color: var(--vk-text-muted);
+}
+
+.vk-gh-timeline__source {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vk-gh-timeline__source:hover,
+.vk-gh-timeline__source:focus-visible {
+  color: var(--vk-accent);
+}
+
+.vk-gh-timeline__validity {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-gh-timeline__validity strong {
+  color: var(--vk-text);
+}
+
+@media (min-width: 820px) {
+  .vk-gh-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vk-gh-timeline::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vk-gh-timeline__source {
+    transition: none;
+  }
+}
