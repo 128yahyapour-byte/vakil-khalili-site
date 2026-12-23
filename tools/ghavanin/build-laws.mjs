@@ -989,6 +989,8 @@ console.log(`✔ site-map.html: ${siteMapTouched ? "گروه مرجع قوانی
 
 function patchNavigation() {
   const navPattern = /^([ \t]*)<a class="vk-header__nav" href="(\.\.\/)?articles\.html">مقالات قانونی<\/a>[ \t]*$/m;
+  const calcActionsPattern = /(<div class="vk-header__actions">\s*\n[ \t]*<a class="vk-header__nav[^>]*vk-header__nav--calc[^>]*>[\s\S]*?<\/a>\n)([ \t]*)/;
+  const actionsPattern = /(<div class="vk-header__actions">\s*\n)([ \t]*)/;
   const targets = [];
   for (const name of fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).sort()) {
     targets.push({ file: path.join(ROOT, name), prefix: "" });
@@ -1002,11 +1004,16 @@ function patchNavigation() {
   for (const { file, prefix } of targets) {
     let html = fs.readFileSync(file, "utf8");
     if (html.includes(`href="${prefix}ghavanin.html"`)) continue;
-    if (!navPattern.test(html)) continue;
-    html = html.replace(
-      navPattern,
-      (match, indent) => `${indent}<a class="vk-header__nav" href="${prefix}ghavanin.html">مرجع قوانین</a>\n${match}`,
-    );
+    const link = `<a class="vk-header__nav" href="${prefix}ghavanin.html">مرجع قوانین</a>`;
+    if (navPattern.test(html)) {
+      html = html.replace(navPattern, (match, indent) => `${indent}${link}\n${match}`);
+    } else if (calcActionsPattern.test(html)) {
+      html = html.replace(calcActionsPattern, (match, head, indent) => `${head}${indent}${link}\n${indent}`);
+    } else if (actionsPattern.test(html)) {
+      html = html.replace(actionsPattern, (match, head, indent) => `${head}${indent}${link}\n${indent}`);
+    } else {
+      continue;
+    }
     fs.writeFileSync(file, html);
     touched += 1;
   }
