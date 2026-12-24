@@ -529,6 +529,9 @@ ${headerHtml("", "reference")}
         <h2 id="gh-quick-title">قوانین کلیدی</h2>
         <div class="vk-gh-quick__links">
           ${quickLinks}
+          <a class="vk-chip" href="articles.html">همه‌ی ماده‌های قانونی</a>
+          <a class="vk-chip" href="ghanoon-archive.html">آرشیو ماده‌ها</a>
+          <a class="vk-chip" href="#search">جستجوی ماده‌ها</a>
         </div>
       </div>
     </div>
@@ -1338,6 +1341,32 @@ function patchNavigation() {
 }
 const navTouched = patchNavigation();
 console.log(`✔ سربرگ صفحه‌ها: ${faNum(navTouched)} صفحه پیوند «مرجع قوانین» گرفت.`);
+
+/* ---------- پیوند هر صفحه‌ی ماده به قانون خودش در مرجع قوانین ---------- */
+
+function patchLawReferenceBar() {
+  const bySlug = [...laws].sort((a, b) => b.slug.length - a.slug.length);
+  let touched = 0;
+  for (const name of fs.readdirSync(PAGES_DIR).filter((f) => f.endsWith(".html")).sort()) {
+    const file = path.join(PAGES_DIR, name);
+    const html = fs.readFileSync(file, "utf8");
+    if (html.includes("data-lawref")) continue;
+    const law = bySlug.find((item) => name.startsWith(`${item.slug}-`));
+    if (!law) continue;
+    if (!html.includes('<main id="content">')) continue;
+    const bar = `<div class="vk-lawref" data-lawref>
+  <div class="vk-wrap">
+    <p class="vk-contact__note" style="margin:0">این ماده بخشی از <a href="../${law.href}"><strong>${esc(law.title)}</strong></a> است؛ <a href="../${law.href}#articles">همه‌ی ماده‌های این قانون</a> · <a href="../ghavanin.html">مرجع قوانین</a> · <a href="../ghanoon-archive.html">آرشیو ماده‌ها</a> · <a href="../articles.html">همه‌ی ماده‌های سایت</a></p>
+  </div>
+</div>
+`;
+    fs.writeFileSync(file, html.replace('<main id="content">', `<main id="content">\n${bar}`));
+    touched += 1;
+  }
+  return touched;
+}
+const lawRefTouched = patchLawReferenceBar();
+console.log(`✔ پیوند صفحه‌های ماده به مرجع قوانین: ${faNum(lawRefTouched)} صفحه.`);
 
 /* ---------- فهرست جستجوی سراسری ---------- */
 
