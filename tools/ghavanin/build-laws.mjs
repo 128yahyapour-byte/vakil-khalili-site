@@ -553,6 +553,18 @@ ${headerHtml("", "reference")}
               <input class="vk-filter__input" id="ghavanin-search" type="search" placeholder="مثلاً چک، ارث، ماده ۵۶ قانون مدنی…" autocomplete="off" spellcheck="false" aria-describedby="ghavanin-status">
             </span>
           </label>
+        <div class="vk-gh-hits" data-gh-hits hidden>
+          <div class="vk-gh-hits__head">
+            <p class="vk-eyebrow">ماده‌های قانونی</p>
+            <p class="vk-gh-hits__status" role="status" aria-live="polite"><strong data-gh-hit-count>۰</strong> ماده در سایت پیدا شد.</p>
+          </div>
+          <ul class="vk-gh-hits__list" data-gh-hit-list></ul>
+          <p class="vk-gh-hits__empty" data-gh-hit-empty hidden>ماده‌ای با این عبارت پیدا نشد؛ شماره‌ی ماده را به شکل «ماده ۵۶» بنویسید یا موضوع آن را جستجو کنید.</p>
+          <div class="vk-gh-hits__more" data-gh-hit-more hidden>
+            <button class="vk-chip" type="button" data-gh-hit-next>نمایش ماده‌های بیشتر</button>
+          </div>
+          <p class="vk-gh-hits__note">زیر هر نتیجه، عین متن ماده نمایش داده می‌شود؛ برای دیدن توضیح کامل و آرا و نظریات مرتبط، روی ماده بزنید. <a class="vk-link" href="articles.html">همه‌ی ماده‌های سایت</a> در بخش مقالات قانونی آمده است.</p>
+        </div>
           <div class="vk-filter__chips" role="group" aria-label="دسته‌بندی قوانین">
             ${catChips}
           </div>
@@ -587,18 +599,6 @@ ${headerHtml("", "reference")}
           <p class="vk-filter__status" id="ghavanin-status" role="status" aria-live="polite">
             <strong data-gh-count>${faNum(laws.length)}</strong> قانون نمایش داده می‌شود.
           </p>
-        </div>
-        <div class="vk-gh-hits" data-gh-hits hidden>
-          <div class="vk-gh-hits__head">
-            <p class="vk-eyebrow">ماده‌های قانونی</p>
-            <p class="vk-gh-hits__status" role="status" aria-live="polite"><strong data-gh-hit-count>۰</strong> ماده در سایت پیدا شد.</p>
-          </div>
-          <ul class="vk-gh-hits__list" data-gh-hit-list></ul>
-          <p class="vk-gh-hits__empty" data-gh-hit-empty hidden>ماده‌ای با این عبارت پیدا نشد؛ شماره‌ی ماده را به شکل «ماده ۵۶» بنویسید یا موضوع آن را جستجو کنید.</p>
-          <div class="vk-gh-hits__more" data-gh-hit-more hidden>
-            <button class="vk-chip" type="button" data-gh-hit-next>نمایش ماده‌های بیشتر</button>
-          </div>
-          <p class="vk-gh-hits__note">فقط ماده‌هایی که در سایت توضیح دارند پیدا می‌شوند؛ <a class="vk-link" href="articles.html">همه‌ی ماده‌های سایت</a> در بخش مقالات قانونی آمده است.</p>
         </div>
       </div>
     </div>
@@ -712,7 +712,7 @@ ${faqHtml}
 
 ${footerHtml("")}
 
-${footScripts("", `  <script src="assets/js/ghavanin-articles.js"></script>\n`)}`;
+${footScripts("", `  <script src="assets/js/law-text.js"></script>\n  <script src="assets/js/ghavanin-articles.js"></script>\n`)}`;
   return html;
 }
 

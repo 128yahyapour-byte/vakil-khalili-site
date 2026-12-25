@@ -5965,3 +5965,876 @@ main option {
 .vk-arzyabi__result .vk-contact__note {
   margin-top: 12px;
 }
+
+
+
+/* ==========================================================================
+   متن قانونی ماده‌ها، آرای وحدت رویه و نظریات
+   ========================================================================== */
+
+.vk-law-exact {
+  white-space: pre-line;
+  line-height: 2.05;
+}
+
+.vk-law-source {
+  margin: 12px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-law-source__link {
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+  text-decoration: none;
+}
+
+.vk-law-source__link:hover,
+.vk-law-source__link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vk-law-extras {
+  background: var(--vk-bg-alt);
+}
+
+.vk-law-extras__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--vk-space-2);
+}
+
+.vk-law-extras__block {
+  padding: var(--vk-space-2);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-lg);
+}
+
+.vk-law-extras__block h3 {
+  margin: 0 0 12px;
+  font-family: var(--vk-font-display);
+  font-size: 1.1rem;
+  line-height: 1.8;
+  color: var(--vk-text);
+}
+
+.vk-law-extras__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-law-extras__item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--vk-bg-alt);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+}
+
+.vk-law-extras__title {
+  font-size: 0.95rem;
+  line-height: 1.85;
+  color: var(--vk-text);
+}
+
+.vk-law-extras__meta {
+  font-size: 0.78rem;
+  line-height: 1.85;
+  color: var(--vk-accent-strong);
+}
+
+.vk-law-extras__summary {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.95;
+  color: var(--vk-text-muted);
+}
+
+.vk-law-extras__source,
+.vk-law-extras__more {
+  margin: 8px 0 0;
+}
+
+.vk-law-extras__link {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+  text-decoration: none;
+}
+
+.vk-law-extras__link:hover,
+.vk-law-extras__link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vk-law-extras__empty {
+  margin: 0 0 8px;
+  font-size: 0.86rem;
+  line-height: 1.95;
+  color: var(--vk-text-muted);
+}
+
+.vk-law-extras__note {
+  margin: 12px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+@media (min-width: 820px) {
+  .vk-law-extras__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+
+/* ==========================================================================
+   لایه‌ی جلوه‌های بصری ۲ — «دفتر اسناد، روشن‌تر و زنده‌تر»
+   بر پایه‌ی ui-ux-pro-max (کنتراست، لمس، سلسله‌مراتب، کاهش حرکت)
+   و قواعد حرکتی waterfall / spring-pop / ambient-glow / stat-bars
+   ========================================================================== */
+
+:root {
+  --vk-ease-waterfall: cubic-bezier(0.16, 1, 0.3, 1);
+  --vk-ease-spring-soft: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --vk-dur-fast: 160ms;
+  --vk-dur-med: 320ms;
+  --vk-dur-slow: 620ms;
+  --vk-focus-ring: 0 0 0 4px color-mix(in srgb, var(--vk-gold-500) 26%, transparent);
+  --vk-card-glow: color-mix(in srgb, var(--vk-gold-400) 16%, transparent);
+  --vk-gold-foil: linear-gradient(112deg, #f8f0dd 0%, #e7d1a2 24%, #c2a055 48%, #a9813b 72%, #ead9b0 100%);
+}
+
+/* ---------- پایه و دسترس‌پذیری ---------- */
+
+html {
+  scroll-padding-top: 96px;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a,
+button,
+input,
+select,
+textarea,
+summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  box-shadow: var(--vk-focus-ring);
+}
+
+.vk-hero__meta-item strong,
+.vk-gh-stat strong,
+.vk-calc__table td,
+.vk-calc__result strong,
+[data-count] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- سربرگ: شیشه‌ی نرم، خط طلا و چیدمان تمیز ---------- */
+
+.vk-header {
+  background: color-mix(in srgb, var(--vk-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  border-bottom-color: color-mix(in srgb, var(--vk-border) 55%, transparent);
+  transition: border-color var(--vk-dur-med) var(--vk-ease),
+    background-color var(--vk-dur-med) var(--vk-ease),
+    box-shadow var(--vk-dur-med) var(--vk-ease);
+}
+
+.vk-header.is-scrolled {
+  background: color-mix(in srgb, var(--vk-bg) 93%, transparent);
+  border-bottom-color: var(--vk-border);
+  box-shadow: 0 18px 44px -36px rgba(12, 27, 46, 0.45);
+}
+
+.vk-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--vk-gold-500) 55%, transparent) 30%,
+    color-mix(in srgb, var(--vk-gold-400) 65%, transparent) 50%,
+    color-mix(in srgb, var(--vk-gold-500) 55%, transparent) 70%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity var(--vk-dur-slow) var(--vk-ease);
+}
+
+.vk-header.is-scrolled::after {
+  opacity: 1;
+}
+
+.vk-brand__mark {
+  transition: transform 0.45s var(--vk-ease-spring-soft),
+    box-shadow 0.35s var(--vk-ease),
+    border-color 0.35s var(--vk-ease);
+}
+
+.vk-brand:hover .vk-brand__mark,
+.vk-brand:focus-visible .vk-brand__mark {
+  transform: rotate(-5deg) translateY(-1px) scale(1.04);
+  box-shadow: inset 0 0 0 3px var(--vk-ink), 0 12px 24px -12px rgba(169, 129, 59, 0.75);
+}
+
+.vk-nav a {
+  white-space: nowrap;
+}
+
+.vk-header__nav {
+  transition: color var(--vk-dur-fast) var(--vk-ease),
+    background-color var(--vk-dur-fast) var(--vk-ease),
+    transform 0.28s var(--vk-ease-spring-soft),
+    box-shadow 0.28s var(--vk-ease);
+}
+
+.vk-header__nav:hover,
+.vk-header__nav:focus-visible {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--vk-gold-400) 14%, var(--vk-bg-alt));
+  box-shadow: 0 8px 18px -14px rgba(169, 129, 59, 0.55);
+}
+
+.vk-header__nav[aria-current="page"] {
+  background: color-mix(in srgb, var(--vk-gold-400) 16%, var(--vk-bg-alt));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vk-gold-500) 40%, transparent);
+}
+
+@media (min-width: 1024px) {
+  body.vk-home .vk-header__inner {
+    flex-wrap: wrap;
+    min-height: 0;
+    padding-block: 10px 0;
+    row-gap: 0;
+  }
+
+  body.vk-home .vk-brand {
+    order: 1;
+  }
+
+  body.vk-home .vk-header__actions {
+    order: 2;
+  }
+
+  body.vk-home .vk-demo-nav {
+    order: 3;
+    flex: 0 0 100%;
+    padding-block: 7px 9px;
+    border-top: 1px solid color-mix(in srgb, var(--vk-border) 70%, transparent);
+  }
+
+  body.vk-home .vk-demo-nav ul {
+    justify-content: center;
+    gap: clamp(16px, 2.4vw, 42px);
+  }
+
+  body.vk-home .vk-demo-nav a {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- دکمه‌ها: شیمر طلا و فشار نرم ---------- */
+
+.vk-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s var(--vk-ease-spring-soft),
+    box-shadow 0.3s var(--vk-ease),
+    background-color var(--vk-dur-fast) var(--vk-ease),
+    background-position 0.55s var(--vk-ease),
+    color var(--vk-dur-fast) var(--vk-ease),
+    border-color var(--vk-dur-fast) var(--vk-ease);
+}
+
+.vk-btn--gold {
+  background-image: linear-gradient(
+    112deg,
+    var(--vk-gold-600) 0%,
+    var(--vk-gold-400) 40%,
+    var(--vk-gold-600) 78%,
+    var(--vk-gold-500) 100%
+  );
+  background-size: 220% 100%;
+  background-position: 0% 50%;
+}
+
+.vk-btn--gold:hover,
+.vk-btn--gold:focus-visible {
+  background-position: 100% 50%;
+  box-shadow: 0 14px 28px -14px rgba(169, 129, 59, 0.78);
+}
+
+.vk-btn--ghost:hover,
+.vk-btn--ghost:focus-visible,
+.vk-btn--ghost-light:hover,
+.vk-btn--ghost-light:focus-visible {
+  box-shadow: 0 12px 24px -20px rgba(12, 27, 46, 0.4);
+}
+
+.vk-btn:active {
+  transform: translateY(0) scale(0.97);
+  transition-duration: 0.08s;
+}
+
+/* ---------- هیرو: شکوفایی نور و ورود نرم ---------- */
+
+.vk-hero > .vk-wrap,
+.vk-gh-hero > .vk-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+.vk-ambient-glow {
+  position: absolute;
+  left: 50%;
+  top: -38%;
+  z-index: 0;
+  width: min(86vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--vk-gold-400) 34%, transparent) 0%,
+    color-mix(in srgb, var(--vk-gold-500) 14%, transparent) 34%,
+    transparent 68%
+  );
+  opacity: 0;
+  transform: translate3d(-50%, 0, 0) scale(0.84);
+  animation: vk-bloom-in 1.35s var(--vk-ease-waterfall) 0.08s both,
+    vk-breathe-soft 11s ease-in-out 1.5s infinite;
+  will-change: transform, opacity;
+}
+
+.vk-gh-hero .vk-ambient-glow {
+  top: -48%;
+  width: min(78vw, 660px);
+}
+
+@keyframes vk-bloom-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 0, 0) scale(0.82);
+  }
+
+  to {
+    opacity: 0.28;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+}
+
+@keyframes vk-breathe-soft {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+
+  50% {
+    opacity: 0.34;
+    transform: translate3d(-50%, 0, 0) scale(1.035);
+  }
+}
+
+.vk-hero__title:not([style*="--rise"]) {
+  animation: vk-title-in 0.78s var(--vk-ease-waterfall) both;
+}
+
+@keyframes vk-title-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.988);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.vk-eyebrow::before {
+  transform-origin: right center;
+  transition: transform 0.8s var(--vk-ease-waterfall) 0.12s;
+}
+
+.vk-js .vk-reveal:not(.is-in) .vk-eyebrow::before {
+  transform: scaleX(0);
+}
+
+.vk-js .vk-reveal.is-in .vk-eyebrow::before {
+  transform: scaleX(1);
+}
+
+.vk-hero .vk-eyebrow::before,
+.vk-gh-hero .vk-eyebrow::before {
+  animation: vk-line-draw 0.9s var(--vk-ease-waterfall) 0.2s both;
+}
+
+@keyframes vk-line-draw {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ورود بخش‌ها با سکته‌ی نرم‌تر */
+.vk-js .vk-reveal {
+  transform: translate3d(0, 26px, 0) scale(0.988);
+  transition: opacity 0.72s var(--vk-ease-waterfall),
+    transform 0.72s var(--vk-ease-waterfall);
+}
+
+.vk-js .vk-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- تیترهای طلایی روی زمینه‌ی سرمه‌ای ---------- */
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .vk-section--navy .vk-head h2,
+  .vk-cta__inner h2,
+  .vk-gh-hero__title {
+    background-image: var(--vk-gold-foil);
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: vk-foil-sweep 16s ease-in-out infinite alternate;
+  }
+
+  .vk-section--navy .vk-head h2 *,
+  .vk-cta__inner h2 *,
+  .vk-gh-hero__title * {
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@keyframes vk-foil-sweep {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+/* ---------- بخش‌های سرمه‌ای، نوار اعتماد و پابرگ ---------- */
+
+.vk-section--navy {
+  background:
+    radial-gradient(75% 65% at 100% 0%, color-mix(in srgb, var(--vk-gold-500) 13%, transparent), transparent 64%),
+    radial-gradient(60% 60% at 0% 100%, rgba(70, 110, 150, 0.16), transparent 68%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 39px,
+      rgba(248, 245, 237, 0.025) 39px,
+      rgba(248, 245, 237, 0.025) 40px
+    ),
+    var(--vk-ink);
+}
+
+.vk-trust {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  border-block-color: color-mix(in srgb, var(--vk-gold-500) 20%, transparent);
+}
+
+.vk-footer {
+  background:
+    radial-gradient(70% 80% at 100% 0%, color-mix(in srgb, var(--vk-gold-500) 10%, transparent), transparent 60%),
+    var(--vk-ink);
+  border-top: 1px solid color-mix(in srgb, var(--vk-gold-500) 28%, transparent);
+}
+
+/* ---------- کارت‌ها، پنل‌ها، نقل‌قول‌ها و ابزارها ---------- */
+
+.vk-panel,
+.vk-quote,
+.vk-calc,
+.vk-form-card {
+  position: relative;
+}
+
+.vk-card,
+.vk-panel,
+.vk-quote {
+  transition: transform 0.35s var(--vk-ease-waterfall),
+    box-shadow 0.35s var(--vk-ease),
+    border-color 0.3s var(--vk-ease),
+    background-color 0.3s var(--vk-ease);
+}
+
+.vk-card:hover,
+.vk-card:focus-within,
+.vk-panel:hover,
+.vk-quote:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--vk-shadow-md);
+}
+
+.vk-card:hover,
+.vk-panel:hover,
+.vk-quote:hover,
+.vk-calc:hover,
+.vk-form-card:hover,
+.vk-desk__box:hover,
+.vk-tool:hover {
+  background-image: radial-gradient(
+    420px circle at var(--vk-glow-x, 50%) var(--vk-glow-y, 0%),
+    var(--vk-card-glow),
+    transparent 68%
+  );
+}
+
+.vk-panel::after,
+.vk-quote::after,
+.vk-calc::after,
+.vk-form-card::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  border-block-start: 1px solid color-mix(in srgb, var(--vk-gold-500) 55%, transparent);
+  border-inline-end: 1px solid color-mix(in srgb, var(--vk-gold-500) 55%, transparent);
+  opacity: 0.45;
+  transition: opacity 0.35s var(--vk-ease), scale 0.35s var(--vk-ease);
+}
+
+.vk-panel:hover::after,
+.vk-quote:hover::after,
+.vk-calc:hover::after,
+.vk-form-card:hover::after {
+  opacity: 1;
+  scale: 1.08;
+}
+
+.vk-tool {
+  transition: transform 0.3s var(--vk-ease-waterfall),
+    box-shadow 0.3s var(--vk-ease),
+    border-color 0.3s var(--vk-ease),
+    background-color 0.3s var(--vk-ease);
+}
+
+.vk-tool:hover,
+.vk-tool:focus-visible {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--vk-accent) 55%, var(--vk-border));
+  box-shadow: var(--vk-shadow-md);
+}
+
+.vk-desk__box {
+  transition: box-shadow 0.3s var(--vk-ease), border-color 0.3s var(--vk-ease);
+}
+
+.vk-desk__opt {
+  transition: background-color var(--vk-dur-fast) var(--vk-ease),
+    border-color var(--vk-dur-fast) var(--vk-ease),
+    transform 0.28s var(--vk-ease-waterfall),
+    box-shadow 0.28s var(--vk-ease);
+}
+
+.vk-desk__opt:hover,
+.vk-desk__opt:focus-visible {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--vk-accent) 45%, var(--vk-border));
+  background: var(--vk-surface);
+  box-shadow: 0 10px 20px -18px rgba(12, 27, 46, 0.35);
+}
+
+.vk-badge-card {
+  animation: vk-float-soft 7s ease-in-out infinite;
+}
+
+@keyframes vk-float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- فیلدها و نتایج ---------- */
+
+.vk-field input,
+.vk-field select,
+.vk-field textarea,
+.vk-filter__input {
+  transition: border-color 0.25s var(--vk-ease),
+    box-shadow 0.25s var(--vk-ease),
+    background-color 0.25s var(--vk-ease);
+}
+
+.vk-field input:hover,
+.vk-field select:hover,
+.vk-field textarea:hover,
+.vk-filter__input:hover {
+  border-color: color-mix(in srgb, var(--vk-accent) 45%, var(--vk-border));
+}
+
+.vk-field input:focus-visible,
+.vk-field select:focus-visible,
+.vk-field textarea:focus-visible,
+.vk-filter__input:focus-visible {
+  border-color: var(--vk-accent);
+  box-shadow: var(--vk-focus-ring);
+}
+
+.vk-calc__result:not([hidden]) {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--vk-gold-400) 35%, transparent),
+    0 16px 32px -26px rgba(12, 27, 46, 0.35);
+  animation: vk-result-in 0.5s var(--vk-ease-waterfall) both;
+}
+
+@keyframes vk-result-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+main table tbody tr {
+  transition: background-color 0.2s var(--vk-ease);
+}
+
+main table tbody tr:hover {
+  background-color: color-mix(in srgb, var(--vk-gold-400) 9%, transparent);
+}
+
+/* ---------- آکاردئون‌ها ---------- */
+
+.vk-accordion details {
+  transition: border-color 0.25s var(--vk-ease), background-color 0.25s var(--vk-ease);
+}
+
+.vk-accordion details[open] > summary {
+  color: var(--vk-accent-strong);
+}
+
+.vk-accordion details[open] > p,
+.vk-accordion details[open] > div {
+  animation: vk-accordion-in 0.32s var(--vk-ease-waterfall) both;
+}
+
+@keyframes vk-accordion-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 7px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- موج کلیک، دکمه‌ی شناور و اسکرول‌بار ---------- */
+
+.vk-btn,
+.vk-chip,
+.vk-header__nav,
+.vk-tool,
+.vk-desk__opt {
+  position: relative;
+  overflow: hidden;
+}
+
+.vk-ripple {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, currentColor 0%, transparent 68%);
+  opacity: 0.26;
+  transform: translate(-50%, -50%) scale(0);
+  animation: vk-ripple-out 0.58s var(--vk-ease-out) forwards;
+}
+
+@keyframes vk-ripple-out {
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.vk-call {
+  background-image: linear-gradient(
+    112deg,
+    var(--vk-gold-500),
+    var(--vk-gold-400) 45%,
+    var(--vk-gold-600)
+  );
+  background-size: 200% 100%;
+  box-shadow: 0 16px 32px -14px rgba(169, 129, 59, 0.85);
+  transition: transform 0.28s var(--vk-ease-spring-soft),
+    box-shadow 0.28s var(--vk-ease),
+    background-position 0.55s var(--vk-ease);
+}
+
+.vk-call:hover,
+.vk-call:focus-visible {
+  background-position: 100% 50%;
+  box-shadow: 0 20px 36px -14px rgba(169, 129, 59, 0.9);
+}
+
+.vk-call::before {
+  animation: vk-pulse 3.4s var(--vk-ease) infinite;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--vk-gold-500) 45%, transparent);
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ---------- حالت تاریک: لایه‌های نرم‌تر ---------- */
+
+@media (prefers-color-scheme: dark) {
+  .vk-header {
+    background: color-mix(in srgb, var(--vk-bg) 78%, transparent);
+  }
+
+  .vk-header.is-scrolled {
+    background: color-mix(in srgb, var(--vk-bg) 91%, transparent);
+  }
+
+  .vk-card:hover,
+  .vk-panel:hover,
+  .vk-quote:hover,
+  .vk-calc:hover,
+  .vk-form-card:hover,
+  .vk-desk__box:hover,
+  .vk-tool:hover {
+    background-image: radial-gradient(
+      420px circle at var(--vk-glow-x, 50%) var(--vk-glow-y, 0%),
+      color-mix(in srgb, var(--vk-gold-400) 19%, transparent),
+      transparent 68%
+    );
+  }
+}
+
+/* ---------- کاهش حرکت و چاپ ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .vk-ambient-glow {
+    animation: none !important;
+    opacity: 0.18;
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  .vk-badge-card,
+  .vk-hero__title:not([style*="--rise"]) {
+    animation: none !important;
+  }
+
+  .vk-ripple {
+    display: none !important;
+  }
+
+  .vk-btn,
+  .vk-card,
+  .vk-panel,
+  .vk-quote,
+  .vk-tool,
+  .vk-desk__opt {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .vk-ambient-glow,
+  .vk-ripple,
+  .vk-call,
+  .vk-header::after {
+    display: none !important;
+  }
+}
+
+
+
+/* ---------- تکمیل‌های ریز لایه‌ی ۲ ---------- */
+
+.vk-progress {
+  background: linear-gradient(90deg, var(--vk-gold-600), var(--vk-gold-300), var(--vk-gold-500));
+  box-shadow: 0 0 14px rgba(194, 160, 85, 0.55);
+}
+
+.vk-btn,
+.vk-chip,
+.vk-header__nav,
+.vk-burger,
+.vk-tool,
+.vk-desk__opt {
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vk-hero [style*="--rise"] {
+    animation-duration: 0.68s;
+    animation-timing-function: var(--vk-ease-waterfall);
+  }
+
+  .vk-idcard {
+    animation-duration: 0.85s;
+    animation-timing-function: var(--vk-ease-waterfall);
+  }
+}

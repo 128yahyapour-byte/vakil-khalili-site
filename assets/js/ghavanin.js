@@ -101,6 +101,7 @@
 
     var lawTitles = {};
     var lawCats = {};
+    var lawOrder = {};
     for (var m = 0; m < items.length; m += 1) {
       var lawLink = items[m].querySelector(".vk-gh-card__title a");
       if (!lawLink) continue;
@@ -108,6 +109,7 @@
       if (!lawSlug) continue;
       lawTitles[lawSlug] = (lawLink.textContent || "").trim();
       lawCats[lawSlug] = items[m].getAttribute("data-gh-cat") || "";
+      if (lawOrder[lawSlug] === undefined) lawOrder[lawSlug] = m;
     }
 
     var articleRaw = window.VK_GHAVANIN_ARTICLES || [];
@@ -116,13 +118,15 @@
       var row = articleRaw[n] || [];
       if (!row[3]) continue;
       var articleNumber = normalize(row[1] || "").replace(/[^0-9]/g, "");
+      var titleRow = lawTitles[row[0]] || "";
       articleEntries.push({
         law: String(row[0] || ""),
         article: String(row[1] || ""),
         title: String(row[2] || ""),
         slug: String(row[3] || ""),
         number: articleNumber,
-        search: normalize(`${lawTitles[row[0]] || ""} ${row[1] || ""} ${row[2] || ""}`),
+        lawTitle: normalize(titleRow),
+        search: normalize(`${titleRow} ${row[1] || ""} ${row[2] || ""}`),
       });
     }
 
@@ -143,18 +147,71 @@
       var title = doc.createElement("span");
       title.className = "vk-gh-hit__title";
       title.textContent = entry.title;
+      var text = doc.createElement("span");
+      text.className = "vk-gh-hit__text";
+      text.setAttribute("data-hit-text", "");
       link.appendChild(law);
       link.appendChild(num);
       link.appendChild(title);
+      link.appendChild(text);
       li.appendChild(link);
       return li;
+    }
+
+    function applyHitText(node, text) {
+      if (!node) return;
+      if (text) {
+        node.textContent = text;
+        node.className = "vk-gh-hit__text";
+      } else {
+        node.textContent = "متن این ماده در بانک قوانین سایت در دسترس نیست.";
+        node.className = "vk-gh-hit__text vk-gh-hit__text--empty";
+      }
+    }
+
+    function fillHitText(li, entry) {
+      var node = li.querySelector("[data-hit-text]");
+      if (!node) return;
+      var api = window.VKLawText;
+      if (!api || typeof api.getArticle !== "function") {
+        node.hidden = true;
+        return;
+      }
+      var titleNode = li.querySelector(".vk-gh-hit__title");
+      function apply(text) {
+        if (text && titleNode) titleNode.hidden = true;
+        if (!text) {
+          var note = typeof api.getMissingNote === "function" ? api.getMissingNote(entry.law, entry.number) : "";
+          if (note) {
+            node.textContent = note;
+            node.className = "vk-gh-hit__text vk-gh-hit__text--empty";
+            return;
+          }
+        }
+        applyHitText(node, text);
+      }
+      var cached = typeof api.peek === "function" ? api.peek(entry.law, entry.number) : undefined;
+      if (cached !== undefined) {
+        apply(cached ? cached.text : null);
+        return;
+      }
+      node.textContent = "در حال خواندن متن ماده…";
+      node.className = "vk-gh-hit__text vk-gh-hit__text--loading";
+      api.getArticle(entry.law, entry.number).then(function (res) {
+        if (!doc.body.contains(li)) return;
+        apply(res && res.text ? res.text : null);
+      });
     }
 
     function paintHits() {
       if (!hitList) return;
       while (hitList.firstChild) hitList.removeChild(hitList.firstChild);
       var limit = Math.min(hitMatches.length, hitShown);
-      for (var i = 0; i < limit; i += 1) hitList.appendChild(buildHit(hitMatches[i]));
+      for (var i = 0; i < limit; i += 1) {
+        var li = buildHit(hitMatches[i]);
+        hitList.appendChild(li);
+        fillHitText(li, hitMatches[i]);
+      }
       if (hitMore) hitMore.hidden = limit >= hitMatches.length;
       if (hitEmpty) hitEmpty.hidden = !(hitMatches.length === 0 && normalize(input.value) !== "");
     }
@@ -167,17 +224,69 @@
       paintHits();
     }
 
-    function articleMatches(entry, query) {
-      var tokens = query.split(" ").filter(Boolean);
+    var FILLER_WORDS = {
+      "ماده": 1, "قانون": 1, "اصل": 1, "تبصره": 1, "بند": 1, "مکرر": 1,
+      "شماره": 1, "ی": 1, "و": 1, "در": 1, "از": 1, "به": 1, "مربوط": 1
+    };
+
+    function parseQuery(raw) {
+      var q = normalize(raw)
+        .replace(/([^0-9 ])([0-9])/g, "$1 $2")
+        .replace(/([0-9])([^0-9 ])/g, "$1 $2");
+      var tokens = q.split(" ").filter(Boolean);
+      var number = "";
+      var words = [];
       for (var i = 0; i < tokens.length; i += 1) {
         var token = tokens[i];
-        if (/^[0-9]+$/.test(token)) {
-          if (entry.number !== token) return false;
-        } else if (entry.search.indexOf(token) === -1) {
-          return false;
+        if (!number && /^[0-9]+$/.test(token)) {
+          number = token;
+          continue;
         }
+        if (FILLER_WORDS[token]) continue;
+        words.push(token);
+      }
+      var lawPhrase = "";
+      if (words.length && /(?:^| )(?:ماده|اصل|قانون|تبصره)(?: |$)/.test(q)) {
+        lawPhrase = normalize("قانون " + words.join(" "));
+      }
+      return { q: q, number: number || null, words: words, lawPhrase: lawPhrase };
+    }
+
+    function articleMatches(entry, parsed) {
+      var i;
+      if (parsed.number) {
+        if (entry.number !== parsed.number) return false;
+        for (i = 0; i < parsed.words.length; i += 1) {
+          var word = parsed.words[i];
+          if (entry.lawTitle.indexOf(word) === -1 && entry.search.indexOf(word) === -1) return false;
+        }
+        return true;
+      }
+      if (!parsed.words.length) return false;
+      for (i = 0; i < parsed.words.length; i += 1) {
+        if (entry.search.indexOf(parsed.words[i]) === -1) return false;
       }
       return true;
+    }
+
+    function hitScore(entry, parsed) {
+      var score = 0;
+      var i;
+      if (parsed.lawPhrase && entry.lawTitle) {
+        if (entry.lawTitle === parsed.lawPhrase) score += 100;
+        else if (entry.lawTitle.indexOf(parsed.words.join(" ")) !== -1) score += 12;
+        else {
+          for (i = 0; i < parsed.words.length; i += 1) {
+            if (entry.lawTitle.indexOf(parsed.words[i]) !== -1) score += 4;
+          }
+        }
+      } else if (parsed.words.length) {
+        for (i = 0; i < parsed.words.length; i += 1) {
+          if (entry.lawTitle.indexOf(parsed.words[i]) !== -1) score += 4;
+        }
+      }
+      if (parsed.number && entry.number === parsed.number) score += 5;
+      return score;
     }
 
     if (hitNext) {
@@ -247,6 +356,8 @@
 
     function apply() {
       var query = normalize(input.value);
+      var parsed = parseQuery(input.value);
+      var cardQuery = parsed.words.length ? parsed.words.join(" ") : "";
       var shown = 0;
       for (var i = 0; i < groupEntries.length; i += 1) groupEntries[i].visible = 0;
 
@@ -257,7 +368,7 @@
           (!activeYear || entry.year === activeYear) &&
           (activeStatus === "all" || entry.status === activeStatus) &&
           (!onlySite || entry.site) &&
-          matchesTokens(entry.search, query);
+          matchesTokens(entry.search, cardQuery);
         entry.el.hidden = !ok;
         if (ok) {
           shown += 1;
@@ -283,15 +394,27 @@
       if (countEl) countEl.textContent = faNum(shown);
       if (empty) empty.hidden = shown !== 0;
 
-      var hits = [];
-      if (query) {
+      var scored = [];
+      if (parsed.q) {
         for (var a = 0; a < articleEntries.length; a += 1) {
           var art = articleEntries[a];
           if (activeCat !== "all" && lawCats[art.law] !== activeCat) continue;
-          if (articleMatches(art, query)) hits.push(art);
+          if (!articleMatches(art, parsed)) continue;
+          scored.push({ art: art, score: hitScore(art, parsed) });
         }
+        if (parsed.lawPhrase) {
+          var exactLaw = scored.filter(function (row) { return row.art.lawTitle === parsed.lawPhrase; });
+          if (exactLaw.length) scored = exactLaw;
+        }
+        scored.sort(function (x, y) {
+          return (
+            y.score - x.score ||
+            (lawOrder[x.art.law] || 0) - (lawOrder[y.art.law] || 0) ||
+            (Number(x.art.number) || 0) - (Number(y.art.number) || 0)
+          );
+        });
       }
-      setHits(hits);
+      setHits(scored.map(function (row) { return row.art; }));
     }
 
     function setCategory(cat) {
