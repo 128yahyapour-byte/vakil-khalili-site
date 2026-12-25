@@ -1,4 +1,4 @@
-/* منوی کشویی دسته‌بندی‌های سایت — همه‌ی بخش‌ها، خدمات، قوانین، ماشین‌حساب‌ها و ابزارها.
+/* منوی کشویی دسته‌بندی‌های سایت — قوانین، ماشین‌حساب‌ها و ابزارها.
    در همه‌ی صفحه‌ها از روی assets/js/main.js بارگذاری می‌شود؛ بدون وابستگی بیرونی. */
 (function () {
   "use strict";
@@ -41,24 +41,6 @@
     }
 
     var groups = [
-      {
-        title: "خدمات و وکالت",
-        items: [
-          { label: "وکیل حقوقی و قراردادها در مشهد", href: "vakil-hoghoghi-mashhad.html" },
-          { label: "وکیل کیفری در مشهد", href: "vakil-keifari-mashhad.html" },
-          { label: "وکیل خانواده در مشهد", href: "vakil-khanevadeh-mashhad.html" },
-          { label: "وکیل ملکی و ثبتی در مشهد", href: "vakil-melki-mashhad.html" },
-          { label: "وکیل اجرای احکام در مشهد", href: "vakil-ejra-mashhad.html" },
-          { label: "وکیل مالیاتی در مشهد", href: "vakil-maliyat-mashhad.html" },
-          { label: "وکیل تجاری و شرکت‌ها در مشهد", href: "vakil-tejarat-mashhad.html" },
-          { label: "وکیل ارث و وصیت در مشهد", href: "vakil-ers-mashhad.html" },
-          { label: "وکیل کار و تأمین اجتماعی در مشهد", href: "vakil-kar-mashhad.html" },
-          { label: "وکیل واخواهی، تجدیدنظر و فرجام", href: "vakil-tajdidnazar-mashhad.html" },
-          { label: "وکیل اداری و دیوان عدالت اداری", href: "vakil-edari-mashhad.html" },
-          { label: "وکیل خانم مشهد و وکیل زن مشهد", href: "vakil-khan-mashhad.html" },
-          { label: "راهنمای انتخاب وکیل در مشهد", href: "vakil-behtar-mashhad.html" }
-        ]
-      },
       {
         title: "قوانین و مواد قانونی",
         items: [
