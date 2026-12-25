@@ -2589,4 +2589,39 @@
   if (doc.querySelector("[data-vk-priceask]")) {
     buildPriceDialog();
   }
+
+  /* ---------- صفحه‌های ماده: بارگذاری متن قانون و آرا و نظریات ---------- */
+
+  (function lawTextLoader() {
+    if (!/\/ghanoon\/[^/]+\.html$/.test(window.location.pathname || "")) return;
+    if (window.VKLawText) return;
+    var self = doc.currentScript;
+    var base = self && self.src ? self.src.replace(/assets\/js\/main\.js.*$/, "") : "../";
+    var script = doc.createElement("script");
+    script.src = base + "assets/js/law-text.js";
+    doc.head.appendChild(script);
+  })();
+})();
+
+
+
+/* ---------- لایه‌ی جلوه‌های حرکتی ۲ (بدون وابستگی) ---------- */
+
+(function () {
+  "use strict";
+  var doc = document;
+  if (doc.querySelector('script[src*="assets/js/polish.js"]')) return;
+  var mainScript =
+    doc.currentScript || doc.querySelector('script[src*="assets/js/main.js"]');
+  var mainSrc = mainScript && mainScript.src ? mainScript.src : "";
+  var base = mainSrc ? mainSrc.replace(/assets\/js\/main\.js(?:[?#].*)?$/, "") : "";
+  var src = base
+    ? base + "assets/js/polish.js"
+    : /\/gh(?:anoon|avanin)\//.test(window.location.pathname || "")
+      ? "../assets/js/polish.js"
+      : "assets/js/polish.js";
+  var script = doc.createElement("script");
+  script.src = src;
+  script.async = false;
+  doc.head.appendChild(script);
 })();

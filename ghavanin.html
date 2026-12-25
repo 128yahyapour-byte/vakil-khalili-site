@@ -1053,6 +1053,18 @@ body:has(#gh-sort-count:checked) .vk-gh-grid > [data-gh-item] { order: var(--gh-
               <input class="vk-filter__input" id="ghavanin-search" type="search" placeholder="مثلاً چک، ارث، ماده ۵۶ قانون مدنی…" autocomplete="off" spellcheck="false" aria-describedby="ghavanin-status">
             </span>
           </label>
+          <div class="vk-gh-hits" data-gh-hits hidden>
+            <div class="vk-gh-hits__head">
+              <p class="vk-eyebrow">ماده‌های قانونی</p>
+              <p class="vk-gh-hits__status" role="status" aria-live="polite"><strong data-gh-hit-count>۰</strong> ماده در سایت پیدا شد.</p>
+            </div>
+            <ul class="vk-gh-hits__list" data-gh-hit-list></ul>
+            <p class="vk-gh-hits__empty" data-gh-hit-empty hidden>ماده‌ای با این عبارت پیدا نشد؛ شماره‌ی ماده را به شکل «ماده ۵۶» بنویسید یا موضوع آن را جستجو کنید.</p>
+            <div class="vk-gh-hits__more" data-gh-hit-more hidden>
+              <button class="vk-chip" type="button" data-gh-hit-next>نمایش ماده‌های بیشتر</button>
+            </div>
+            <p class="vk-gh-hits__note">زیر هر نتیجه، عین متن ماده نمایش داده می‌شود؛ برای دیدن توضیح کامل و آرا و نظریات مرتبط، روی ماده بزنید. <a class="vk-link" href="articles.html">همه‌ی ماده‌های سایت</a> در بخش مقالات قانونی آمده است.</p>
+          </div>
           <div class="vk-filter__chips" role="group" aria-label="دسته‌بندی قوانین">
             <button class="vk-chip" type="button" data-gh-cat="all" aria-pressed="true">همه <span class="vk-chip__num">۱۱۰</span></button>
             <button class="vk-chip" type="button" data-gh-cat="asasi" aria-pressed="false">قانون اساسی و بنیادین <span class="vk-chip__num">۱</span></button>
@@ -1162,18 +1174,6 @@ body:has(#gh-sort-count:checked) .vk-gh-grid > [data-gh-item] { order: var(--gh-
           <p class="vk-filter__status" id="ghavanin-status" role="status" aria-live="polite">
             <strong data-gh-count>۱۱۰</strong> قانون نمایش داده می‌شود.
           </p>
-        </div>
-        <div class="vk-gh-hits" data-gh-hits hidden>
-          <div class="vk-gh-hits__head">
-            <p class="vk-eyebrow">ماده‌های قانونی</p>
-            <p class="vk-gh-hits__status" role="status" aria-live="polite"><strong data-gh-hit-count>۰</strong> ماده در سایت پیدا شد.</p>
-          </div>
-          <ul class="vk-gh-hits__list" data-gh-hit-list></ul>
-          <p class="vk-gh-hits__empty" data-gh-hit-empty hidden>ماده‌ای با این عبارت پیدا نشد؛ شماره‌ی ماده را به شکل «ماده ۵۶» بنویسید یا موضوع آن را جستجو کنید.</p>
-          <div class="vk-gh-hits__more" data-gh-hit-more hidden>
-            <button class="vk-chip" type="button" data-gh-hit-next>نمایش ماده‌های بیشتر</button>
-          </div>
-          <p class="vk-gh-hits__note">فقط ماده‌هایی که در سایت توضیح دارند پیدا می‌شوند؛ <a class="vk-link" href="articles.html">همه‌ی ماده‌های سایت</a> در بخش مقالات قانونی آمده است.</p>
         </div>
       </div>
     </div>
@@ -4029,6 +4029,7 @@ body:has(#gh-sort-count:checked) .vk-gh-grid > [data-gh-item] { order: var(--gh-
 </footer>
 
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/law-text.js"></script>
   <script src="assets/js/ghavanin-articles.js"></script>
   <script src="assets/js/ghavanin.js"></script>
 </body>

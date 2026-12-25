@@ -513,6 +513,24 @@
   font-size: 0.875rem;
 }
 
+.vk-gh-hit__text {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-top: 2px;
+  padding-top: 8px;
+  font-size: 0.85rem;
+  line-height: 1.95;
+  color: var(--vk-text);
+  white-space: pre-line;
+  border-top: 1px dashed var(--vk-border);
+}
+
+.vk-gh-hit__text--loading,
+.vk-gh-hit__text--empty {
+  font-size: 0.78rem;
+  color: var(--vk-text-muted);
+}
+
 .vk-gh-hits__more {
   margin-top: var(--vk-space-1);
 }
@@ -1375,5 +1393,162 @@
 @media (prefers-reduced-motion: reduce) {
   .vk-gh-timeline__source {
     transition: none;
+  }
+}
+
+
+
+/* ==========================================================================
+   جلوه‌های تازه‌ی «مرجع قوانین کشور»
+   ========================================================================== */
+
+.vk-gh-hero .vk-ambient-glow {
+  animation-duration: 1.2s, 12s;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .vk-gh-hero__title {
+    background-image: var(--vk-gold-foil, linear-gradient(112deg, #f8f0dd, #d9be85 48%, #a9813b));
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: vk-foil-sweep 16s ease-in-out infinite alternate;
+  }
+}
+
+.vk-gh-card {
+  transition: transform 0.35s var(--vk-ease-waterfall, cubic-bezier(0.16, 1, 0.3, 1)),
+    box-shadow 0.35s var(--vk-ease),
+    border-color 0.3s var(--vk-ease),
+    background-color 0.3s var(--vk-ease);
+}
+
+.vk-gh-card:hover,
+.vk-gh-card:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 48px -32px rgba(12, 27, 46, 0.45);
+}
+
+.vk-gh-card:hover {
+  background-image: radial-gradient(
+    380px circle at var(--vk-glow-x, 50%) var(--vk-glow-y, 0%),
+    color-mix(in srgb, var(--vk-gold-400) 16%, transparent),
+    transparent 68%
+  );
+}
+
+.vk-gh-card__title a {
+  transition: color var(--vk-dur-fast, 160ms) var(--vk-ease);
+}
+
+.vk-gh-card:hover .vk-gh-card__title a,
+.vk-gh-card:focus-within .vk-gh-card__title a {
+  color: var(--vk-accent-strong);
+}
+
+.vk-gh-search__panel {
+  box-shadow: var(--vk-shadow-md);
+}
+
+.vk-gh-hit a {
+  transition: border-color 0.25s var(--vk-ease),
+    box-shadow 0.25s var(--vk-ease),
+    transform 0.28s var(--vk-ease-waterfall, cubic-bezier(0.16, 1, 0.3, 1)),
+    background-color 0.25s var(--vk-ease);
+}
+
+.vk-gh-hit a:hover,
+.vk-gh-hit a:focus-visible {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--vk-accent) 55%, var(--vk-border));
+  box-shadow: 0 14px 28px -24px rgba(12, 27, 46, 0.4);
+  background-image: radial-gradient(
+    360px circle at var(--vk-glow-x, 50%) var(--vk-glow-y, 0%),
+    color-mix(in srgb, var(--vk-gold-400) 13%, transparent),
+    transparent 70%
+  );
+}
+
+.vk-gh-hit__num {
+  padding: 1px 9px;
+  background: color-mix(in srgb, var(--vk-gold-400) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--vk-gold-500) 28%, transparent);
+  border-radius: var(--vk-radius-pill);
+}
+
+.vk-gh-hit__text--loading {
+  background-image: linear-gradient(
+    100deg,
+    var(--vk-text-muted) 30%,
+    var(--vk-accent-strong) 50%,
+    var(--vk-text-muted) 70%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: vk-shimmer 1.6s linear infinite;
+}
+
+.vk-gh-recent {
+  scroll-snap-type: inline mandatory;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+}
+
+.vk-gh-recent > * {
+  scroll-snap-align: start;
+}
+
+.vk-gh-recent__item a {
+  transition: transform 0.3s var(--vk-ease-waterfall, cubic-bezier(0.16, 1, 0.3, 1)),
+    box-shadow 0.3s var(--vk-ease),
+    border-color 0.25s var(--vk-ease);
+}
+
+.vk-gh-recent__item a:hover,
+.vk-gh-recent__item a:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: var(--vk-shadow-md);
+}
+
+.vk-gh-article a {
+  transition: transform 0.28s var(--vk-ease-waterfall, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 0.25s var(--vk-ease),
+    box-shadow 0.25s var(--vk-ease);
+}
+
+.vk-gh-article a:hover,
+.vk-gh-article a:focus-visible {
+  box-shadow: 0 12px 24px -22px rgba(12, 27, 46, 0.35);
+}
+
+.vk-gh-stat strong {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vk-gh-hit__text--loading {
+    background: none !important;
+    animation: none !important;
+    color: var(--vk-text-muted) !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+
+  .vk-gh-card,
+  .vk-gh-hit a,
+  .vk-gh-recent__item a,
+  .vk-gh-article a {
+    transition-duration: 0.01ms !important;
+  }
+
+  .vk-gh-card:hover,
+  .vk-gh-hit a:hover,
+  .vk-gh-recent__item a:hover,
+  .vk-gh-article a:hover {
+    transform: none;
   }
 }
