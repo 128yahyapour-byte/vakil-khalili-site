@@ -2625,3 +2625,26 @@
   script.async = false;
   doc.head.appendChild(script);
 })();
+
+
+
+/* ---------- بارگذاری منوی کشویی دسته‌بندی‌های سایت ---------- */
+
+(function () {
+  "use strict";
+  var doc = document;
+  if (doc.querySelector('script[src*="assets/js/site-menu.js"]')) return;
+  var mainScript =
+    doc.currentScript || doc.querySelector('script[src*="assets/js/main.js"]');
+  var mainSrc = mainScript && mainScript.src ? mainScript.src : "";
+  var base = mainSrc ? mainSrc.replace(/assets\/js\/main\.js(?:[?#].*)?$/, "") : "";
+  var src = base
+    ? base + "assets/js/site-menu.js"
+    : /\/gh(?:anoon|avanin)\//.test(window.location.pathname || "")
+      ? "../assets/js/site-menu.js"
+      : "assets/js/site-menu.js";
+  var script = doc.createElement("script");
+  script.src = src;
+  script.async = false;
+  doc.head.appendChild(script);
+})();
