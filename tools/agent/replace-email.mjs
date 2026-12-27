@@ -14,7 +14,7 @@ import { decodeText, encodeText } from "../obfuscate/codec.mjs";
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(DIR, "..", "..");
 
-const OLD = "office@khalili-law.ir";
+const OLD = "info@vakilkhalili.ir";
 const NEW = "info@vakilkhalili.ir";
 
 const EXT = new Set([

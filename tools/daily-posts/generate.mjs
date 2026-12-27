@@ -470,7 +470,7 @@ const OFFICE_SCHEMA = `{
         "name": "دفتر وکالت خلیلی — وکیل مشهد",
         "url": "https://vakilkhalili.ir/",
         "telephone": "+989151195197",
-        "email": "office@khalili-law.ir",
+        "email": "info@vakilkhalili.ir",
         "image": "https://vakilkhalili.ir/assets/img/portrait.jpg",
         "areaServed": { "@type": "City", "name": "مشهد" },
         "address": {
@@ -858,7 +858,7 @@ ${faqHtml}
             </li>
             <li class="vk-contact__item">
               <span>رایانامه</span>
-              <a href="mailto:office@khalili-law.ir" dir="ltr">office@khalili-law.ir</a>
+              <a href="mailto:info@vakilkhalili.ir" dir="ltr">info@vakilkhalili.ir</a>
             </li>
             <li class="vk-contact__item">
               <span>نشانی دفتر</span>

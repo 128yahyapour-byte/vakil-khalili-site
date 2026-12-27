@@ -49,7 +49,7 @@
 						<p class="vk-contact__label">رایانامه</p>
 						<!-- /wp:paragraph -->
 						<!-- wp:paragraph {"className":"vk-contact__value"} -->
-						<p class="vk-contact__value"><a href="mailto:office@khalili-law.ir" dir="ltr">office@khalili-law.ir</a></p>
+						<p class="vk-contact__value"><a href="mailto:info@vakilkhalili.ir" dir="ltr">info@vakilkhalili.ir</a></p>
 						<!-- /wp:paragraph -->
 					</div>
 					<!-- /wp:group -->

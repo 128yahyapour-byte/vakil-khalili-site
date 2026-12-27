@@ -228,7 +228,7 @@ const officeSchema = {
   name: "دفتر وکالت خلیلی — وکیل مشهد",
   url: `${SITE}/`,
   telephone: PHONE,
-  email: "office@khalili-law.ir",
+  email: "info@vakilkhalili.ir",
   image: `${SITE}/assets/img/portrait.jpg`,
   areaServed: { "@type": "City", name: "مشهد" },
   address: {
