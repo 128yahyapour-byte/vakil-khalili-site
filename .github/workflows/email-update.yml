@@ -1,0 +1,47 @@
+name: جایگزینی ایمیل تماس
+
+# اجرای دستی یا با تغییر خود اسکریپت: ایمیل office@khalili-law.ir را در همه‌ی
+# فایل‌های سایت (از جمله متن‌های کدشده‌ی data-x) به info@vakilkhalili.ir تغییر می‌دهد
+# و نتیجه را کامیت و پوش می‌کند؛ GitHub Pages خودش دامنه را به‌روز می‌کند.
+on:
+  push:
+    paths:
+      - tools/agent/replace-email.mjs
+      - .github/workflows/email-update.yml
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: email-update
+  cancel-in-progress: false
+
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: آوردن آخرین وضعیت مخزن
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: جایگزینی ایمیل
+        run: node tools/agent/replace-email.mjs
+
+      - name: کامیت و پوش
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git commit -m "تغییر ایمیل تماس سایت به info@vakilkhalili.ir" || echo "nothing to commit"
+          git push
