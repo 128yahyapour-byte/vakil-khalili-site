@@ -20,7 +20,7 @@ const NEW = "info@vakilkhalili.ir";
 const EXT = new Set([
   ".html", ".htm", ".md", ".txt", ".xml", ".json", ".mjs", ".js", ".php", ".css", ".yml", ".yaml",
 ]);
-const SKIP = new Set([".git", "node_modules", "assets/img", "assets/data"]);
+const SKIP = new Set([".git", ".github", "node_modules", "assets/img", "assets/data"]);
 
 const changed = [];
 let encodedCount = 0;
