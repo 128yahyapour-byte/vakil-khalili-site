@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T17:55:34.147Z",
+  "generatedAt": "2026-12-28T19:36:07.993Z",
   "generator": "tools/legaltech/build-repository.mjs",
   "mode": "build",
   "today": "2026-12-28",
@@ -36,8 +36,18 @@
       "interactive-tools": 19
     },
     "byStatus": {
-      "discovered": 217
+      "source_verified": 30,
+      "discovered": 142,
+      "copyright_verified": 45
     },
+    "byCopyrightStatus": {
+      "not_created": 172,
+      "official_public": 32,
+      "internal_original": 13
+    },
+    "withDescription": 75,
+    "withSource": 75,
+    "withLastReviewedAt": 75,
     "issues": 0
   },
   "articles": {

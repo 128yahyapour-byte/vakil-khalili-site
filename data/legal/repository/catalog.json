@@ -10,17 +10,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "برای اجاره‌ی واحد مسکونی: تعیین مدت، مبلغ اجاره، ودیعه، هزینه‌های مصرفی و تعهدات موجر و مستأجر. به مالکان و مستأجران کمک می‌کند شرایط پرداخت و تخلیه را از ابتدا روشن کنند.",
     "keywords": [
       "اجاره مسکن",
       "قرارداد اجاره"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون روابط موجر و مستأجر ۱۳۷۶؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -31,8 +36,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-commercial-lease",
@@ -44,17 +49,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "برای اجاره‌ی مغازه یا واحد تجاری: مدت، اجاره‌بها، سرقفلی، حق کسب و پیشه و تعهدات طرفین. مناسب کسب‌وکارهایی که محل کار را برای فعالیت تجاری اجاره می‌کنند.",
     "keywords": [
       "اجاره تجاری",
       "ملک تجاری"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون روابط موجر و مستأجر ۱۳۷۶؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -65,8 +75,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-office-lease",
@@ -78,17 +88,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "برای اجاره‌ی دفتر کار یا واحد اداری: مدت، مبلغ اجاره، ودیعه و شرایط استفاده و تخلیه. برای شرکت‌ها و کسب‌وکارهایی که فضای اداری اجاره می‌کنند.",
     "keywords": [
       "اجاره اداری",
       "دفتر کار"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون روابط موجر و مستأجر ۱۳۷۶؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -99,8 +114,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-industrial-lease",
@@ -112,17 +127,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "برای اجاره‌ی کارگاه، انبار یا فضای صنعتی: مدت، اجاره‌بها، ودیعه، تعمیرات و مسئولیت‌های بهره‌بردار. مناسب واحدهای تولیدی و صنعتی.",
     "keywords": [
       "اجاره صنعتی",
       "کارگاه"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون روابط موجر و مستأجر ۱۳۷۶؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -133,8 +153,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-sale-agreement",
@@ -147,17 +167,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "مبایعه‌نامه‌ی خرید و فروش ملک با ذکر طرفین، پلاک ثبتی، مبلغ، شرایط پرداخت و تعهد به تنظیم سند رسمی. برای معاملات ملکی پیش از تنظیم سند رسمی.",
     "keywords": [
       "مبایعه‌نامه",
       "خرید و فروش ملک"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون الزام به ثبت رسمی معاملات اموال غیرمنقول",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -168,8 +193,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-promise-of-sale",
@@ -182,17 +207,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "قولنامه برای تعهد به فروش ملک در زمان و شرایط مشخص؛ شامل ثمن، مهلت تنظیم سند و وجه التزام. برای توافق‌های مقدماتی خرید و فروش ملک.",
     "keywords": [
       "قولنامه",
       "تعهد فروش"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون الزام به ثبت رسمی معاملات اموال غیرمنقول",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -203,8 +233,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-building-pre-sale",
@@ -217,17 +247,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "قرارداد پیش‌فروش واحد ساختمانی بر پایه‌ی قانون پیش‌فروش ساختمان؛ شامل مشخصات واحد، اقساط، زمان تحویل و تعهدات سازنده. برای خریداران و سازندگان پروژه‌های در حال ساخت.",
     "keywords": [
       "پیش‌فروش ساختمان",
       "آپارتمان"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون پیش‌فروش ساختمان ۱۳۸۹",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -238,8 +273,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-construction-partnership",
@@ -252,17 +287,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "قرارداد مشارکت در ساخت بین مالک زمین و سازنده؛ شامل سهم‌ها، مدت ساخت، هزینه‌ها و نحوه‌ی تحویل واحدها. برای پروژه‌های مشارکتی ساختمانی.",
     "keywords": [
       "مشارکت در ساخت",
       "مالک و سازنده"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -273,8 +313,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-construction-contracting",
@@ -286,17 +326,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد پیمانکاری ساختمان برای تعیین دامنه‌ی کار، مبلغ، جدول زمانی، مصالح و ضمانت اجراها. مناسب کارفرمایان و پیمانکاران ساختمانی.",
     "keywords": [
       "پیمانکاری ساختمان",
       "پیمان"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -307,8 +352,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-construction-management",
@@ -320,17 +365,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد مدیریت پیمان برای سپردن مدیریت اجرای پروژه به مدیر پیمان؛ شامل اختیارات، گزارش‌دهی و مسئولیت‌ها. برای پروژه‌هایی که چند پیمانکار دارند.",
     "keywords": [
       "مدیریت پیمان",
       "مدیر پروژه"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -341,8 +391,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-renovation",
@@ -355,17 +405,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "قرارداد بازسازی و تعمیر ساختمان با تعیین شرح کار، مصالح، مبلغ، زمان‌بندی و تحویل کار. برای مالکان و مستأجرانی که واحد را بازسازی می‌کنند.",
     "keywords": [
       "بازسازی",
       "تعمیرات ساختمان"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -376,8 +431,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-joint-property-purchase",
@@ -390,17 +445,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "قرارداد خرید مشترک ملک برای مشخص کردن سهم هر شریک، نحوه‌ی پرداخت و شرایط انتقال یا فروش بعدی. برای دو یا چند نفر که با هم ملک می‌خرند.",
     "keywords": [
       "مشارکت در خرید",
       "خرید مشترک ملک"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون افراز و فروش املاک مشاع",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -411,8 +471,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-goodwill",
@@ -424,17 +484,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد سرقفلی مغازه یا واحد تجاری برای انتقال یا تعیین حق سرقفلی، مبلغ و شرایط تخلیه. بر پایه‌ی قانون روابط موجر و مستأجر ۱۳۷۶.",
     "keywords": [
       "سرقفلی",
       "حق کسب و پیشه"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون روابط موجر و مستأجر ۱۳۷۶",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -445,8 +510,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-business-goodwill",
@@ -458,17 +523,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد حق کسب و پیشه برای انتقال حق ناشی از فعالیت تجاری در محل استیجاری، با ذکر مبلغ و شرایط واگذاری. برای مغازه‌ها و واحدهای تجاری قدیمی.",
     "keywords": [
       "حق کسب و پیشه",
       "انتقال کسب"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون روابط موجر و مستأجر ۱۳۵۶؛ قانون روابط موجر و مستأجر ۱۳۷۶",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -479,8 +549,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-assignment-benefits",
@@ -493,17 +563,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "قرارداد واگذاری منافع ملک به دیگری در مدت و شرایط مشخص؛ شامل مبلغ، تعهدات و نحوه‌ی تحویل. برای واگذاری حق استفاده از ملک بدون انتقال مالکیت.",
     "keywords": [
       "واگذاری منافع",
       "انتقال منافع"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -514,8 +589,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-settlement-transfer",
@@ -528,17 +603,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "صلح‌نامه برای انتقال حقوق یا مال با توافق طرفین و بدون تشریفات بیع؛ شامل موضوع، مبلغ و تعهدات. برای انتقال سهم، حقوق یا پایان اختلاف‌ها.",
     "keywords": [
       "صلح‌نامه",
       "انتقال حقوق"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -549,8 +629,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-goods-sale",
@@ -562,17 +642,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد خرید و فروش کالا با تعیین نوع، مقدار، قیمت، زمان و محل تحویل و ضمانت اجراها. برای معاملات تجاری عمده و خرد.",
     "keywords": [
       "خرید و فروش کالا",
       "بیع تجاری"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون تجارت؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -583,8 +668,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-services-sale",
@@ -596,17 +681,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد فروش خدمات با تعیین شرح خدمات، مدت، مبلغ، سطح کیفیت و شرایط فسخ. برای پیمانکاران و ارائه‌دهندگان خدمات.",
     "keywords": [
       "فروش خدمات",
       "قرارداد خدماتی"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون تجارت",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -617,8 +707,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-agency",
@@ -630,17 +720,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد نمایندگی برای تعیین محدوده‌ی اختیارات نماینده، منطقه‌ی فروش، پورسانت و تعهدات طرفین. برای گسترش شبکه‌ی فروش.",
     "keywords": [
       "نمایندگی",
       "نماینده فروش"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون تجارت؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -651,8 +746,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-commission-agency",
@@ -664,17 +759,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد عاملیت تجاری برای انجام معاملات به نام و حساب عامل در برابر کارمزد؛ شامل اختیارات و مسئولیت‌ها. برای معاملات تجاری و بازرگانی.",
     "keywords": [
       "عاملیت",
       "کارمزد"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون تجارت",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -685,8 +785,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-distribution",
@@ -698,17 +798,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد توزیع برای تعیین محدوده‌ی بازار، شرایط خرید و فروش، انحصار و تعهدات توزیع‌کننده. برای توزیع کالا در شهرها یا استان‌ها.",
     "keywords": [
       "توزیع",
       "شبکه فروش"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون تجارت؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -719,8 +824,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-franchise",
@@ -732,17 +837,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد فرانچایز برای اعطای حق استفاده از برند و روش کاری؛ شامل حق امتیاز، آموزش، کنترل کیفیت و مدت. برای توسعه‌ی زنجیره‌ای کسب‌وکار.",
     "keywords": [
       "فرانچایز",
       "امتیاز تجاری"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون تجارت؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -753,8 +863,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-supply",
@@ -766,17 +876,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد تأمین کالا برای تعیین نوع و مقدار کالا، قیمت، زمان‌بندی تحویل و جریمه‌ی تأخیر. برای رابطه‌ی بلندمدت با تأمین‌کننده.",
     "keywords": [
       "تأمین کالا",
       "تأمین‌کننده"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون تجارت",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -787,8 +902,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-business-cooperation",
@@ -800,17 +915,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد همکاری تجاری برای تعیین سهم و مسئولیت طرفین در یک پروژه یا بازار مشترک؛ شامل تقسیم درآمد و محرمانگی. برای همکاری‌های موقت و بلندمدت.",
     "keywords": [
       "همکاری تجاری",
       "توافق همکاری"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون تجارت",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -821,8 +941,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-civil-partnership",
@@ -834,17 +954,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد مشارکت مدنی برای انجام یک کار یا فعالیت مشترک با تعیین سرمایه، سهم سود و زیان و اختیارات شرکا. بر پایه‌ی قواعد شرکت مدنی در قانون مدنی.",
     "keywords": [
       "مشارکت مدنی",
       "شراکت"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -855,8 +980,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-investment",
@@ -869,17 +994,22 @@
       "business",
       "organization"
     ],
-    "description": null,
+    "description": "قرارداد سرمایه‌گذاری با تعیین مبلغ، نحوه‌ی مشارکت، سهم سود و زیان، مدت و شرایط خروج. برای جذب سرمایه در کسب‌وکار یا پروژه.",
     "keywords": [
       "سرمایه‌گذاری",
       "جذب سرمایه"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون تجارت؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -890,8 +1020,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-nda",
@@ -904,17 +1034,22 @@
       "business",
       "organization"
     ],
-    "description": null,
+    "description": "قرارداد محرمانگی (NDA) برای حفاظت از اطلاعات فنی و تجاری؛ شامل تعریف اطلاعات محرمانه، مدت و جریمه‌ی نقض. برای مذاکرات و همکاری‌های تجاری.",
     "keywords": [
       "محرمانگی",
       "NDA"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون تجارت",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -925,8 +1060,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-non-compete",
@@ -938,17 +1073,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد عدم رقابت برای تعیین محدوده‌ی زمانی و موضوعی منع رقابت و جبران خسارت. برای شرکا، مدیران و کارکنان کلیدی.",
     "keywords": [
       "عدم رقابت",
       "منع رقابت"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون تجارت",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -959,8 +1099,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-share-transfer",
@@ -972,17 +1112,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد انتقال سهام شرکت برای تعیین تعداد سهام، مبلغ، شرایط پرداخت و تعهدات انتقال‌دهنده و انتقال‌گیرنده. بر پایه‌ی قانون تجارت و اساسنامه‌ی شرکت.",
     "keywords": [
       "انتقال سهام",
       "سهام شرکت"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون تجارت",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -993,8 +1138,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-business-management",
@@ -1006,17 +1151,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "قرارداد مدیریت کسب‌وکار برای واگذاری اداره‌ی روزمره به مدیر؛ شامل حدود اختیار، گزارش‌دهی، مبلغ و مدت. برای مالکان و سرمایه‌گذاران غیرحاضر.",
     "keywords": [
       "مدیریت کسب‌وکار",
       "مدیرعامل"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
+    "source": {
+      "type": "official_law",
+      "name": "قانون تجارت؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
     "copyrightStatus": "not_created",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -1027,8 +1177,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "source_verified",
+    "limitations": "متن نهایی این قالب هنوز تولید نشده و پیش از فروش باید با منبع رسمی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "contract-employment",
@@ -2488,17 +2638,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "دادخواست مطالبه‌ی وجه برای وصول طلب نقدی، چک یا سفته؛ شامل مشخصات طرفین، بهای خواسته و دلایل. برای طرح دعوای مالی در دادگاه حقوقی.",
     "keywords": [
       "مطالبه وجه",
       "دادخواست"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2509,8 +2664,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-claim-damages",
@@ -2523,17 +2678,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "دادخواست مطالبه‌ی خسارت برای جبران زیان‌های مادی و معنوی؛ شامل شرح خسارت، مستندات و میزان مطالبه. برای دعاوی مسئولیت مدنی و قراردادی.",
     "keywords": [
       "مطالبه خسارت",
       "خسارت"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی؛ قانون مسئولیت مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2544,8 +2704,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-claim-rent",
@@ -2558,17 +2718,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "دادخواست مطالبه‌ی اجرت‌المثل برای استفاده‌ی غیرمجاز از مال یا منافع ملک؛ شامل مدت تصرف و مبلغ کارشناسی. برای دعاوی ملکی و غصب.",
     "keywords": [
       "اجرت‌المثل",
       "اجرت المثل"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2579,8 +2744,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-eviction",
@@ -2593,17 +2758,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "دادخواست تخلیه‌ی ملک تجاری یا مسکونی بر پایه‌ی اجاره‌نامه و قانون روابط موجر و مستأجر؛ شامل مشخصات ید و دلایل تخلیه. برای موجرانی که تخلیه‌ی عین مستأجره را می‌خواهند.",
     "keywords": [
       "تخلیه",
       "تخلیه ملک"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون روابط موجر و مستأجر ۱۳۷۶؛ قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2614,8 +2784,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-specific-performance-deed",
@@ -2628,17 +2798,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "دادخواست الزام به تنظیم سند رسمی برای اجبار فروشنده به انتقال رسمی ملک؛ شامل قولنامه، اثبات پرداخت ثمن و مشخصات پلاک ثبتی. برای خریداران ملک با سند عادی.",
     "keywords": [
       "الزام به تنظیم سند",
       "سند رسمی"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون الزام به ثبت رسمی معاملات اموال غیرمنقول؛ قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2649,8 +2824,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-rescission",
@@ -2663,17 +2838,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "دادخواست فسخ قرارداد برای اعمال خیار یا تخلف طرف مقابل؛ شامل شرح تخلف، مستندات و اعلام فسخ. برای قراردادهای ملکی، تجاری و خدمات.",
     "keywords": [
       "فسخ قرارداد",
       "فسخ"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2684,8 +2864,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-annulment",
@@ -2698,17 +2878,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "دادخواست ابطال قرارداد برای اعلام بطلان معامله؛ شامل دلایل قانونی بطلان مانند عدم اهلیت یا فقدان موضوع. برای معاملات باطل از پایه.",
     "keywords": [
       "ابطال قرارداد",
       "بطلان"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2719,8 +2904,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-mahr",
@@ -2732,17 +2917,22 @@
     "audience": [
       "individual"
     ],
-    "description": null,
+    "description": "دادخواست مطالبه‌ی مهریه برای وصول مهریه‌ی تعیین‌شده در سند نکاحیه؛ شامل نوع مهر، سررسید و اموال قابل توقیف. برای پرونده‌های خانواده در دادگاه خانواده.",
     "keywords": [
       "مطالبه مهریه",
       "مهریه"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون حمایت خانواده؛ قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2753,8 +2943,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-alimony",
@@ -2766,17 +2956,22 @@
     "audience": [
       "individual"
     ],
-    "description": null,
+    "description": "دادخواست مطالبه‌ی نفقه برای وصول هزینه‌های زندگی زن یا فرزند؛ شامل مدارک هزینه و توان مالی خوانده. برای پرونده‌های نفقه در دادگاه خانواده.",
     "keywords": [
       "مطالبه نفقه",
       "نفقه"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون حمایت خانواده",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2787,8 +2982,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-custody",
@@ -2800,17 +2995,22 @@
     "audience": [
       "individual"
     ],
-    "description": null,
+    "description": "دادخواست حضانت فرزند برای تعیین یا تغییر نگهداری؛ شامل وضعیت کودک، توانایی والدین و مصلحت طفل. برای اختلاف والدین پس از جدایی.",
     "keywords": [
       "حضانت",
       "دادخواست حضانت"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون حمایت خانواده",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2821,8 +3021,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-visitation",
@@ -2834,17 +3034,22 @@
     "audience": [
       "individual"
     ],
-    "description": null,
+    "description": "دادخواست ملاقات فرزند برای تعیین زمان و مکان دیدار والد غیرحاضن؛ شامل پیشینه‌ی دیدارها و نظر مددکار. برای اجرای حق ملاقات کودک.",
     "keywords": [
       "ملاقات فرزند",
       "حق ملاقات"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون حمایت خانواده",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2855,8 +3060,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-inheritance-certificate",
@@ -2868,17 +3073,22 @@
     "audience": [
       "individual"
     ],
-    "description": null,
+    "description": "درخواست انحصار وراثت برای صدور گواهی حصر وراثت؛ شامل مدارک فوت، نسب و اموال متوفی. برای تقسیم ترکه و انتقال ارث.",
     "keywords": [
       "انحصار وراثت",
       "گواهی حصر وراثت"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون امور حسبی؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2889,8 +3099,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-estate-division",
@@ -2902,17 +3112,22 @@
     "audience": [
       "individual"
     ],
-    "description": null,
+    "description": "درخواست تقسیم ترکه برای تعیین سهم ورثه و فروش یا تقسیم اموال مشترک؛ شامل گواهی حصر وراثت و فهرست اموال. برای پایان اختلاف ورثه.",
     "keywords": [
       "تقسیم ترکه",
       "ارث"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون امور حسبی؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2923,8 +3138,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-insolvency",
@@ -2936,17 +3151,22 @@
     "audience": [
       "individual"
     ],
-    "description": null,
+    "description": "درخواست اعسار برای تقسیط یا معافیت از هزینه‌ی دادرسی و محکوم‌به؛ شامل مدارک درآمد، اموال و مخارج زندگی. برای بدهکاران ناتوان از پرداخت.",
     "keywords": [
       "اعسار",
       "عدم توانایی پرداخت"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی؛ قانون نحوه اجرای محکومیت‌های مالی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2957,8 +3177,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-installment",
@@ -2971,17 +3191,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "درخواست تقسیط محکوم‌به برای پرداخت تدریجی دین ناشی از حکم یا سند؛ شامل میزان درآمد و پیشنهاد اقساط. برای محکوم‌علیه در مرحله‌ی اجرای حکم.",
     "keywords": [
       "تقسیط محکوم‌به",
       "اقساط"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون نحوه اجرای محکومیت‌های مالی؛ قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -2992,8 +3217,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-attachment",
@@ -3006,17 +3231,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "درخواست تأمین خواسته برای توقیف اموال خوانده پیش از صدور حکم؛ شامل دلیل طلب و خطر تضییع حقوق خواهان. برای حفظ اموال در طول دعوا.",
     "keywords": [
       "تأمین خواسته",
       "توقیف اموال"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3027,8 +3257,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-temporary-order",
@@ -3041,17 +3271,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "درخواست دستور موقت برای حفظ وضعیت یا جلوگیری از ورود ضرر فوری؛ شامل فوریت و دلیل درخواست. برای اقدام پیش از رسیدگی اصلی.",
     "keywords": [
       "دستور موقت",
       "تأمین"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3062,8 +3297,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-writ-of-execution",
@@ -3076,17 +3311,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "درخواست صدور اجرائیه برای اجرای سند رسمی لازم‌الاجرا یا حکم؛ شامل مشخصات سند و محکوم‌به. برای شروع اجرای احکام.",
     "keywords": [
       "صدور اجرائیه",
       "اجرائیه"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون اجرای احکام مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3097,8 +3337,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-enforcement",
@@ -3111,17 +3351,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "درخواست اجرای حکم برای وصول محکوم‌به یا اجرای تعهد؛ شامل مدارک حکم، اقامه‌ی اجراییه و اموال محکوم‌علیه. برای مرحله‌ی اجرای احکام مدنی.",
     "keywords": [
       "اجرای حکم",
       "اجرای احکام"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون اجرای احکام مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3132,8 +3377,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-appeal",
@@ -3146,17 +3391,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "لایحه‌ی تجدیدنظرخواهی برای اعتراض به رأی بدوی در مهلت قانونی؛ شامل شماره پرونده، دلایل اعتراض و مستندات. برای دادگاه تجدیدنظر.",
     "keywords": [
       "تجدیدنظرخواهی",
       "لایحه تجدیدنظر"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3167,8 +3417,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-cassation",
@@ -3181,17 +3431,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "درخواست فرجام‌خواهی برای اعتراض به رأی قطعی در موارد قانونی؛ شامل جهات فرجام و مستندات. برای دیوان عالی کشور.",
     "keywords": [
       "فرجام‌خواهی",
       "فرجام"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3202,8 +3457,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-retrial",
@@ -3216,17 +3471,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "درخواست اعاده‌ی دادرسی برای بازگشت به پرونده پس از کشف دلیل جدید یا اشتباه قاضی؛ شامل جهات قانونی و مدارک. برای آرای قطعی.",
     "keywords": [
       "اعاده دادرسی",
       "اعاده"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3237,8 +3497,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-objection",
@@ -3251,17 +3511,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "درخواست واخواهی برای اعتراض به رأی غیابی در مهلت قانونی؛ شامل دلیل غیبت و دفاعیات. برای رأی‌هایی که خوانده حاضر نبوده است.",
     "keywords": [
       "واخواهی",
       "رأی غیابی"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3272,8 +3537,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-legal-notice",
@@ -3286,17 +3551,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "اظهارنامه‌ی رسمی برای اعلام مطالبه یا فسخ یا رجوع؛ شامل متن اراده و مدارک پیوست. برای ثبت در دفاتر خدمات قضایی و ایجاد دلیل.",
     "keywords": [
       "اظهارنامه",
       "اظهارنامه رسمی"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3307,8 +3577,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-defense-brief",
@@ -3321,17 +3591,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "لایحه‌ی دفاعیه برای پاسخ به ادعای طرف مقابل؛ شامل دفاع حقوقی، مستندات و نتیجه‌ی خواسته. برای جلسات و شعب رسیدگی.",
     "keywords": [
       "لایحه دفاعیه",
       "دفاعیه"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی؛ قانون آیین دادرسی کیفری",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3342,8 +3617,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-financial-claim",
@@ -3356,17 +3631,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "دادخواست مالی برای دعاوی قابل تقویم به پول؛ شامل بهای خواسته، محاسبه‌ی هزینه‌ی دادرسی و مستندات. برای دادگاه حقوقی.",
     "keywords": [
       "دادخواست مالی",
       "دعوای مالی"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3377,8 +3657,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-nonfinancial-claim",
@@ -3391,17 +3671,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "دادخواست غیرمالی برای دعاوی بدون بهای خواسته مانند اثبات نسب یا الزام به کار؛ شامل موضوع دعوا و دلایل. برای دادگاه حقوقی.",
     "keywords": [
       "دادخواست غیرمالی",
       "دعوای غیرمالی"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3412,8 +3697,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-criminal-complaint",
@@ -3426,17 +3711,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "شکوائیه برای طرح شکایت کیفری علیه عامل جرم؛ شامل شرح جرم، مستندات، شهود و خواسته. برای ثبت در دادسرا.",
     "keywords": [
       "شکوائیه",
       "شکایت کیفری"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی کیفری",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3447,8 +3737,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-criminal-petitions",
@@ -3461,17 +3751,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "درخواست‌های مرتبط با دعاوی کیفری مانند اعتراض به قرار یا درخواست تخفیف؛ شامل مشخصات پرونده و دلایل. برای مراحل دادسرا و دادگاه کیفری.",
     "keywords": [
       "دعاوی کیفری",
       "درخواست کیفری"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی کیفری؛ قانون مجازات اسلامی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3482,8 +3777,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-admin-justice-petition",
@@ -3496,17 +3791,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "دادخواست دیوان عدالت اداری برای شکایت از تصمیمات و اقدامات اداری؛ شامل مشخصات مرجع، دلایل و مهلت طرح. برای دیوان عدالت اداری.",
     "keywords": [
       "دیوان عدالت اداری",
       "دادخواست اداری"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون تشکیلات و آیین دادرسی دیوان عدالت اداری",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3517,8 +3817,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-registration-request",
@@ -3531,17 +3831,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "درخواست ثبتی برای امور ثبت اسناد و املاک مانند اصلاح سند یا ثبت ملک؛ شامل مدارک مالکیت و دلایل درخواست. برای اداره‌ی ثبت اسناد و املاک.",
     "keywords": [
       "درخواست ثبتی",
       "ثبت اسناد"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون ثبت اسناد و املاک",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3552,8 +3857,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "doc-enforcement-documents",
@@ -3566,17 +3871,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "اسناد مرتبط با اجرای احکام مانند درخواست توقیف، جلب یا مزایده؛ شامل مدارک حکم و وضعیت محکوم‌علیه. برای مرجع اجرای احکام.",
     "keywords": [
       "اجرای احکام",
       "اسناد اجرا"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون اجرای احکام مدنی؛ قانون نحوه اجرای محکومیت‌های مالی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "official_public",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3587,8 +3897,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "متن نهایی این برگه هنوز تولید نشده و پیش از فروش باید با رویه‌ی رسمی مرجع قضایی تطبیق و بازبینی حقوقی شود."
   },
   {
     "id": "service-contract-review",
@@ -3601,17 +3911,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "بازبینی قرارداد پیش از امضا از نظر تعهدات، ریسک‌ها، شروط و ضمانت اجرا؛ خروجی گزارش کتبی با پیشنهاد اصلاح. برای اشخاص و کسب‌وکارها پیش از امضای هر قرارداد.",
     "keywords": [
       "بررسی قرارداد",
       "پیش از امضا"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون تجارت",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3622,8 +3937,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
   },
   {
     "id": "service-property-contract-review",
@@ -3636,17 +3951,22 @@
       "individual",
       "business"
     ],
-    "description": null,
+    "description": "بررسی قراردادهای ملکی مانند اجاره، مبایعه‌نامه، پیش‌فروش و مشارکت در ساخت؛ با تمرکز بر وضعیت سند، پرداخت و شرایط تخلیه. برای معاملات ملکی پیش از امضا.",
     "keywords": [
       "قرارداد ملکی",
       "بررسی ملکی"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون روابط موجر و مستأجر ۱۳۷۶؛ قانون پیش‌فروش ساختمان",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3657,8 +3977,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
   },
   {
     "id": "service-commercial-contract-review",
@@ -3670,17 +3990,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "بررسی قراردادهای تجاری مانند خرید و فروش، نمایندگی و توزیع؛ شامل ریسک‌های تعهد، قیمت و فسخ. برای کسب‌وکارها و شرکت‌ها.",
     "keywords": [
       "قرارداد تجاری",
       "بررسی تجاری"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون تجارت؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3691,8 +4016,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
   },
   {
     "id": "service-contracting-review",
@@ -3704,17 +4029,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "بررسی قرارداد پیمانکاری و مشارکت در ساخت؛ شامل شرح کار، زمان‌بندی، مبلغ، مصالح و ضمانت اجرا. برای کارفرمایان و پیمانکاران.",
     "keywords": [
       "قرارداد پیمانکاری",
       "بررسی پیمان"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3725,8 +4055,8 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
   },
   {
     "id": "service-employment-review",
@@ -3738,17 +4068,22 @@
     "audience": [
       "business"
     ],
-    "description": null,
+    "description": "بررسی قرارداد کار و تعهدنامه‌های کارکنان بر پایه‌ی قانون کار؛ شامل مدت، دستمزد، مرخصی و پایان رابطه‌ی کار. برای کارفرمایان و کارگران.",
     "keywords": [
       "قرارداد استخدام",
       "بررسی کار"
     ],
     "jurisdiction": "IR",
     "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
+    "source": {
+      "type": "official_law",
+      "name": "قانون کار؛ قانون تأمین اجتماعی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
     "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
+    "lastReviewedAt": "2026-12-28",
     "version": "0.1.0",
     "legalValidity": "unknown",
     "expertApproval": {
@@ -3759,8 +4094,329 @@
     "file": null,
     "salesStatus": "not_for_sale",
     "price": null,
-    "status": "discovered",
-    "limitations": null
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
+  },
+  {
+    "id": "service-terms-review",
+    "title": "بررسی شروط قرارداد",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": "بررسی شروط قرارداد مانند خیارها، حل اختلاف، وجه التزام و شروط یک‌طرفه؛ همراه پیشنهاد متن جایگزین. برای تنظیم یا اصلاح قرارداد.",
+    "keywords": [
+      "شروط قرارداد",
+      "بررسی شروط"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": "2026-12-28",
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
+  },
+  {
+    "id": "service-sanctions-review",
+    "title": "بررسی ضمانت اجراها",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": "بررسی ضمانت اجراها و خسارت‌های پیش‌بینی‌شده در قرارداد؛ شامل وجه التزام، فسخ و مسئولیت طرفین. برای سنجش پیامد نقض قرارداد.",
+    "keywords": [
+      "ضمانت اجرا",
+      "وجه التزام"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": "2026-12-28",
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
+  },
+  {
+    "id": "service-risk-analysis",
+    "title": "بررسی ریسک‌های حقوقی",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": "شناسایی ریسک‌های حقوقی یک قرارداد یا پروژه؛ به صورت فهرست اولویت‌دار با راهکار کاهش ریسک. برای تصمیم‌گیری پیش از امضا یا اجرا.",
+    "keywords": [
+      "ریسک حقوقی",
+      "ارزیابی ریسک"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون مسئولیت مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": "2026-12-28",
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
+  },
+  {
+    "id": "service-obligations-analysis",
+    "title": "تحلیل تعهدات طرفین",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": "تحلیل تعهدات و حقوق هر طرف قرارداد به زبان روشن؛ همراه جدول زمان‌بندی و مسئولیت‌ها. برای پیشگیری از اختلاف در اجرا.",
+    "keywords": [
+      "تعهدات طرفین",
+      "تحلیل قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": "2026-12-28",
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
+  },
+  {
+    "id": "service-documents-review",
+    "title": "بررسی اسناد و مدارک",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": "بررسی اسناد و مدارک پرونده از نظر کامل بودن و انطباق؛ همراه فهرست نواقص و مدارک لازم. برای پرونده‌های حقوقی و کیفری.",
+    "keywords": [
+      "بررسی اسناد",
+      "مدارک پرونده"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی؛ قانون آیین دادرسی کیفری",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": "2026-12-28",
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
+  },
+  {
+    "id": "service-legal-report",
+    "title": "تهیه گزارش حقوقی",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business",
+      "organization"
+    ],
+    "description": "تهیه‌ی گزارش حقوقی از وضعیت یک موضوع یا پرونده؛ شامل تحلیل قانونی، ریسک‌ها و پیشنهاد مسیر. برای اشخاص و سازمان‌ها.",
+    "keywords": [
+      "گزارش حقوقی",
+      "نظر حقوقی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": {
+      "type": "official_law",
+      "name": "قانون آیین دادرسی مدنی؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": "2026-12-28",
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
+  },
+  {
+    "id": "service-transaction-review",
+    "title": "بررسی حقوقی معاملات",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": "بررسی حقوقی معاملات ملکی و مالی؛ شامل اصالت سند، وضعیت مالکیت و ریسک‌های معامله. برای خریداران و فروشندگان پیش از معامله.",
+    "keywords": [
+      "بررسی معامله",
+      "معاملات"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": {
+      "type": "official_law",
+      "name": "قانون مدنی؛ قانون الزام به ثبت رسمی معاملات اموال غیرمنقول؛ قانون ثبت اسناد و املاک",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": "2026-12-28",
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "copyright_verified",
+    "limitations": "روش اجرا و گزارش این خدمت اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
+  },
+  {
+    "id": "service-corporate-contract-review",
+    "title": "بررسی حقوقی قراردادهای شرکت‌ها",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "corporate",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": "بررسی قراردادهای شرکت‌ها مانند انتقال سهام، مشارکت و تأمین مالی؛ با توجه به قانون تجارت و اساسنامه. برای مدیران و شرکا.",
+    "keywords": [
+      "قرارداد شرکت",
+      "بررسی شرکتی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": {
+      "type": "official_law",
+      "name": "قانون تجارت؛ قانون مدنی",
+      "url": "https://qavanin.ir/",
+      "retrievedAt": "2026-12-28"
+    },
+    "copyrightStatus": "internal_original",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": "2026-12-28",
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "copyright_verified",
+    "limitations": "روش اجرای این خدمت و گزارش آن اختصاصی دفتر است؛ قیمت و زمان تحویل پس از بررسی درخواست اعلام می‌شود."
   },
   {
     "id": "service-contract-rewrite",
@@ -3952,287 +4608,6 @@
     "keywords": [
       "مکاتبات حقوقی",
       "نامه حقوقی"
-    ],
-    "jurisdiction": "IR",
-    "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
-    "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
-    "version": "0.1.0",
-    "legalValidity": "unknown",
-    "expertApproval": {
-      "status": "not_reviewed",
-      "reviewer": null,
-      "date": null
-    },
-    "file": null,
-    "salesStatus": "not_for_sale",
-    "price": null,
-    "status": "discovered",
-    "limitations": null
-  },
-  {
-    "id": "service-terms-review",
-    "title": "بررسی شروط قرارداد",
-    "productType": "service",
-    "category": "review-services",
-    "group": "review",
-    "legalField": "general",
-    "audience": [
-      "individual",
-      "business"
-    ],
-    "description": null,
-    "keywords": [
-      "شروط قرارداد",
-      "بررسی شروط"
-    ],
-    "jurisdiction": "IR",
-    "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
-    "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
-    "version": "0.1.0",
-    "legalValidity": "unknown",
-    "expertApproval": {
-      "status": "not_reviewed",
-      "reviewer": null,
-      "date": null
-    },
-    "file": null,
-    "salesStatus": "not_for_sale",
-    "price": null,
-    "status": "discovered",
-    "limitations": null
-  },
-  {
-    "id": "service-sanctions-review",
-    "title": "بررسی ضمانت اجراها",
-    "productType": "service",
-    "category": "review-services",
-    "group": "review",
-    "legalField": "general",
-    "audience": [
-      "individual",
-      "business"
-    ],
-    "description": null,
-    "keywords": [
-      "ضمانت اجرا",
-      "وجه التزام"
-    ],
-    "jurisdiction": "IR",
-    "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
-    "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
-    "version": "0.1.0",
-    "legalValidity": "unknown",
-    "expertApproval": {
-      "status": "not_reviewed",
-      "reviewer": null,
-      "date": null
-    },
-    "file": null,
-    "salesStatus": "not_for_sale",
-    "price": null,
-    "status": "discovered",
-    "limitations": null
-  },
-  {
-    "id": "service-risk-analysis",
-    "title": "بررسی ریسک‌های حقوقی",
-    "productType": "service",
-    "category": "review-services",
-    "group": "review",
-    "legalField": "general",
-    "audience": [
-      "individual",
-      "business"
-    ],
-    "description": null,
-    "keywords": [
-      "ریسک حقوقی",
-      "ارزیابی ریسک"
-    ],
-    "jurisdiction": "IR",
-    "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
-    "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
-    "version": "0.1.0",
-    "legalValidity": "unknown",
-    "expertApproval": {
-      "status": "not_reviewed",
-      "reviewer": null,
-      "date": null
-    },
-    "file": null,
-    "salesStatus": "not_for_sale",
-    "price": null,
-    "status": "discovered",
-    "limitations": null
-  },
-  {
-    "id": "service-obligations-analysis",
-    "title": "تحلیل تعهدات طرفین",
-    "productType": "service",
-    "category": "review-services",
-    "group": "review",
-    "legalField": "general",
-    "audience": [
-      "individual",
-      "business"
-    ],
-    "description": null,
-    "keywords": [
-      "تعهدات طرفین",
-      "تحلیل قرارداد"
-    ],
-    "jurisdiction": "IR",
-    "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
-    "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
-    "version": "0.1.0",
-    "legalValidity": "unknown",
-    "expertApproval": {
-      "status": "not_reviewed",
-      "reviewer": null,
-      "date": null
-    },
-    "file": null,
-    "salesStatus": "not_for_sale",
-    "price": null,
-    "status": "discovered",
-    "limitations": null
-  },
-  {
-    "id": "service-documents-review",
-    "title": "بررسی اسناد و مدارک",
-    "productType": "service",
-    "category": "review-services",
-    "group": "review",
-    "legalField": "general",
-    "audience": [
-      "individual",
-      "business"
-    ],
-    "description": null,
-    "keywords": [
-      "بررسی اسناد",
-      "مدارک پرونده"
-    ],
-    "jurisdiction": "IR",
-    "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
-    "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
-    "version": "0.1.0",
-    "legalValidity": "unknown",
-    "expertApproval": {
-      "status": "not_reviewed",
-      "reviewer": null,
-      "date": null
-    },
-    "file": null,
-    "salesStatus": "not_for_sale",
-    "price": null,
-    "status": "discovered",
-    "limitations": null
-  },
-  {
-    "id": "service-legal-report",
-    "title": "تهیه گزارش حقوقی",
-    "productType": "service",
-    "category": "review-services",
-    "group": "review",
-    "legalField": "general",
-    "audience": [
-      "individual",
-      "business",
-      "organization"
-    ],
-    "description": null,
-    "keywords": [
-      "گزارش حقوقی",
-      "نظر حقوقی"
-    ],
-    "jurisdiction": "IR",
-    "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
-    "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
-    "version": "0.1.0",
-    "legalValidity": "unknown",
-    "expertApproval": {
-      "status": "not_reviewed",
-      "reviewer": null,
-      "date": null
-    },
-    "file": null,
-    "salesStatus": "not_for_sale",
-    "price": null,
-    "status": "discovered",
-    "limitations": null
-  },
-  {
-    "id": "service-transaction-review",
-    "title": "بررسی حقوقی معاملات",
-    "productType": "service",
-    "category": "review-services",
-    "group": "review",
-    "legalField": "property",
-    "audience": [
-      "individual",
-      "business"
-    ],
-    "description": null,
-    "keywords": [
-      "بررسی معامله",
-      "معاملات"
-    ],
-    "jurisdiction": "IR",
-    "language": "fa",
-    "source": null,
-    "copyrightStatus": "not_created",
-    "createdAt": "2026-12-23",
-    "lastReviewedAt": null,
-    "version": "0.1.0",
-    "legalValidity": "unknown",
-    "expertApproval": {
-      "status": "not_reviewed",
-      "reviewer": null,
-      "date": null
-    },
-    "file": null,
-    "salesStatus": "not_for_sale",
-    "price": null,
-    "status": "discovered",
-    "limitations": null
-  },
-  {
-    "id": "service-corporate-contract-review",
-    "title": "بررسی حقوقی قراردادهای شرکت‌ها",
-    "productType": "service",
-    "category": "review-services",
-    "group": "review",
-    "legalField": "corporate",
-    "audience": [
-      "business",
-      "organization"
-    ],
-    "description": null,
-    "keywords": [
-      "قرارداد شرکت",
-      "بررسی شرکتی"
     ],
     "jurisdiction": "IR",
     "language": "fa",
