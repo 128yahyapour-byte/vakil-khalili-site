@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vakilkhalili.ir/data/legal/schema/catalog-item.schema.json",
+  "title": "Legal Knowledge & Product Catalog Item",
+  "description": "طرح‌واره‌ی یک آیتم کشف‌شده یا محصول حقوقی در مخزن دانش و کاتالوگ پلتفرم LegalTech.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "productType",
+    "category",
+    "group",
+    "legalField",
+    "audience",
+    "jurisdiction",
+    "language",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "شناسه یکتا با حروف کوچک لاتین و خط تیره"
+    },
+    "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+    "productType": {
+      "type": "string",
+      "enum": [
+        "contract",
+        "legal_document",
+        "service",
+        "consultation",
+        "ebook",
+        "guide",
+        "course",
+        "package",
+        "tool",
+        "organization_product"
+      ]
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "ready-contracts",
+        "legal-documents",
+        "drafting-services",
+        "review-services",
+        "consultations",
+        "ebooks",
+        "guides",
+        "courses",
+        "legal-packages",
+        "organization-products",
+        "interactive-tools",
+        "custom-services"
+      ]
+    },
+    "group": { "type": "string", "minLength": 2, "maxLength": 60 },
+    "legalField": {
+      "type": "string",
+      "enum": [
+        "civil",
+        "commercial",
+        "family",
+        "criminal",
+        "civil_procedure",
+        "criminal_procedure",
+        "property",
+        "labor",
+        "corporate",
+        "tax",
+        "administrative",
+        "intellectual_property",
+        "technology",
+        "insurance",
+        "banking",
+        "registration",
+        "arbitration",
+        "private_international",
+        "general"
+      ]
+    },
+    "audience": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": ["individual", "business", "organization", "lawyer", "student"]
+      }
+    },
+    "description": { "type": ["string", "null"], "maxLength": 2000 },
+    "keywords": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "jurisdiction": { "type": "string", "const": "IR" },
+    "language": { "type": "string", "const": "fa" },
+    "source": {
+      "type": ["object", "null"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["official_law", "official_portal", "academic", "licensed_publisher", "internal", "unknown"]
+        },
+        "name": { "type": "string" },
+        "url": { "type": ["string", "null"] },
+        "retrievedAt": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "copyrightStatus": {
+      "type": "string",
+      "enum": [
+        "not_created",
+        "unknown",
+        "official_public",
+        "public_domain",
+        "licensed",
+        "internal_original"
+      ]
+    },
+    "createdAt": { "type": ["string", "null"] },
+    "lastReviewedAt": { "type": ["string", "null"] },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "legalValidity": {
+      "type": "string",
+      "enum": ["valid", "needs_review", "unknown", "archived"]
+    },
+    "expertApproval": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": { "type": "string", "enum": ["not_reviewed", "pending", "approved", "rejected"] },
+        "reviewer": { "type": ["string", "null"] },
+        "date": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "file": { "type": ["string", "null"] },
+    "salesStatus": {
+      "type": "string",
+      "enum": ["not_for_sale", "draft", "published", "archived"]
+    },
+    "price": {
+      "type": ["object", "null"],
+      "properties": {
+        "amount": { "type": ["integer", "null"], "minimum": 0 },
+        "currency": { "type": "string", "enum": ["IRR", "IRT"] },
+        "mode": { "type": "string", "enum": ["fixed", "quote", "subscription", "bundle", "free"] }
+      },
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "discovered",
+        "research_pending",
+        "source_verified",
+        "copyright_verified",
+        "draft_created",
+        "legal_review_pending",
+        "legally_approved",
+        "ready_to_publish",
+        "published",
+        "needs_update",
+        "archived"
+      ]
+    },
+    "limitations": { "type": ["string", "null"], "maxLength": 1000 }
+  }
+}

@@ -133,6 +133,9 @@
 - `.claude/skills/daily-law-post/SKILL.md` — اسکیل عامل برای همین خط تولید (صف، تصویر، انتشار).
 - `.github/workflows/` — `daily-law-posts.yml` (تولید روزانه)، `compress-image.yml` (کم‌حجم‌کردن خودکار عکس پرتره و انتشار)، `review-backfill.yml` (بازبینی و تصویر اختصاصی مطلب‌های موجود)، `seo-patch.yml` (ترمیم سئوی مطلب‌ها)، `agent-cmd.yml` (اجرای هر دستور عامل)، `site-check.yml` (بررسی سلامت سایت با هر push)، `import-posts.yml` (ورود مطلب‌های آماده از `posts/*.json` با هر push)، `bulk-generate.yml` (تولید انبوه مطلب در چند دور).
 - `tools/agent/` — دستورهای عامل: `cmd.mjs` (اجراکننده)، `check-site.mjs` (بررسی سلامت سایت)، `rebuild-pages.mjs` (بازسازی صفحه‌ها از JSON)، `README.md` (راهنما).
+- `docs/legaltech/` — گزارش ممیزی (`00-audit-report.md`) و معماری پلتفرم LegalTech (`01-architecture.md`). سایت زنده روی GitHub Pages استاتیک است؛ اجرای فروشگاه وردپرس/ووکامرس نیازمند هاست وردپرس و محیط Staging جداست.
+- `data/legal/` — مخزن دانش و کاتالوگ کشف‌شده‌ی محصولات حقوقی (۲۱۷ آیتم در ۵ فایل) با طرح‌واره و طبقه‌بندی؛ ساخت و اعتبارسنجی با `node tools/legaltech/build-repository.mjs` (یا `--check`).
+- `plugins/vk-legal-commerce/` — هسته‌ی افزونه‌ی اختصاصی (نقش‌ها، CPTها، جدول‌ها، REST `vk/v1`، تنظیمات، گزارش رویداد و ایمپورتر کاتالوگ با WP-CLI)؛ روی وردپرس واقعی هنوز اجرا/تست نشده و نیازمند Staging است.
 
 ---
 

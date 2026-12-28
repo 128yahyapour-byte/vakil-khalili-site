@@ -1,0 +1,30 @@
+name: اعتبارسنجی مخزن دانش حقوقی
+
+on:
+  push:
+    paths:
+      - "data/legal/**"
+      - "tools/legaltech/**"
+      - ".github/workflows/legaltech-check.yml"
+  pull_request:
+    paths:
+      - "data/legal/**"
+      - "tools/legaltech/**"
+      - ".github/workflows/legaltech-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: اعتبارسنجی کاتالوگ و فهرست ماده‌ها
+        run: node tools/legaltech/build-repository.mjs --check

@@ -1,0 +1,128 @@
+{
+  "version": "0.1.0",
+  "updatedAt": "2026-12-23",
+  "jurisdiction": "IR",
+  "language": "fa",
+  "defaultCurrency": "IRT",
+  "statuses": [
+    { "id": "discovered", "label": "کشف‌شده" },
+    { "id": "research_pending", "label": "نیازمند بررسی منبع" },
+    { "id": "source_verified", "label": "منبع راستی‌آزمایی‌شده" },
+    { "id": "copyright_verified", "label": "مجوز نشر بررسی‌شده" },
+    { "id": "draft_created", "label": "پیش‌نویس تهیه‌شده" },
+    { "id": "legal_review_pending", "label": "نیازمند بازبینی حقوقی" },
+    { "id": "legally_approved", "label": "تأیید حقوقی‌شده" },
+    { "id": "ready_to_publish", "label": "آماده‌ی انتشار" },
+    { "id": "published", "label": "منتشرشده" },
+    { "id": "needs_update", "label": "نیازمند به‌روزرسانی" },
+    { "id": "archived", "label": "بایگانی‌شده" }
+  ],
+  "copyrightStatuses": [
+    { "id": "not_created", "label": "هنوز محتوایی تولید نشده" },
+    { "id": "unknown", "label": "نامشخص" },
+    { "id": "official_public", "label": "سند رسمی عمومی" },
+    { "id": "public_domain", "label": "مالکیت عمومی" },
+    { "id": "licensed", "label": "دارای مجوز استفاده" },
+    { "id": "internal_original", "label": "تولید اختصاصی داخلی" }
+  ],
+  "legalValidity": [
+    { "id": "valid", "label": "معتبر" },
+    { "id": "needs_review", "label": "نیازمند بررسی" },
+    { "id": "unknown", "label": "نامشخص" },
+    { "id": "archived", "label": "بایگانی" }
+  ],
+  "expertApprovalStatuses": [
+    { "id": "not_reviewed", "label": "بازبینی نشده" },
+    { "id": "pending", "label": "در انتظار بازبینی" },
+    { "id": "approved", "label": "تأییدشده" },
+    { "id": "rejected", "label": "ردشده" }
+  ],
+  "salesStatuses": [
+    { "id": "not_for_sale", "label": "غیرقابل فروش" },
+    { "id": "draft", "label": "پیش‌نویس" },
+    { "id": "published", "label": "منتشرشده" },
+    { "id": "archived", "label": "بایگانی" }
+  ],
+  "productTypes": [
+    { "id": "contract", "label": "قرارداد آماده", "category": "ready-contracts" },
+    { "id": "legal_document", "label": "سند قضایی و حقوقی", "category": "legal-documents" },
+    { "id": "service", "label": "خدمت حقوقی", "category": "drafting-services" },
+    { "id": "consultation", "label": "مشاوره حقوقی", "category": "consultations" },
+    { "id": "ebook", "label": "کتاب الکترونیکی", "category": "ebooks" },
+    { "id": "guide", "label": "راهنمای حقوقی", "category": "guides" },
+    { "id": "course", "label": "دوره آموزشی", "category": "courses" },
+    { "id": "package", "label": "بسته حقوقی", "category": "legal-packages" },
+    { "id": "tool", "label": "ابزار تعاملی", "category": "interactive-tools" },
+    { "id": "organization_product", "label": "محصول سازمانی", "category": "organization-products" }
+  ],
+  "storeCategories": [
+    { "id": "ready-contracts", "label": "قراردادهای آماده", "slug": "contracts" },
+    { "id": "legal-documents", "label": "اوراق قضایی و حقوقی", "slug": "legal-documents" },
+    { "id": "drafting-services", "label": "خدمات تنظیم اسناد", "slug": "drafting-services" },
+    { "id": "review-services", "label": "خدمات بررسی اسناد", "slug": "review-services" },
+    { "id": "consultations", "label": "مشاوره حقوقی آنلاین", "slug": "consultations" },
+    { "id": "ebooks", "label": "کتاب‌های الکترونیکی", "slug": "ebooks" },
+    { "id": "guides", "label": "راهنماهای حقوقی", "slug": "guides" },
+    { "id": "courses", "label": "دوره‌های آموزشی", "slug": "courses" },
+    { "id": "legal-packages", "label": "بسته‌های حقوقی", "slug": "legal-packages" },
+    { "id": "organization-products", "label": "محصولات سازمانی", "slug": "organization-products" },
+    { "id": "interactive-tools", "label": "ابزارهای تعاملی", "slug": "interactive-tools" },
+    { "id": "custom-services", "label": "خدمات اختصاصی", "slug": "custom-services" }
+  ],
+  "contractGroups": [
+    { "id": "property", "label": "قراردادهای ملکی" },
+    { "id": "commercial", "label": "قراردادهای تجاری" },
+    { "id": "employment", "label": "استخدام و منابع انسانی" },
+    { "id": "technology", "label": "فناوری و اینترنت" },
+    { "id": "family", "label": "خانواده و اشخاص" },
+    { "id": "specialized", "label": "قراردادهای تخصصی" }
+  ],
+  "documentGroups": [
+    { "id": "civil", "label": "دادخواست‌ها و درخواست‌های حقوقی" },
+    { "id": "criminal", "label": "اسناد کیفری" },
+    { "id": "administrative", "label": "دیوان عدالت اداری" },
+    { "id": "registration", "label": "اسناد ثبتی" },
+    { "id": "enforcement", "label": "اجرای احکام" }
+  ],
+  "serviceGroups": [
+    { "id": "drafting", "label": "تنظیم و بازنویسی اسناد" },
+    { "id": "review", "label": "بررسی و ارزیابی اسناد" }
+  ],
+  "legalFields": [
+    { "id": "civil", "label": "حقوق مدنی" },
+    { "id": "commercial", "label": "حقوق تجارت" },
+    { "id": "family", "label": "حقوق خانواده" },
+    { "id": "criminal", "label": "حقوق کیفری" },
+    { "id": "civil_procedure", "label": "آیین دادرسی مدنی" },
+    { "id": "criminal_procedure", "label": "آیین دادرسی کیفری" },
+    { "id": "property", "label": "حقوق املاک و ثبت" },
+    { "id": "labor", "label": "حقوق کار و تأمین اجتماعی" },
+    { "id": "corporate", "label": "حقوق شرکت‌ها" },
+    { "id": "tax", "label": "حقوق مالیاتی" },
+    { "id": "administrative", "label": "حقوق اداری" },
+    { "id": "intellectual_property", "label": "مالکیت فکری" },
+    { "id": "technology", "label": "فناوری اطلاعات" },
+    { "id": "insurance", "label": "بیمه" },
+    { "id": "banking", "label": "بانکی" },
+    { "id": "registration", "label": "ثبت" },
+    { "id": "arbitration", "label": "داوری" },
+    { "id": "private_international", "label": "حقوق بین‌الملل خصوصی" },
+    { "id": "general", "label": "عمومی" }
+  ],
+  "audiences": [
+    { "id": "individual", "label": "اشخاص حقیقی" },
+    { "id": "business", "label": "کسب‌وکارها" },
+    { "id": "organization", "label": "سازمان‌ها" },
+    { "id": "lawyer", "label": "وکلا و کارشناسان" },
+    { "id": "student", "label": "دانشجویان و فراگیران" }
+  ],
+  "consultationModes": [
+    { "id": "phone", "label": "تلفنی" },
+    { "id": "video", "label": "تصویری" },
+    { "id": "text", "label": "متنی" },
+    { "id": "scheduled", "label": "زمان‌بندی‌شده" },
+    { "id": "document_review", "label": "بررسی اولیه اسناد" },
+    { "id": "organizational", "label": "سازمانی" }
+  ],
+  "pricingModes": ["fixed", "quote", "subscription", "bundle", "free"]
+}
