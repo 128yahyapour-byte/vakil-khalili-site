@@ -1,0 +1,7560 @@
+[
+  {
+    "id": "contract-residential-lease",
+    "title": "قرارداد اجاره مسکن",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اجاره مسکن",
+      "قرارداد اجاره"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-commercial-lease",
+    "title": "قرارداد اجاره تجاری",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اجاره تجاری",
+      "ملک تجاری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-office-lease",
+    "title": "قرارداد اجاره اداری",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اجاره اداری",
+      "دفتر کار"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-industrial-lease",
+    "title": "قرارداد اجاره صنعتی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اجاره صنعتی",
+      "کارگاه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-sale-agreement",
+    "title": "مبایعه‌نامه",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مبایعه‌نامه",
+      "خرید و فروش ملک"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-promise-of-sale",
+    "title": "قولنامه",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "قولنامه",
+      "تعهد فروش"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-building-pre-sale",
+    "title": "قرارداد پیش‌فروش ساختمان",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "پیش‌فروش ساختمان",
+      "آپارتمان"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-construction-partnership",
+    "title": "قرارداد مشارکت در ساخت",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشارکت در ساخت",
+      "مالک و سازنده"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-construction-contracting",
+    "title": "قرارداد پیمانکاری ساختمان",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "پیمانکاری ساختمان",
+      "پیمان"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-construction-management",
+    "title": "قرارداد مدیریت پیمان",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مدیریت پیمان",
+      "مدیر پروژه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-renovation",
+    "title": "قرارداد بازسازی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بازسازی",
+      "تعمیرات ساختمان"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-joint-property-purchase",
+    "title": "قرارداد مشارکت در خرید ملک",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشارکت در خرید",
+      "خرید مشترک ملک"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-goodwill",
+    "title": "قرارداد سرقفلی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "سرقفلی",
+      "حق کسب و پیشه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-business-goodwill",
+    "title": "قرارداد حق کسب و پیشه",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "حق کسب و پیشه",
+      "انتقال کسب"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-assignment-benefits",
+    "title": "قرارداد واگذاری منافع",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "واگذاری منافع",
+      "انتقال منافع"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-settlement-transfer",
+    "title": "قرارداد صلح و انتقال حقوق",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "property",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "صلح‌نامه",
+      "انتقال حقوق"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-goods-sale",
+    "title": "قرارداد خرید و فروش کالا",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "خرید و فروش کالا",
+      "بیع تجاری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-services-sale",
+    "title": "قرارداد فروش خدمات",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "فروش خدمات",
+      "قرارداد خدماتی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-agency",
+    "title": "قرارداد نمایندگی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "نمایندگی",
+      "نماینده فروش"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-commission-agency",
+    "title": "قرارداد عاملیت",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "عاملیت",
+      "کارمزد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-distribution",
+    "title": "قرارداد توزیع",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "توزیع",
+      "شبکه فروش"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-franchise",
+    "title": "قرارداد فرانچایز",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "فرانچایز",
+      "امتیاز تجاری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-supply",
+    "title": "قرارداد تأمین کالا",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تأمین کالا",
+      "تأمین‌کننده"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-business-cooperation",
+    "title": "قرارداد همکاری تجاری",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "همکاری تجاری",
+      "توافق همکاری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-civil-partnership",
+    "title": "قرارداد مشارکت مدنی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "civil",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشارکت مدنی",
+      "شراکت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-investment",
+    "title": "قرارداد سرمایه‌گذاری",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "سرمایه‌گذاری",
+      "جذب سرمایه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-nda",
+    "title": "قرارداد محرمانگی (NDA)",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "محرمانگی",
+      "NDA"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-non-compete",
+    "title": "قرارداد عدم رقابت",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "عدم رقابت",
+      "منع رقابت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-share-transfer",
+    "title": "قرارداد انتقال سهام",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "corporate",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "انتقال سهام",
+      "سهام شرکت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-business-management",
+    "title": "قرارداد مدیریت کسب‌وکار",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مدیریت کسب‌وکار",
+      "مدیرعامل"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-employment",
+    "title": "قرارداد کار",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "employment",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "قرارداد کار",
+      "استخدام"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-fixed-term-work",
+    "title": "قرارداد کار موقت",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "employment",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "کار موقت",
+      "قرارداد مدت‌دار"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-permanent-work",
+    "title": "قرارداد کار دائم",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "employment",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "کار دائم",
+      "استخدام دائم"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-part-time",
+    "title": "قرارداد پاره‌وقت",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "employment",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "پاره‌وقت",
+      "نیمه‌وقت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-remote-work",
+    "title": "قرارداد دورکاری",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "employment",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "دورکاری",
+      "کار از راه دور"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-consulting",
+    "title": "قرارداد مشاوره",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "employment",
+    "legalField": "general",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "قرارداد مشاوره",
+      "خدمات مشاوره"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-staffing",
+    "title": "قرارداد پیمانکاری نیروی انسانی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "employment",
+    "legalField": "labor",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تأمین نیروی انسانی",
+      "پیمانکاری نیرو"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-employee-confidentiality",
+    "title": "تعهدنامه محرمانگی کارکنان",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "employment",
+    "legalField": "labor",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "محرمانگی کارکنان",
+      "تعهدنامه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-employee-nda",
+    "title": "تعهدنامه عدم افشای اطلاعات",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "employment",
+    "legalField": "labor",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "عدم افشای اطلاعات",
+      "رازداری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-internship",
+    "title": "قرارداد آموزش و کارآموزی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "employment",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "کارآموزی",
+      "آموزش حرفه‌ای"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-website-design",
+    "title": "قرارداد طراحی وب‌سایت",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "طراحی سایت",
+      "وب‌سایت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-software-development",
+    "title": "قرارداد توسعه نرم‌افزار",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "توسعه نرم‌افزار",
+      "برنامه‌نویسی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-software-support",
+    "title": "قرارداد پشتیبانی نرم‌افزار",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "پشتیبانی نرم‌افزار",
+      "نگهداری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-app-development",
+    "title": "قرارداد طراحی اپلیکیشن",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اپلیکیشن",
+      "موبایل"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-content-production",
+    "title": "قرارداد تولید محتوا",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تولید محتوا",
+      "محتوا"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-social-media",
+    "title": "قرارداد مدیریت شبکه‌های اجتماعی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "شبکه‌های اجتماعی",
+      "مدیریت پیج"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-seo",
+    "title": "قرارداد سئو",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "سئو",
+      "بهینه‌سازی موتور جستجو"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-digital-marketing",
+    "title": "قرارداد خدمات دیجیتال مارکتینگ",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "دیجیتال مارکتینگ",
+      "بازاریابی دیجیتال"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-online-store",
+    "title": "قرارداد فروشگاه اینترنتی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "فروشگاه اینترنتی",
+      "فروش آنلاین"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-saas",
+    "title": "قرارداد SaaS",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "SaaS",
+      "نرم‌افزار ابری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-api",
+    "title": "قرارداد API",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "API",
+      "سرویس برنامه‌نویسی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-hosting",
+    "title": "قرارداد میزبانی و زیرساخت",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "میزبانی",
+      "هاستینگ"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-ip-software-transfer",
+    "title": "قرارداد مالکیت فکری و انتقال حقوق نرم‌افزار",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "technology",
+    "legalField": "intellectual_property",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مالکیت فکری",
+      "انتقال حقوق نرم‌افزار"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-power-of-attorney",
+    "title": "وکالت‌نامه‌ی قراردادی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "family",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "وکالت‌نامه",
+      "قرارداد وکالت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-financial-agreement",
+    "title": "توافق‌نامه‌ی مالی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "family",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "توافق مالی",
+      "تعهد مالی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-settlement",
+    "title": "صلح‌نامه",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "family",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "صلح‌نامه",
+      "سازش"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-undertaking",
+    "title": "تعهدنامه",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "family",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تعهدنامه",
+      "تعهد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-affidavit",
+    "title": "اقرارنامه",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "family",
+    "legalField": "civil",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "اقرارنامه",
+      "اقرار"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-settlement-financial",
+    "title": "توافق‌نامه تسویه",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "family",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تسویه",
+      "توافق‌نامه مالی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-family-matters",
+    "title": "قراردادهای امور خانوادگی در حدود مجاز قانونی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "family",
+    "legalField": "family",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "امور خانوادگی",
+      "توافق خانوادگی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-contracting",
+    "title": "قرارداد پیمانکاری",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "civil",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "پیمانکاری",
+      "پیمان"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-transportation",
+    "title": "قرارداد حمل‌ونقل",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "حمل‌ونقل",
+      "ترابری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-insurance",
+    "title": "قرارداد بیمه",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "insurance",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بیمه",
+      "قرارداد بیمه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-commercial-trade",
+    "title": "قرارداد بازرگانی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بازرگانی",
+      "معامله تجاری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-import-export",
+    "title": "قرارداد صادرات و واردات",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "صادرات",
+      "واردات"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-cargo-transport",
+    "title": "قرارداد حمل کالا",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "حمل کالا",
+      "باربری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-equipment-supply",
+    "title": "قرارداد تأمین تجهیزات",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "commercial",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "تأمین تجهیزات",
+      "خرید تجهیزات"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-consulting-services",
+    "title": "قرارداد خدمات مشاوره‌ای",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "general",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره",
+      "خدمات مشاوره‌ای"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-medical-services",
+    "title": "قراردادهای پزشکی و درمانی با رعایت مقررات",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "general",
+    "audience": [
+      "business",
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "قرارداد پزشکی",
+      "درمان"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-education",
+    "title": "قراردادهای آموزشی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "general",
+    "audience": [
+      "business",
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "قرارداد آموزشی",
+      "آموزش"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-sports",
+    "title": "قراردادهای ورزشی",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "قرارداد ورزشی",
+      "ورزش"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "contract-production-distribution",
+    "title": "قراردادهای تولید و توزیع",
+    "productType": "contract",
+    "category": "ready-contracts",
+    "group": "specialized",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تولید و توزیع",
+      "تولیدکننده"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-claim-payment",
+    "title": "دادخواست مطالبه وجه",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مطالبه وجه",
+      "دادخواست"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-claim-damages",
+    "title": "دادخواست مطالبه خسارت",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مطالبه خسارت",
+      "خسارت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-claim-rent",
+    "title": "دادخواست مطالبه اجرت‌المثل",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اجرت‌المثل",
+      "اجرت المثل"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-eviction",
+    "title": "دادخواست تخلیه",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تخلیه",
+      "تخلیه ملک"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-specific-performance-deed",
+    "title": "دادخواست الزام به تنظیم سند رسمی",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "الزام به تنظیم سند",
+      "سند رسمی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-rescission",
+    "title": "دادخواست فسخ قرارداد",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "فسخ قرارداد",
+      "فسخ"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-annulment",
+    "title": "دادخواست ابطال قرارداد",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "ابطال قرارداد",
+      "بطلان"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-mahr",
+    "title": "دادخواست مطالبه مهریه",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "family",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "مطالبه مهریه",
+      "مهریه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-alimony",
+    "title": "دادخواست مطالبه نفقه",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "family",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "مطالبه نفقه",
+      "نفقه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-custody",
+    "title": "دادخواست حضانت",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "family",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "حضانت",
+      "دادخواست حضانت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-visitation",
+    "title": "دادخواست ملاقات فرزند",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "family",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "ملاقات فرزند",
+      "حق ملاقات"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-inheritance-certificate",
+    "title": "درخواست انحصار وراثت",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "انحصار وراثت",
+      "گواهی حصر وراثت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-estate-division",
+    "title": "درخواست تقسیم ترکه",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "تقسیم ترکه",
+      "ارث"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-insolvency",
+    "title": "درخواست اعسار",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "اعسار",
+      "عدم توانایی پرداخت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-installment",
+    "title": "درخواست تقسیط محکوم‌به",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تقسیط محکوم‌به",
+      "اقساط"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-attachment",
+    "title": "درخواست تأمین خواسته",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تأمین خواسته",
+      "توقیف اموال"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-temporary-order",
+    "title": "درخواست دستور موقت",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "دستور موقت",
+      "تأمین"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-writ-of-execution",
+    "title": "درخواست صدور اجرائیه",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "صدور اجرائیه",
+      "اجرائیه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-enforcement",
+    "title": "درخواست اجرای حکم",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اجرای حکم",
+      "اجرای احکام"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-appeal",
+    "title": "لوایح تجدیدنظرخواهی",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تجدیدنظرخواهی",
+      "لایحه تجدیدنظر"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-cassation",
+    "title": "درخواست فرجام‌خواهی",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "فرجام‌خواهی",
+      "فرجام"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-retrial",
+    "title": "درخواست اعاده دادرسی",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اعاده دادرسی",
+      "اعاده"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-objection",
+    "title": "درخواست واخواهی",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "واخواهی",
+      "رأی غیابی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-legal-notice",
+    "title": "اظهارنامه",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اظهارنامه",
+      "اظهارنامه رسمی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-defense-brief",
+    "title": "لوایح دفاعیه",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "لایحه دفاعیه",
+      "دفاعیه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-financial-claim",
+    "title": "دادخواست مالی",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "دادخواست مالی",
+      "دعوای مالی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-nonfinancial-claim",
+    "title": "دادخواست غیرمالی",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "civil",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "دادخواست غیرمالی",
+      "دعوای غیرمالی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-criminal-complaint",
+    "title": "شکوائیه",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "criminal",
+    "legalField": "criminal_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "شکوائیه",
+      "شکایت کیفری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-criminal-petitions",
+    "title": "درخواست‌های مرتبط با دعاوی کیفری",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "criminal",
+    "legalField": "criminal_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "دعاوی کیفری",
+      "درخواست کیفری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-admin-justice-petition",
+    "title": "دادخواست دیوان عدالت اداری",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "administrative",
+    "legalField": "administrative",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "دیوان عدالت اداری",
+      "دادخواست اداری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-registration-request",
+    "title": "درخواست ثبتی",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "registration",
+    "legalField": "registration",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "درخواست ثبتی",
+      "ثبت اسناد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "doc-enforcement-documents",
+    "title": "اسناد مرتبط با اجرای احکام",
+    "productType": "legal_document",
+    "category": "legal-documents",
+    "group": "enforcement",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اجرای احکام",
+      "اسناد اجرا"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-contract-review",
+    "title": "بررسی قرارداد پیش از امضا",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بررسی قرارداد",
+      "پیش از امضا"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-property-contract-review",
+    "title": "بررسی قراردادهای ملکی",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "قرارداد ملکی",
+      "بررسی ملکی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-commercial-contract-review",
+    "title": "بررسی قراردادهای تجاری",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "قرارداد تجاری",
+      "بررسی تجاری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-contracting-review",
+    "title": "بررسی قراردادهای پیمانکاری",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "civil",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "قرارداد پیمانکاری",
+      "بررسی پیمان"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-employment-review",
+    "title": "بررسی قراردادهای استخدام",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "labor",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "قرارداد استخدام",
+      "بررسی کار"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-contract-rewrite",
+    "title": "اصلاح و بازنویسی قرارداد",
+    "productType": "service",
+    "category": "drafting-services",
+    "group": "drafting",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بازنویسی قرارداد",
+      "اصلاح قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-contract-drafting",
+    "title": "تنظیم قرارداد اختصاصی",
+    "productType": "service",
+    "category": "drafting-services",
+    "group": "drafting",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تنظیم قرارداد",
+      "قرارداد اختصاصی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-agreement-drafting",
+    "title": "تنظیم توافق‌نامه",
+    "productType": "service",
+    "category": "drafting-services",
+    "group": "drafting",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تنظیم توافق‌نامه",
+      "توافق"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-undertaking-drafting",
+    "title": "تنظیم تعهدنامه",
+    "productType": "service",
+    "category": "drafting-services",
+    "group": "drafting",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تنظیم تعهدنامه",
+      "تعهد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-legal-notice-drafting",
+    "title": "تنظیم اظهارنامه",
+    "productType": "service",
+    "category": "drafting-services",
+    "group": "drafting",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تنظیم اظهارنامه",
+      "اظهارنامه رسمی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-legal-correspondence",
+    "title": "تنظیم مکاتبات حقوقی",
+    "productType": "service",
+    "category": "drafting-services",
+    "group": "drafting",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مکاتبات حقوقی",
+      "نامه حقوقی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-terms-review",
+    "title": "بررسی شروط قرارداد",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "شروط قرارداد",
+      "بررسی شروط"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-sanctions-review",
+    "title": "بررسی ضمانت اجراها",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "ضمانت اجرا",
+      "وجه التزام"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-risk-analysis",
+    "title": "بررسی ریسک‌های حقوقی",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "ریسک حقوقی",
+      "ارزیابی ریسک"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-obligations-analysis",
+    "title": "تحلیل تعهدات طرفین",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تعهدات طرفین",
+      "تحلیل قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-documents-review",
+    "title": "بررسی اسناد و مدارک",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بررسی اسناد",
+      "مدارک پرونده"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-legal-report",
+    "title": "تهیه گزارش حقوقی",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "گزارش حقوقی",
+      "نظر حقوقی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-transaction-review",
+    "title": "بررسی حقوقی معاملات",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بررسی معامله",
+      "معاملات"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "service-corporate-contract-review",
+    "title": "بررسی حقوقی قراردادهای شرکت‌ها",
+    "productType": "service",
+    "category": "review-services",
+    "group": "review",
+    "legalField": "corporate",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "قرارداد شرکت",
+      "بررسی شرکتی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-general",
+    "title": "مشاوره حقوقی عمومی",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره حقوقی",
+      "مشاوره عمومی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-contracts",
+    "title": "مشاوره قراردادها",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره قرارداد",
+      "قراردادها"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-property",
+    "title": "مشاوره ملکی",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره ملکی",
+      "املاک"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-family",
+    "title": "مشاوره خانواده",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "family",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره خانواده",
+      "طلاق",
+      "مهریه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-criminal",
+    "title": "مشاوره کیفری",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "criminal",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره کیفری",
+      "دفاع کیفری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-labor",
+    "title": "مشاوره کار و تأمین اجتماعی",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره کار",
+      "تأمین اجتماعی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-corporate",
+    "title": "مشاوره شرکت‌ها",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "corporate",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره شرکت",
+      "ثبت شرکت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-commercial",
+    "title": "مشاوره تجارت",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره تجاری",
+      "تجارت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-tax",
+    "title": "مشاوره مالیاتی در حدود صلاحیت حرفه‌ای",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "tax",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره مالیاتی",
+      "مالیات"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-ip",
+    "title": "مشاوره مالکیت فکری",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "intellectual_property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مالکیت فکری",
+      "برند و اختراع"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-business",
+    "title": "مشاوره کسب‌وکار",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره کسب‌وکار",
+      "استارتاپ"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-transactions",
+    "title": "مشاوره حقوقی معاملات",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "معاملات",
+      "مشاوره معامله"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-litigation",
+    "title": "مشاوره دعاوی",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مشاوره دعوا",
+      "پرونده"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-pre-litigation",
+    "title": "مشاوره پیش از طرح دعوا",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "پیش از دعوا",
+      "ارزیابی پرونده"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "consult-pre-signature",
+    "title": "مشاوره پیش از امضای قرارداد",
+    "productType": "consultation",
+    "category": "consultations",
+    "group": "consultation",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "پیش از امضا",
+      "مشاوره قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-civil",
+    "title": "کتاب الکترونیکی حقوق مدنی",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "civil",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق مدنی",
+      "کتاب حقوقی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-commercial",
+    "title": "کتاب الکترونیکی حقوق تجارت",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق تجارت",
+      "تجارت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-criminal",
+    "title": "کتاب الکترونیکی حقوق جزا",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "criminal",
+    "legalField": "criminal",
+    "audience": [
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق جزا",
+      "کیفری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-civil-procedure",
+    "title": "کتاب الکترونیکی آیین دادرسی مدنی",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "civil_procedure",
+    "legalField": "civil_procedure",
+    "audience": [
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "آیین دادرسی مدنی",
+      "دادرسی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-criminal-procedure",
+    "title": "کتاب الکترونیکی آیین دادرسی کیفری",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "criminal_procedure",
+    "legalField": "criminal_procedure",
+    "audience": [
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "آیین دادرسی کیفری",
+      "دادرسی کیفری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-family",
+    "title": "کتاب الکترونیکی حقوق خانواده",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "family",
+    "legalField": "family",
+    "audience": [
+      "individual",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق خانواده",
+      "خانواده"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-property",
+    "title": "کتاب الکترونیکی حقوق املاک",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق املاک",
+      "ملکی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-labor",
+    "title": "کتاب الکترونیکی حقوق کار",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "labor",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق کار",
+      "کارگر و کارفرما"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-corporate",
+    "title": "کتاب الکترونیکی حقوق شرکت‌ها",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "corporate",
+    "legalField": "corporate",
+    "audience": [
+      "business",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق شرکت‌ها",
+      "شرکت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-contracts",
+    "title": "کتاب الکترونیکی حقوق قراردادها",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "civil",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق قراردادها",
+      "قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-banking",
+    "title": "کتاب الکترونیکی حقوق بانکی",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "banking",
+    "legalField": "banking",
+    "audience": [
+      "business",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق بانکی",
+      "بانک"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-insurance",
+    "title": "کتاب الکترونیکی حقوق بیمه",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "insurance",
+    "legalField": "insurance",
+    "audience": [
+      "individual",
+      "business",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق بیمه",
+      "بیمه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-ip",
+    "title": "کتاب الکترونیکی حقوق مالکیت فکری",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "intellectual_property",
+    "legalField": "intellectual_property",
+    "audience": [
+      "business",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "مالکیت فکری",
+      "کپی‌رایت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-it",
+    "title": "کتاب الکترونیکی حقوق فناوری اطلاعات",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق فناوری اطلاعات",
+      "فضای مجازی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-tax",
+    "title": "کتاب الکترونیکی حقوق مالیاتی",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "tax",
+    "legalField": "tax",
+    "audience": [
+      "business",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق مالیاتی",
+      "مالیات"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-administrative",
+    "title": "کتاب الکترونیکی حقوق اداری",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "administrative",
+    "legalField": "administrative",
+    "audience": [
+      "individual",
+      "business",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق اداری",
+      "دیوان عدالت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-registration",
+    "title": "کتاب الکترونیکی حقوق ثبت",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "registration",
+    "legalField": "registration",
+    "audience": [
+      "individual",
+      "business",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق ثبت",
+      "ثبت اسناد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-arbitration",
+    "title": "کتاب الکترونیکی حقوق داوری",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "arbitration",
+    "legalField": "arbitration",
+    "audience": [
+      "business",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق داوری",
+      "داوری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "ebook-private-international",
+    "title": "کتاب الکترونیکی حقوق بین‌الملل خصوصی",
+    "productType": "ebook",
+    "category": "ebooks",
+    "group": "private_international",
+    "legalField": "private_international",
+    "audience": [
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق بین‌الملل خصوصی",
+      "تعارض قوانین"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-property-buy",
+    "title": "راهنمای خرید ملک",
+    "productType": "guide",
+    "category": "guides",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "خرید ملک",
+      "راهنمای خرید خانه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-property-rent",
+    "title": "راهنمای اجاره ملک",
+    "productType": "guide",
+    "category": "guides",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اجاره ملک",
+      "قرارداد اجاره"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-contract-drafting",
+    "title": "راهنمای تنظیم قرارداد",
+    "productType": "guide",
+    "category": "guides",
+    "group": "general",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تنظیم قرارداد",
+      "قراردادنویسی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-car-buy",
+    "title": "راهنمای خرید خودرو",
+    "productType": "guide",
+    "category": "guides",
+    "group": "civil",
+    "legalField": "civil",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "خرید خودرو",
+      "قرارداد خودرو"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-debt-collection",
+    "title": "راهنمای وصول مطالبات",
+    "productType": "guide",
+    "category": "guides",
+    "group": "civil_procedure",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "وصول مطالبات",
+      "مطالبه وجه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-cheque-safte",
+    "title": "راهنمای چک و سفته",
+    "productType": "guide",
+    "category": "guides",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "چک",
+      "سفته",
+      "چک برگشتی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-company-registration",
+    "title": "راهنمای ثبت شرکت",
+    "productType": "guide",
+    "category": "guides",
+    "group": "corporate",
+    "legalField": "corporate",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "ثبت شرکت",
+      "ثبت برند"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-business-start",
+    "title": "راهنمای شروع کسب‌وکار",
+    "productType": "guide",
+    "category": "guides",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "شروع کسب‌وکار",
+      "استارتاپ"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-employer-rights",
+    "title": "راهنمای حقوق کارفرما",
+    "productType": "guide",
+    "category": "guides",
+    "group": "labor",
+    "legalField": "labor",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق کارفرما",
+      "قرارداد کار"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-worker-rights",
+    "title": "راهنمای حقوق کارگر",
+    "productType": "guide",
+    "category": "guides",
+    "group": "labor",
+    "legalField": "labor",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق کارگر",
+      "سنوات",
+      "بیمه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-commercial-transactions",
+    "title": "راهنمای معاملات تجاری",
+    "productType": "guide",
+    "category": "guides",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "معاملات تجاری",
+      "قرارداد تجاری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "guide-contract-dispute-prevention",
+    "title": "راهنمای پیشگیری از اختلافات قراردادی",
+    "productType": "guide",
+    "category": "guides",
+    "group": "general",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "اختلاف قراردادی",
+      "پیشگیری از دعوا"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-contract-writing",
+    "title": "آموزش قراردادنویسی",
+    "productType": "course",
+    "category": "courses",
+    "group": "general",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "آموزش قراردادنویسی",
+      "قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-petition-drafting",
+    "title": "آموزش تنظیم دادخواست",
+    "productType": "course",
+    "category": "courses",
+    "group": "civil_procedure",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "آموزش دادخواست",
+      "تنظیم دادخواست"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-complaint-drafting",
+    "title": "آموزش تنظیم شکوائیه",
+    "productType": "course",
+    "category": "courses",
+    "group": "criminal_procedure",
+    "legalField": "criminal_procedure",
+    "audience": [
+      "individual",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "آموزش شکوائیه",
+      "شکایت کیفری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-legal-notice",
+    "title": "آموزش تنظیم اظهارنامه",
+    "productType": "course",
+    "category": "courses",
+    "group": "civil",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "آموزش اظهارنامه",
+      "اظهارنامه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-property-transactions",
+    "title": "آموزش اصول معاملات ملکی",
+    "productType": "course",
+    "category": "courses",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "معاملات ملکی",
+      "آموزش ملکی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-business-law",
+    "title": "آموزش حقوق کسب‌وکار",
+    "productType": "course",
+    "category": "courses",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق کسب‌وکار",
+      "آموزش تجاری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-corporate-law",
+    "title": "آموزش حقوق شرکت‌ها",
+    "productType": "course",
+    "category": "courses",
+    "group": "corporate",
+    "legalField": "corporate",
+    "audience": [
+      "business",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "حقوق شرکت‌ها",
+      "آموزش شرکت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-commercial-law",
+    "title": "آموزش حقوق تجارت",
+    "productType": "course",
+    "category": "courses",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "آموزش حقوق تجارت",
+      "تجارت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-family-law",
+    "title": "آموزش حقوق خانواده",
+    "productType": "course",
+    "category": "courses",
+    "group": "family",
+    "legalField": "family",
+    "audience": [
+      "individual",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "آموزش حقوق خانواده",
+      "خانواده"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-civil-litigation",
+    "title": "آموزش دعاوی حقوقی",
+    "productType": "course",
+    "category": "courses",
+    "group": "civil_procedure",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "دعاوی حقوقی",
+      "آموزش دادرسی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-criminal-litigation",
+    "title": "آموزش دعاوی کیفری",
+    "productType": "course",
+    "category": "courses",
+    "group": "criminal_procedure",
+    "legalField": "criminal_procedure",
+    "audience": [
+      "individual",
+      "student",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "دعاوی کیفری",
+      "آموزش کیفری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-labor-law",
+    "title": "آموزش حقوق کار",
+    "productType": "course",
+    "category": "courses",
+    "group": "labor",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "آموزش حقوق کار",
+      "کار"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-contract-negotiation",
+    "title": "آموزش مذاکرات قراردادی",
+    "productType": "course",
+    "category": "courses",
+    "group": "general",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "مذاکره قراردادی",
+      "مذاکره"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "course-legal-risk-management",
+    "title": "آموزش مدیریت ریسک حقوقی",
+    "productType": "course",
+    "category": "courses",
+    "group": "general",
+    "legalField": "general",
+    "audience": [
+      "business",
+      "organization",
+      "student"
+    ],
+    "description": null,
+    "keywords": [
+      "مدیریت ریسک",
+      "ریسک حقوقی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-owner-tenant",
+    "title": "بسته مالک و مستأجر",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته مالک و مستأجر",
+      "اجاره"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-property-sale",
+    "title": "بسته خرید و فروش ملک",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "property",
+    "legalField": "property",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته خرید ملک",
+      "مبایعه‌نامه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-car-transactions",
+    "title": "بسته معاملات خودرو",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "civil",
+    "legalField": "civil",
+    "audience": [
+      "individual"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته خودرو",
+      "معامله خودرو"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-business-start",
+    "title": "بسته شروع کسب‌وکار",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته شروع کسب‌وکار",
+      "ثبت شرکت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-online-store",
+    "title": "بسته فروشگاه اینترنتی",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "technology",
+    "legalField": "technology",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته فروشگاه اینترنتی",
+      "مجوز کسب‌وکار"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-startup",
+    "title": "بسته استارتاپ",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "corporate",
+    "legalField": "corporate",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته استارتاپ",
+      "سرمایه‌گذاری"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-contractors",
+    "title": "بسته شرکت‌های پیمانکاری",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "civil",
+    "legalField": "civil",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته پیمانکاری",
+      "قرارداد پیمان"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-hr",
+    "title": "بسته منابع انسانی",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "labor",
+    "legalField": "labor",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته منابع انسانی",
+      "قرارداد کار"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-commercial-contracts",
+    "title": "بسته قراردادهای تجاری",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته قرارداد تجاری",
+      "قراردادها"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-debt-collection",
+    "title": "بسته وصول مطالبات",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "civil_procedure",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته وصول مطالبات",
+      "مطالبه وجه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-contract-management",
+    "title": "بسته مدیریت قراردادها",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "general",
+    "legalField": "general",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "مدیریت قراردادها",
+      "بسته قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-company-managers",
+    "title": "بسته حقوقی مدیران شرکت",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "corporate",
+    "legalField": "corporate",
+    "audience": [
+      "business",
+      "organization"
+    ],
+    "description": null,
+    "keywords": [
+      "مسئولیت مدیران",
+      "حقوق شرکت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-partnership",
+    "title": "بسته همکاری و شراکت",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته شراکت",
+      "مشارکت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-producers",
+    "title": "بسته حقوقی تولیدکنندگان",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "commercial",
+    "legalField": "commercial",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته تولیدکنندگان",
+      "تولید و توزیع"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "package-service-providers",
+    "title": "بسته حقوقی ارائه‌دهندگان خدمات",
+    "productType": "package",
+    "category": "legal-packages",
+    "group": "general",
+    "legalField": "general",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "بسته ارائه‌دهندگان خدمات",
+      "قرارداد خدمات"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-mahr",
+    "title": "محاسبه مهریه",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "calculator",
+    "legalField": "family",
+    "audience": [
+      "individual",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "ماشین‌حساب مهریه",
+      "مهریه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-late-penalty",
+    "title": "محاسبه خسارت تأخیر تأدیه",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "calculator",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "خسارت تأخیر تأدیه",
+      "ماده ۵۲۲"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-attorney-fee",
+    "title": "محاسبه حق‌الوکاله",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "calculator",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "حق الوکاله",
+      "تعرفه وکالت"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-salary",
+    "title": "محاسبه حقوق و مزایا",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "calculator",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "محاسبه حقوق",
+      "مزایا"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-severance",
+    "title": "محاسبه سنوات",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "calculator",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "سنوات خدمت",
+      "پایان کار"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-bonus",
+    "title": "محاسبه عیدی",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "calculator",
+    "legalField": "labor",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "عیدی",
+      "پاداش پایان سال"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-claims",
+    "title": "محاسبه مطالبات",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "calculator",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "محاسبه مطالبات",
+      "طلب"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-court-fees",
+    "title": "محاسبه هزینه‌های دادرسی",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "calculator",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "هزینه دادرسی",
+      "تمبر قضایی"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-tax",
+    "title": "محاسبه مالیات‌های مرتبط",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "calculator",
+    "legalField": "tax",
+    "audience": [
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "محاسبه مالیات",
+      "مالیات"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-contract-builder",
+    "title": "قراردادساز",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "generator",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "قراردادساز",
+      "ساخت قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-legal-notice-generator",
+    "title": "تولیدکننده اظهارنامه",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "generator",
+    "legalField": "civil",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "تولید اظهارنامه",
+      "اظهارنامه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-petition-generator",
+    "title": "تولیدکننده پیش‌نویس دادخواست",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "generator",
+    "legalField": "civil_procedure",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "پیش‌نویس دادخواست",
+      "دادخواست"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-contract-checklist",
+    "title": "چک‌لیست بررسی قرارداد",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "assessment",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "چک‌لیست قرارداد",
+      "بررسی قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-contract-risk",
+    "title": "ارزیابی اولیه ریسک قرارداد",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "assessment",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "ریسک قرارداد",
+      "ارزیابی قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-dispute-risk",
+    "title": "ارزیابی اولیه اختلاف حقوقی",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "assessment",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "ارزیابی اختلاف",
+      "ریسک دعوا"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-document-completeness",
+    "title": "بررسی کامل بودن مدارک",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "assessment",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "کامل بودن مدارک",
+      "چک‌لیست مدارک"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-legal-path",
+    "title": "راهنمای انتخاب مسیر حقوقی",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "guidance",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "مسیر حقوقی",
+      "از کجا شروع کنم"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-case-questionnaire",
+    "title": "پرسش‌نامه ارزیابی پرونده",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "assessment",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business"
+    ],
+    "description": null,
+    "keywords": [
+      "ارزیابی پرونده",
+      "پرسش‌نامه"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  },
+  {
+    "id": "tool-terms-compare",
+    "title": "ابزار مقایسه شروط قرارداد",
+    "productType": "tool",
+    "category": "interactive-tools",
+    "group": "comparison",
+    "legalField": "general",
+    "audience": [
+      "individual",
+      "business",
+      "lawyer"
+    ],
+    "description": null,
+    "keywords": [
+      "مقایسه شروط",
+      "مقایسه قرارداد"
+    ],
+    "jurisdiction": "IR",
+    "language": "fa",
+    "source": null,
+    "copyrightStatus": "not_created",
+    "createdAt": "2026-12-23",
+    "lastReviewedAt": null,
+    "version": "0.1.0",
+    "legalValidity": "unknown",
+    "expertApproval": {
+      "status": "not_reviewed",
+      "reviewer": null,
+      "date": null
+    },
+    "file": null,
+    "salesStatus": "not_for_sale",
+    "price": null,
+    "status": "discovered",
+    "limitations": null
+  }
+]
