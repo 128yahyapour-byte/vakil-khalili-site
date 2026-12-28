@@ -158,15 +158,15 @@ for (const law of laws) law.countRank = countRanks.get(law.href) || 0;
 
 const SHORT_LABELS = {
   qm: "قانون مدنی",
-  qma: "مجازات اسلامی",
-  qaadm: "آیین دادرسی مدنی",
-  qads: "آیین دادرسی کیفری",
+  qma: "قانون مجازات اسلامی",
+  qaadm: "قانون آیین دادرسی مدنی",
+  qads: "قانون آیین دادرسی کیفری",
   qtj: "قانون تجارت",
   qkar: "قانون کار",
-  qhk: "حمایت خانواده",
-  qth: "ثبت اسناد",
-  qmal: "مالیات مستقیم",
-  qpf: "پیش‌فروش",
+  qhk: "قانون حمایت خانواده",
+  qth: "قانون ثبت اسناد و املاک",
+  qmal: "قانون مالیات‌های مستقیم",
+  qpf: "قانون پیش‌فروش ساختمان",
 };
 
 /* ---------- قالب‌های مشترک ---------- */
@@ -388,13 +388,6 @@ function buildHub() {
         `<a class="vk-chip" href="${law.href}">${esc(SHORT_LABELS[law.slug] || law.title)}</a>`,
     )
     .join("\n          ");
-  const catChips = [
-    `<button class="vk-chip" type="button" data-gh-cat="all" aria-pressed="true">همه <span class="vk-chip__num">${faNum(laws.length)}</span></button>`,
-    ...CATEGORIES.map(
-      (category) =>
-        `<button class="vk-chip" type="button" data-gh-cat="${category.id}" aria-pressed="false">${esc(category.label)} <span class="vk-chip__num">${faNum(categoryCounts.get(category.id) || 0)}</span></button>`,
-    ),
-  ].join("\n            ");
 
   const yearOptions = [
     `<span class="vk-gh-opt"><input class="vk-gh-radio" type="radio" name="gh-year" id="gh-year-all" value="" checked><label class="vk-chip" for="gh-year-all">همه‌ی سال‌ها</label></span>`,
@@ -563,11 +556,8 @@ ${headerHtml("", "reference")}
           <div class="vk-gh-hits__more" data-gh-hit-more hidden>
             <button class="vk-chip" type="button" data-gh-hit-next>نمایش ماده‌های بیشتر</button>
           </div>
-          <p class="vk-gh-hits__note">زیر هر نتیجه، عین متن ماده نمایش داده می‌شود؛ برای دیدن توضیح کامل و آرا و نظریات مرتبط، روی ماده بزنید. <a class="vk-link" href="articles.html">همه‌ی ماده‌های سایت</a> در بخش مقالات قانونی آمده است.</p>
+          <p class="vk-gh-hits__note">زیر هر نتیجه، عین متن ماده و توضیح کوتاه و یک مثال از آن نمایش داده می‌شود؛ برای دیدن توضیح کامل، مثال کامل و آرا و نظریات مرتبط، روی ماده بزنید. <a class="vk-link" href="articles.html">همه‌ی ماده‌های سایت</a> در بخش مقالات قانونی آمده است.</p>
         </div>
-          <div class="vk-filter__chips" role="group" aria-label="دسته‌بندی قوانین">
-            ${catChips}
-          </div>
           <div class="vk-gh-search__tools">
             <label class="vk-gh-switch">
               <input type="checkbox" id="gh-site-only" data-gh-site-only>

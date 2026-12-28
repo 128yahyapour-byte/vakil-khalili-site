@@ -440,22 +440,49 @@
       setError("dalat-pay-error", [payYear, payMonth], "");
     }
 
+    /* شاخص ماهانه‌ی بانک مرکزی (سال پایه ۱۳۹۵ = ۱۰۰) برای خسارت تأخیر تأدیه */
+    var MONTH_NAMES = [
+      "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+      "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"
+    ];
+    var monthlyTable = (window.VK_CB_MONTHLY && window.VK_CB_MONTHLY.monthly) || {};
+    var monthlyYears = Object.keys(monthlyTable)
+      .map(Number)
+      .filter(function (year) { return !isNaN(year) && Array.isArray(monthlyTable[year]); })
+      .sort(function (a, b) { return a - b; });
+    var monthlyMin = monthlyYears.length ? monthlyYears[0] : 0;
+    var monthlyMax = monthlyYears.length ? monthlyYears[monthlyYears.length - 1] : 0;
+
+    function monthName(month) {
+      return MONTH_NAMES[month - 1] || faNumber(month);
+    }
+
+    function monthIndex(year, month) {
+      var row = monthlyTable[year];
+      if (!Array.isArray(row)) return null;
+      var value = row[month - 1];
+      return typeof value === "number" ? value : null;
+    }
+
+    var monthlyUpdated = (window.VK_CB_MONTHLY && window.VK_CB_MONTHLY.updatedOn) || "";
+    var latestHint = monthlyUpdated ? " (آخرین شاخص ثبت‌شده: " + monthlyUpdated + ")" : "";
+
     function yearValue(field, errorId, fields, label) {
-      if (!years.length) {
-        setError(errorId, fields, "جدول شاخص سالانه بارگذاری نشد؛ صفحه را دوباره باز کنید.");
+      if (!monthlyYears.length) {
+        setError(errorId, fields, "جدول شاخص ماهانه بارگذاری نشد؛ صفحه را دوباره باز کنید.");
         return NaN;
       }
       var year = readYear(field);
       if (isNaN(year)) {
-        setError(errorId, fields, "سال " + label + " را به عدد چهاررقمی وارد کنید؛ مثلاً ۱۴۰۲.");
+        setError(errorId, fields, "سال " + label + " را به عدد چهاررقمی وارد کنید؛ مثلاً ۱۴۰۴.");
         return NaN;
       }
-      if (typeof annual[year] !== "number") {
+      if (!Array.isArray(monthlyTable[year])) {
         setError(
           errorId,
           fields,
-          "شاخص سالانه‌ی سال " + faYear(year) + " در جدول بانک مرکزی نیست؛ سالی بین " +
-            faYear(minYear) + " تا " + faYear(maxYear) + " وارد کنید."
+          "شاخص ماهانه‌ی سال " + faYear(year) + " در جدول بانک مرکزی نیست؛ سالی بین " +
+            faYear(monthlyMin) + " تا " + faYear(monthlyMax) + " وارد کنید."
         );
         return NaN;
       }
@@ -474,33 +501,61 @@
         firstInvalid = amountField;
       }
       var dy = yearValue(dueYear, "dalat-due-error", [dueYear, dueMonth], "سررسید");
+      var dm = dueMonth && dueMonth.value ? parseInt(dueMonth.value, 10) : NaN;
+      var dueIndex = NaN;
       if (isNaN(dy)) {
         if (!firstInvalid) firstInvalid = dueYear;
-      } else if (!dueMonth.value) {
+      } else if (isNaN(dm) || dm < 1 || dm > 12) {
         setError("dalat-due-error", [dueYear, dueMonth], "ماه سررسید را انتخاب کنید.");
         if (!firstInvalid) firstInvalid = dueMonth;
-        dy = NaN;
+        dm = NaN;
+      } else {
+        dueIndex = monthIndex(dy, dm);
+        if (typeof dueIndex !== "number") {
+          setError(
+            "dalat-due-error",
+            [dueYear, dueMonth],
+            "شاخص ماه انتخاب‌شده برای تاریخ سررسید ثبت نشده است" + latestHint +
+              "؛ ماه یا سال دیگری را انتخاب کنید."
+          );
+          if (!firstInvalid) firstInvalid = dueMonth;
+          dm = NaN;
+        }
       }
 
       var py = yearValue(payYear, "dalat-pay-error", [payYear, payMonth], "پرداخت");
+      var pm = payMonth && payMonth.value ? parseInt(payMonth.value, 10) : NaN;
       if (isNaN(py)) {
         if (!firstInvalid) firstInvalid = payYear;
-      } else if (!payMonth.value) {
+      } else if (isNaN(pm) || pm < 1 || pm > 12) {
         setError("dalat-pay-error", [payYear, payMonth], "ماه پرداخت را انتخاب کنید.");
         if (!firstInvalid) firstInvalid = payMonth;
-        py = NaN;
+        pm = NaN;
       }
 
-      if (!isNaN(dy) && !isNaN(py) && dueMonth.value && payMonth.value) {
-        var dueOrder = dy * 12 + (parseInt(dueMonth.value, 10) - 1);
-        var payOrder = py * 12 + (parseInt(payMonth.value, 10) - 1);
-        if (payOrder < dueOrder) {
+      var dueOrder = !isNaN(dy) && !isNaN(dm) ? dy * 12 + (dm - 1) : NaN;
+      var payOrder = !isNaN(py) && !isNaN(pm) ? py * 12 + (pm - 1) : NaN;
+
+      if (!isNaN(dueOrder) && !isNaN(payOrder) && payOrder <= dueOrder) {
+        setError(
+          "dalat-pay-error",
+          [payYear, payMonth],
+          "تاریخ پرداخت باید بعد از تاریخ سررسید باشد."
+        );
+        if (!firstInvalid) firstInvalid = payYear;
+      }
+
+      var payIndex = NaN;
+      if (!isNaN(py) && !isNaN(pm) && !isNaN(payOrder) && payOrder > dueOrder) {
+        payIndex = monthIndex(py, pm);
+        if (typeof payIndex !== "number") {
           setError(
             "dalat-pay-error",
             [payYear, payMonth],
-            "تاریخ پرداخت پیش از سررسید است؛ تاریخ پرداخت باید بعد از سررسید باشد."
+            "شاخص ماه انتخاب‌شده برای تاریخ پرداخت ثبت نشده است" + latestHint +
+              "؛ ماه یا سال دیگری را انتخاب کنید."
           );
-          if (!firstInvalid) firstInvalid = payYear;
+          if (!firstInvalid) firstInvalid = payMonth;
         }
       }
 
@@ -510,23 +565,27 @@
         return;
       }
 
-      var dueIndex = annual[dy];
-      var payIndex = annual[py];
+      if (typeof dueIndex !== "number" || typeof payIndex !== "number") {
+        if (result) result.hidden = true;
+        return;
+      }
+
       var ratio = payIndex / dueIndex;
-      var principal = Math.round(amount);
-      var totalRounded = Math.round(amount * ratio);
-      var damage = totalRounded - principal;
+      var updated = amount * ratio;
+      var damage = Math.max(0, updated - amount);
+      var total = amount + damage;
 
-      principalOut.textContent = faNumber(principal);
+      principalOut.textContent = faNumber(amount);
       damageOut.textContent = faNumber(damage);
-      totalOut.textContent = faNumber(totalRounded);
+      totalOut.textContent = faNumber(total);
 
-      if (dy === py) {
-        noteOut.textContent =
-          "سال سررسید و سال پرداخت یکی است؛ بر پایه‌ی شاخص سالانه، خسارتی تعلق نمی‌گیرد.";
+      if (damage <= 0) {
+        noteOut.textContent = "شاخص ماه پرداخت از شاخص ماه سررسید بیشتر نیست؛ خسارتی تعلق نمی‌گیرد.";
       } else {
         noteOut.textContent =
-          "نسبت شاخص سال " + faYear(py) + " به سال " + faYear(dy) + ": " + faDecimal(ratio) + " (مبالغ به ریال)";
+          "نسبت شاخص ماهانه‌ی " + monthName(pm) + " سال " + faYear(py) + " (" + faDecimal(payIndex) +
+          ") به " + monthName(dm) + " سال " + faYear(dy) + " (" + faDecimal(dueIndex) + "): " +
+          faDecimal(ratio) + " — بر پایه‌ی ماده ۵۲۲ قانون آیین دادرسی مدنی و رأی وحدت رویه‌ی ۸۵۰ (مبالغ به ریال؛ رقم نهایی را دادگاه یا اجرای احکام تعیین می‌کند).";
       }
 
       result.hidden = false;

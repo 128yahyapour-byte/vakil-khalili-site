@@ -6020,6 +6020,58 @@ main option {
   border-color: var(--vk-neutral-50);
 }
 
+.vk-law-example {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(232, 217, 180, 0.28);
+}
+
+.vk-law-example__title,
+.vk-card--dark .vk-law-example__title {
+  margin: 0 0 6px;
+  font-family: var(--vk-font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--vk-gold-300);
+}
+
+.vk-law-example__head,
+.vk-card--dark .vk-law-example__head {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.9;
+  color: var(--vk-neutral-50);
+}
+
+.vk-law-example__text,
+.vk-card--dark .vk-law-example__text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 2;
+  color: var(--vk-text-inverse-muted);
+}
+
+.vk-law-example__more {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.vk-law-example__more a {
+  color: var(--vk-gold-300);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(232, 217, 180, 0.4);
+  padding-bottom: 2px;
+}
+
+.vk-law-example__more a:hover,
+.vk-law-example__more a:focus-visible {
+  color: var(--vk-neutral-50);
+  border-color: var(--vk-neutral-50);
+}
+
 .vk-law-source {
   margin: 12px 0 0;
   font-size: 0.8125rem;
@@ -7583,5 +7635,396 @@ body.vk-sitemenu-open {
 
   .vk-dastresi__rows li {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- مراجع قضایی و اداری مشهد (maraje-mashhad) ---------- */
+
+.vk-maraje__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--vk-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.vk-maraje__meta strong {
+  color: var(--vk-text);
+}
+
+.vk-maraje__meta a {
+  color: var(--vk-accent-strong);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.vk-maraje__meta a:hover,
+.vk-maraje__meta a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vk-maraje__actions {
+  margin-top: var(--vk-space-2);
+}
+
+.vk-maraje__warn {
+  margin: var(--vk-space-3) 0 0;
+  padding: 10px 14px;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--vk-text);
+  background: color-mix(in srgb, var(--vk-gold-500) 10%, var(--vk-bg-alt));
+  border: 1px dashed var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-maraje__contact {
+  margin-top: var(--vk-space-3);
+}
+
+.vk-maraje__contact h2 {
+  margin: 0;
+  font-family: var(--vk-font-display);
+  font-size: clamp(1.125rem, 2.2vw, 1.375rem);
+  color: var(--vk-text);
+}
+
+.vk-maraje__contact p {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+
+
+/* ---------- تقویم شمسی تعاملی ماشین‌حساب‌ها ---------- */
+
+.vk-jcal {
+  width: 100%;
+  max-width: 340px;
+  margin-top: 8px;
+}
+
+.vk-jcal__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.vk-jcal__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  cursor: pointer;
+  transition: background var(--vk-transition-fast), border-color var(--vk-transition-fast),
+    color var(--vk-transition-fast);
+}
+
+.vk-jcal__toggle:hover,
+.vk-jcal__toggle:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-jcal__toggle[aria-expanded="true"] {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-color: var(--vk-gold-600);
+}
+
+.vk-jcal__panel {
+  margin-top: 8px;
+  padding: 10px;
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-jcal__panel[hidden] {
+  display: none;
+}
+
+.vk-jcal__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.vk-jcal__title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--vk-text);
+  text-align: center;
+}
+
+.vk-jcal__nav {
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--vk-text);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  cursor: pointer;
+  transition: border-color var(--vk-transition-fast), color var(--vk-transition-fast);
+}
+
+.vk-jcal__nav:hover,
+.vk-jcal__nav:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-jcal__table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.vk-jcal__table th {
+  padding: 2px 0 4px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+  text-align: center;
+}
+
+.vk-jcal__table td {
+  padding: 2px;
+  text-align: center;
+}
+
+.vk-jcal__table tbody tr:hover {
+  background-color: transparent;
+}
+
+.vk-jcal__day {
+  width: 100%;
+  min-height: 32px;
+  padding: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--vk-text);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  cursor: pointer;
+  transition: background var(--vk-transition-fast), border-color var(--vk-transition-fast),
+    color var(--vk-transition-fast);
+}
+
+.vk-jcal__day:hover:not(:disabled),
+.vk-jcal__day:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-jcal__day:focus-visible {
+  outline: 2px solid var(--vk-accent);
+  outline-offset: 1px;
+}
+
+.vk-jcal__day:disabled {
+  color: var(--vk-text-muted);
+  background: transparent;
+  border-color: transparent;
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.vk-jcal__day.is-selected {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-color: var(--vk-gold-600);
+  opacity: 1;
+}
+
+.vk-jcal__day.is-selected:disabled {
+  color: var(--vk-text-muted);
+  background: transparent;
+  border-color: var(--vk-gold-500);
+  opacity: 0.55;
+}
+
+.vk-jcal__blank {
+  min-height: 32px;
+}
+
+.vk-jcal__note {
+  margin: 8px 0 0;
+  font-size: 0.6875rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+}
+
+
+
+/* ---------- نماد اعتماد الکترونیکی در فوتر (سمت چپ) ---------- */
+
+.vk-footer__seal {
+  display: flex;
+  justify-content: flex-start;
+  direction: ltr;
+  margin-top: var(--vk-space-2);
+}
+
+.vk-footer__seal a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  cursor: pointer;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.6);
+  transition: transform var(--vk-transition-fast), box-shadow var(--vk-transition-fast);
+}
+
+.vk-footer__seal a:hover,
+.vk-footer__seal a:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -12px rgba(0, 0, 0, 0.7);
+}
+
+.vk-footer__seal img {
+  display: block;
+  width: 92px;
+  height: auto;
+}
+
+@media (max-width: 639px) {
+  .vk-footer__seal img {
+    width: 78px;
+  }
+}
+
+
+
+/* ---------- پرداخت هزینه‌ی مشاوره (نوبت مشاوره) ---------- */
+
+.vk-nobat__pay {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin: var(--vk-space-2) 0;
+  padding: var(--vk-space-2);
+  background: color-mix(in srgb, var(--vk-gold-500) 12%, var(--vk-bg));
+  border: 1px solid var(--vk-border-inverse);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-nobat__pay-label {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+}
+
+.vk-nobat__pay-amount {
+  margin: 0;
+  font-family: var(--vk-font-display);
+  font-size: clamp(1.75rem, 6vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--vk-accent-strong);
+}
+
+.vk-nobat__pay-amount span {
+  font-family: var(--vk-font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-text);
+}
+
+.vk-nobat__pay-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+}
+
+.vk-nobat__pay-test {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--vk-accent-strong);
+  background: var(--vk-bg);
+  border: 1px dashed var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-nobat__pay-test[hidden] {
+  display: none;
+}
+
+.vk-nobat__pay-status {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--vk-text);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-nobat__pay-status[hidden],
+#nobat-pay-btn[hidden],
+#nobat-edit[hidden] {
+  display: none;
+}
+
+.vk-nobat__pay-status.is-success {
+  color: #1e6b3a;
+  background: color-mix(in srgb, #1e6b3a 8%, var(--vk-surface));
+  border-color: color-mix(in srgb, #1e6b3a 35%, var(--vk-border));
+}
+
+.vk-nobat__pay-status.is-error {
+  color: #9c4a33;
+  background: color-mix(in srgb, #9c4a33 8%, var(--vk-surface));
+  border-color: color-mix(in srgb, #9c4a33 35%, var(--vk-border));
+}
+
+@media (prefers-color-scheme: dark) {
+  .vk-nobat__pay-status.is-success {
+    color: #9fe0b5;
+    border-color: color-mix(in srgb, #9fe0b5 35%, var(--vk-border));
+  }
+
+  .vk-nobat__pay-status.is-error {
+    color: #f2b9a4;
+    border-color: color-mix(in srgb, #f2b9a4 35%, var(--vk-border));
+  }
+}
+
+.vk-nobat__pay #nobat-pay-btn {
+  min-width: 12rem;
+}
+
+@media (max-width: 420px) {
+  .vk-nobat__pay #nobat-pay-btn {
+    width: 100%;
+    min-width: 0;
   }
 }

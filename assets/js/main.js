@@ -2648,3 +2648,42 @@
   script.async = false;
   doc.head.appendChild(script);
 })();
+
+
+
+/* ---------- نماد اعتماد الکترونیکی در فوتر (سمت چپ) ---------- */
+
+(function () {
+  "use strict";
+  var doc = document;
+
+  function mountEnamad() {
+    var footer = doc.querySelector(".vk-footer");
+    if (!footer || footer.querySelector(".vk-footer__seal")) return;
+    var wrap = footer.querySelector(".vk-wrap") || footer;
+
+    var box = doc.createElement("div");
+    box.className = "vk-footer__seal";
+
+    var link = doc.createElement("a");
+    link.href = "https://trustseal.enamad.ir/?id=9503797&Code=ERBXhwswoISOgqncLo9kaBsURGP6ywEQ";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.setAttribute("referrerpolicy", "origin");
+    link.setAttribute("aria-label", "نماد اعتماد الکترونیکی");
+
+    var img = doc.createElement("img");
+    img.src = "https://trustseal.enamad.ir/logo.aspx?id=9503797&Code=ERBXhwswoISOgqncLo9kaBsURGP6ywEQ";
+    img.alt = "نماد اعتماد الکترونیکی";
+    img.setAttribute("referrerpolicy", "origin");
+    img.setAttribute("code", "ERBXhwswoISOgqncLo9kaBsURGP6ywEQ");
+    img.decoding = "async";
+
+    link.appendChild(img);
+    box.appendChild(link);
+    wrap.appendChild(box);
+  }
+
+  if (doc.querySelector(".vk-footer")) mountEnamad();
+  else if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", mountEnamad);
+})();

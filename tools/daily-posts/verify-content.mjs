@@ -6,10 +6,14 @@
  * (یعنی JSONهای تازه، پیش از ورود). در هر پاس: ساختار، تطابق قانون/ماده/دسته با نامک،
  * ترتیب و تکرار عنوان‌ها، تکرار «قانون|ماده»، متن‌های خالی، تعداد نکته‌ها و پرسش‌ها،
  * واژه‌های لاتین و تاریخ انتشار بررسی می‌شود و ایرادهای قابل اصلاح در JSON نوشته می‌شود.
+ * مثال هر ماده هم در هر دو پاس سنجیده می‌شود: عنوان و متن مثال خالی نباشد، متن کوتاه نباشد،
+ * سه‌نقطه یا جای‌خالی نداشته باشد و ادعای قطعی نکند؛ مثال ناقص با نمونه‌ی سالم جایگزین می‌شود.
  * پاس دوم همه‌چیز را دوباره می‌خواند؛ در پایان یک بازبینی فقط‌خواندنی انجام می‌شود و
  * اگر ایراد ساختاری باقی مانده باشد، خروج با کد ۱ است تا ورود انجام نشود.
  *
- * اجرا: node tools/daily-posts/verify-content.mjs [--passes=2] [--all]
+ * اجرا: node tools/daily-posts/verify-content.mjs [--passes=2] [--all] [--examples]
+ * با --examples همه‌ی مثال‌های همه‌ی مطلب‌ها (منتشرشده و منتشرنشده) در دو پاس بررسی و
+ * گزارش در tools/daily-posts/examples-review-report.json نوشته می‌شود.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -29,7 +33,14 @@ const PASSES = Math.max(
   Number((args.find((a) => a.startsWith("--passes=")) || "--passes=2").split("=")[1]) || 2,
 );
 const ALL = args.includes("--all");
+const EXAMPLES = args.includes("--examples");
 const MAX_LIST = 40;
+
+/* دروازه‌ی مثال‌ها: نمونه‌ی کوتاه‌تر از این یا با ادعای قطعی پذیرفته نیست */
+const EXAMPLE_MIN = 80;
+const EXAMPLE_PLACEHOLDER = /\.\.\.|…|\[|\]/;
+const EXAMPLE_CERTAIN = /(حتماً|قطعاً|قطعا|بدون شک|مسلماً|یقیناً)/;
+const REPORT_EXAMPLES = path.join(DIR, "examples-review-report.json");
 
 const STRING_KEYS = [
   "title",
@@ -138,6 +149,10 @@ const faqDefaults = (article, law, topic) => [
   },
 ];
 
+/** متن پیش‌فرض مثال برای ماده‌ای که مثال سالم ندارد */
+const exampleDefault = (article, law, topic) =>
+  `در یک پرونده‌ی فرضی درباره‌ی ${topic}، طرفین با استناد به ${article} ${law} اختلاف خود را مطرح کردند. بررسی اسناد نشان داد که نتیجه به مستندات و ارزیابی دادگاه بستگی دارد. این نمونه تنها برای توضیح کاربرد این ماده است.`;
+
 /** اصلاح یک مطلب؛ خروجی: { post, fixes } */
 function normalizePost(slug, original) {
   const { code, num } = slugInfo(slug);
@@ -235,10 +250,16 @@ function normalizePost(slug, original) {
   if (!out.exampleTitle) {
     out.exampleTitle = `یک نمونه درباره‌ی ${out.topic}`;
     fix("ساخت عنوان مثال");
+  } else if (normalize(out.exampleTitle).length < 4) {
+    out.exampleTitle = `یک نمونه درباره‌ی ${out.topic}`;
+    fix("اصلاح عنوان مثال کوتاه");
   }
   if (!out.exampleText) {
-    out.exampleText = `در یک پرونده‌ی فرضی درباره‌ی ${out.topic}، طرفین با استناد به ${article} ${law} اختلاف خود را مطرح کردند. بررسی اسناد نشان داد که نتیجه به مستندات و ارزیابی دادگاه بستگی دارد. این نمونه تنها برای توضیح کاربرد این ماده است.`;
+    out.exampleText = exampleDefault(article, law, out.topic);
     fix("ساخت متن مثال");
+  } else if (normalize(out.exampleText).length < EXAMPLE_MIN) {
+    out.exampleText = exampleDefault(article, law, out.topic);
+    fix("اصلاح متن مثال کوتاه");
   }
 
   for (const [key, defaults] of [
@@ -348,6 +369,16 @@ function audit(allPosts) {
         issues.push(`${slug}: فیلد ${key} خالی یا ناموجود است`);
       }
     }
+    const exampleText = normalize(doc.exampleText);
+    if (exampleText && exampleText.length < EXAMPLE_MIN) {
+      issues.push(`${slug}: متن مثال کوتاه‌تر از ${EXAMPLE_MIN} نویسه است`);
+    }
+    if (EXAMPLE_PLACEHOLDER.test(exampleText)) {
+      issues.push(`${slug}: متن مثال سه‌نقطه یا جای‌خالی دارد`);
+    }
+    if (EXAMPLE_CERTAIN.test(exampleText)) {
+      issues.push(`${slug}: متن مثال ادعای قطعی دارد`);
+    }
     for (const key of ["simple", "points"]) {
       if (!Array.isArray(doc[key]) || doc[key].length < 2 || doc[key].some((item) => typeof item !== "string" || !normalize(item))) {
         issues.push(`${slug}: فیلد ${key} باید دست‌کم دو مورد غیرخالی داشته باشد`);
@@ -375,6 +406,71 @@ function audit(allPosts) {
     if (sameTitle.length) issues.push(`${slug}: عنوان تکراری با ${sameTitle.slice(0, 3).join(", ")}`);
   }
   return issues;
+}
+
+/** بازبینی فقط‌خواندنی مثال‌ها در همه‌ی مطلب‌ها (منتشرشده و منتشرنشده) */
+function auditExamples(allPosts) {
+  const issues = [];
+  for (const entry of allPosts) {
+    const { slug, doc } = entry;
+    if (!doc) {
+      issues.push(`${slug}: JSON خوانده نشد یا شیء نیست`);
+      continue;
+    }
+    const exampleTitle = normalize(doc.exampleTitle);
+    const exampleText = normalize(doc.exampleText);
+    if (!exampleTitle) issues.push(`${slug}: عنوان مثال خالی است`);
+    if (!exampleText) {
+      issues.push(`${slug}: متن مثال خالی است`);
+      continue;
+    }
+    if (exampleText.length < EXAMPLE_MIN) {
+      issues.push(`${slug}: متن مثال کوتاه‌تر از ${EXAMPLE_MIN} نویسه است`);
+    }
+    if (EXAMPLE_PLACEHOLDER.test(exampleText)) {
+      issues.push(`${slug}: متن مثال سه‌نقطه یا جای‌خالی دارد`);
+    }
+    if (EXAMPLE_CERTAIN.test(exampleText)) {
+      issues.push(`${slug}: متن مثال ادعای قطعی دارد`);
+    }
+  }
+  return issues;
+}
+
+/* حالت --examples: بررسی همه‌ی مثال‌ها در دو پاس و نوشتن گزارش */
+if (EXAMPLES) {
+  const runs = [];
+  let checked = 0;
+  let remaining = [];
+  for (let pass = 1; pass <= PASSES; pass += 1) {
+    const allPosts = readAllPosts();
+    checked = allPosts.length;
+    remaining = auditExamples(allPosts);
+    runs.push({ pass, checked, issuesCount: remaining.length });
+    console.log(`بازبینی مثال‌ها، پاس ${pass} از ${PASSES}: ${checked} مثال خوانده شد، ${remaining.length} ایراد.`);
+  }
+  fs.writeFileSync(
+    REPORT_EXAMPLES,
+    JSON.stringify(
+      {
+        at: new Date().toISOString(),
+        passes: PASSES,
+        checked,
+        runs,
+        remainingCount: remaining.length,
+        remaining: remaining.slice(0, MAX_LIST),
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  if (remaining.length) {
+    console.error(`✖ ${remaining.length} ایراد در مثال‌ها پس از ${PASSES} پاس باقی ماند:`);
+    for (const issue of remaining.slice(0, MAX_LIST)) console.error(`  - ${issue}`);
+    process.exit(1);
+  }
+  console.log(`✔ همه‌ی ${checked} مثال در ${PASSES} پاس سالم بودند.`);
+  process.exit(0);
 }
 
 const passReports = [];

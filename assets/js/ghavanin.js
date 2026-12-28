@@ -150,12 +150,101 @@
       var text = doc.createElement("span");
       text.className = "vk-gh-hit__text";
       text.setAttribute("data-hit-text", "");
+      var explain = doc.createElement("span");
+      explain.className = "vk-gh-hit__explain";
+      explain.setAttribute("data-hit-explain", "");
+      explain.hidden = true;
+      var example = doc.createElement("span");
+      example.className = "vk-gh-hit__example";
+      example.setAttribute("data-hit-example", "");
+      example.hidden = true;
       link.appendChild(law);
       link.appendChild(num);
       link.appendChild(title);
       link.appendChild(text);
+      link.appendChild(explain);
+      link.appendChild(example);
       li.appendChild(link);
       return li;
+    }
+
+    var postCache = {};
+
+    function truncate(text, limit) {
+      var value = String(text || "").trim();
+      if (!value) return "";
+      if (value.length <= limit) return value;
+      return value.slice(0, limit).replace(/\s+\S*$/, "") + "…";
+    }
+
+    /* پاک‌سازی «— ماده ۲۴۶» از انتهای موضوع در متن‌های انبوه */
+    function tidyExample(text) {
+      return String(text || "")
+        .replace(/\s*[—–-]\s*(?:ماده|اصل)\s*[۰-۹0-9]+(?=\s*(?:[،,؛;.]|است|$))/g, "")
+        .replace(/\s+([،,؛;])/g, "$1")
+        .trim();
+    }
+
+    function applyHitLine(node, label, text) {
+      if (!node || !text) return;
+      while (node.firstChild) node.removeChild(node.firstChild);
+      var strong = doc.createElement("strong");
+      strong.textContent = label;
+      var body = doc.createElement("span");
+      body.textContent = text;
+      node.appendChild(strong);
+      node.appendChild(body);
+      node.hidden = false;
+    }
+
+    function paintHitDetails(li, details) {
+      if (!details) return;
+      applyHitLine(li.querySelector("[data-hit-explain]"), "توضیح: ", details.explain);
+      applyHitLine(li.querySelector("[data-hit-example]"), "مثال: ", details.example);
+    }
+
+    function fillHitDetails(li, entry) {
+      var explainNode = li.querySelector("[data-hit-explain]");
+      var exampleNode = li.querySelector("[data-hit-example]");
+      if (!explainNode && !exampleNode) return;
+      if (!entry || !entry.slug) return;
+      var cached = postCache[entry.slug];
+      if (cached === false) return;
+      if (cached) {
+        paintHitDetails(li, cached);
+        return;
+      }
+      if (!window.fetch) return;
+      window
+        .fetch("tools/daily-posts/posts/" + encodeURIComponent(entry.slug) + ".json", {
+          cache: "force-cache",
+        })
+        .then(function (res) {
+          return res && res.ok ? res.json() : null;
+        })
+        .then(function (data) {
+          if (!data || typeof data !== "object") {
+            postCache[entry.slug] = false;
+            return;
+          }
+          var source = data.articleText;
+          if (!source && Array.isArray(data.simple) && data.simple.length) source = data.simple[0];
+          if (!source) source = data.cardSummary;
+          var details = {
+            explain: truncate(tidyExample(source), 260),
+            example: truncate(tidyExample(data.exampleText), 220),
+          };
+          if (!details.explain && !details.example) {
+            postCache[entry.slug] = false;
+            return;
+          }
+          postCache[entry.slug] = details;
+          if (!doc.body.contains(li)) return;
+          paintHitDetails(li, details);
+        })
+        .catch(function () {
+          postCache[entry.slug] = false;
+        });
     }
 
     function applyHitText(node, text) {
@@ -211,6 +300,7 @@
         var li = buildHit(hitMatches[i]);
         hitList.appendChild(li);
         fillHitText(li, hitMatches[i]);
+        fillHitDetails(li, hitMatches[i]);
       }
       if (hitMore) hitMore.hidden = limit >= hitMatches.length;
       if (hitEmpty) hitEmpty.hidden = !(hitMatches.length === 0 && normalize(input.value) !== "");

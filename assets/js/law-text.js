@@ -383,9 +383,128 @@
     toc.appendChild(li);
   }
 
+  function firstSimpleExplanation() {
+    var simple = doc.getElementById("simple");
+    if (!simple) return "";
+    var paragraphs = [].slice.call(simple.querySelectorAll("p.vk-muted, .vk-muted"));
+    for (var i = 0; i < paragraphs.length; i += 1) {
+      var text = String(paragraphs[i].textContent || "").trim();
+      if (text) return text;
+    }
+    return "";
+  }
+
+  function buildExplainBlock(text) {
+    var block = el("div", "vk-law-explain");
+    block.appendChild(el("p", "vk-law-explain__title", "توضیح این ماده"));
+    block.appendChild(el("p", "vk-law-explain__text", text));
+    if (doc.getElementById("simple")) {
+      var more = el("p", "vk-law-explain__more");
+      var link = el("a", "", "توضیح کامل به زبان ساده");
+      link.href = "#simple";
+      more.appendChild(link);
+      block.appendChild(more);
+    }
+    return block;
+  }
+
+  /* مثال همان صفحه (بخش #example) که پیش از این فقط پایین‌تر دیده می‌شد */
+  function tidyExample(text) {
+    return String(text || "")
+      .replace(/\s*[—–-]\s*(?:ماده|اصل)\s*[۰-۹0-9]+(?=\s*(?:[،,؛;.]|است|$))/g, "")
+      .replace(/\s+([،,؛;])/g, "$1")
+      .trim();
+  }
+
+  function pageExample() {
+    var section = doc.getElementById("example");
+    if (!section) return null;
+    var paragraphs = [].slice.call(section.querySelectorAll("p.vk-muted"));
+    if (!paragraphs.length) paragraphs = [].slice.call(section.querySelectorAll("p"));
+    var text = "";
+    for (var i = 0; i < paragraphs.length; i += 1) {
+      if (paragraphs[i].classList && paragraphs[i].classList.contains("vk-eyebrow")) continue;
+      var value = tidyExample(paragraphs[i].textContent);
+      if (value) {
+        text = value;
+        break;
+      }
+    }
+    if (!text) return null;
+    var heading = section.querySelector("h2");
+    var title = heading ? tidyExample(heading.textContent) : "";
+    if (title === text) title = "";
+    return { title: title, text: text };
+  }
+
+  function pageSlug() {
+    var match = (window.location.pathname || "").match(/\/ghanoon\/([^\/]+)\.html$/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  /* نسخه‌ی به‌روز مثال از داده‌ی همان مطلب (همان فایلی که هاب هم می‌خواند) */
+  function fetchPostExample(slug) {
+    if (!slug || !window.fetch) return Promise.resolve(null);
+    return window
+      .fetch(root + "tools/daily-posts/posts/" + encodeURIComponent(slug) + ".json", { cache: "force-cache" })
+      .then(function (res) {
+        return res && res.ok ? res.json() : null;
+      })
+      .then(function (data) {
+        if (!data || typeof data !== "object") return null;
+        var text = tidyExample(data.exampleText);
+        if (!text) return null;
+        var title = tidyExample(data.exampleTitle);
+        if (title === text) title = "";
+        return { title: title, text: text };
+      })
+      .catch(function () { return null; });
+  }
+
+  function buildExampleBlock(example) {
+    var block = el("div", "vk-law-example");
+    block.appendChild(el("p", "vk-law-example__title", "مثال"));
+    if (example.title) block.appendChild(el("p", "vk-law-example__head", example.title));
+    block.appendChild(el("p", "vk-law-example__text", example.text));
+    if (doc.getElementById("example")) {
+      var more = el("p", "vk-law-example__more");
+      var link = el("a", "", "مثال و نکته‌های عملی این ماده");
+      link.href = "#example";
+      more.appendChild(link);
+      block.appendChild(more);
+    }
+    return block;
+  }
+
+  function refreshExampleBlock(card, example) {
+    if (!card || !example) return;
+    var existing = card.querySelector(".vk-law-example");
+    if (!existing) {
+      card.appendChild(buildExampleBlock(example));
+      return;
+    }
+    var currentText = existing.querySelector(".vk-law-example__text");
+    var currentHead = existing.querySelector(".vk-law-example__head");
+    var sameText = !!currentText && currentText.textContent === example.text;
+    var sameHead = example.title ? !!currentHead && currentHead.textContent === example.title : !currentHead;
+    if (sameText && sameHead) return;
+    existing.parentNode.replaceChild(buildExampleBlock(example), existing);
+  }
+
+  function appendExampleBlock(card) {
+    if (!card) return;
+    refreshExampleBlock(card, pageExample());
+    var slug = pageSlug();
+    if (!slug) return;
+    fetchPostExample(slug).then(function (example) {
+      refreshExampleBlock(card, example);
+    });
+  }
+
   function setLawSectionText(section, exact, lawSlug, number) {
     var card = section.querySelector(".vk-card--dark");
     var textNode = card ? card.querySelector("p") : null;
+    var originalSummary = textNode ? String(textNode.textContent || "").trim() : "";
 
     if (textNode && exact && exact.text) {
       textNode.textContent = exact.text;
@@ -395,6 +514,10 @@
       source.appendChild(linkEl("https://qavanin.ir/", "متن رسمی در سامانه‌ی ملی قوانین و مقررات ↗", "vk-law-source__link"));
       if (card.nextSibling) card.parentNode.insertBefore(source, card.nextSibling);
       else card.parentNode.appendChild(source);
+      var explainText = originalSummary || firstSimpleExplanation();
+      if (explainText && !card.querySelector(".vk-law-explain")) {
+        card.appendChild(buildExplainBlock(explainText));
+      }
     } else if (card) {
       var law = MANIFEST[lawSlug];
       var outOfRange = isOutOfRange(law, numberKey(number));
@@ -408,6 +531,8 @@
       if (outOfRange && textNode) textNode.parentNode.replaceChild(note, textNode);
       else card.appendChild(note);
     }
+
+    appendExampleBlock(card);
   }
 
   function mountExtras(lawSlug, number) {

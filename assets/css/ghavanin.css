@@ -531,6 +531,27 @@
   color: var(--vk-text-muted);
 }
 
+.vk-gh-hit__explain,
+.vk-gh-hit__example {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-top: 2px;
+  font-size: 0.8rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-gh-hit__explain[hidden],
+.vk-gh-hit__example[hidden] {
+  display: none;
+}
+
+.vk-gh-hit__explain strong,
+.vk-gh-hit__example strong {
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+}
+
 .vk-gh-hits__more {
   margin-top: var(--vk-space-1);
 }
