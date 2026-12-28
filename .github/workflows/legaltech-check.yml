@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   check:
@@ -28,3 +28,20 @@ jobs:
 
       - name: اعتبارسنجی کاتالوگ و فهرست ماده‌ها
         run: node tools/legaltech/build-repository.mjs --check
+
+      - name: ساخت خروجی مخزن دانش
+        run: node tools/legaltech/build-repository.mjs
+
+      - name: ثبت خروجی ساخته‌شده
+        if: github.event_name == 'push'
+        run: |
+          set -e
+          if [ -n "$(git status --porcelain data/legal/repository/catalog.json data/legal/repository/articles.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/legal/repository
+            git commit -m "به‌روزرسانی خودکار مخزن دانش و کاتالوگ حقوقی"
+            git push
+          else
+            echo "خروجی مخزن دانش بدون تغییر است."
+          fi

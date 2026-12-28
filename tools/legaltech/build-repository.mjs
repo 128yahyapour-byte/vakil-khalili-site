@@ -185,7 +185,7 @@ function normalizeItem(item) {
     language: taxonomy.language || "fa",
     source: item.source || null,
     copyrightStatus: item.copyrightStatus || "not_created",
-    createdAt: item.createdAt || TODAY,
+    createdAt: item.createdAt || taxonomy.updatedAt || "2026-12-23",
     lastReviewedAt: null,
     version: item.version || "0.1.0",
     legalValidity: item.legalValidity || "unknown",
@@ -365,7 +365,7 @@ function printSummary() {
 if (!CHECK_ONLY) {
   fs.mkdirSync(REPO_DIR, { recursive: true });
   fs.writeFileSync(path.join(REPO_DIR, "catalog.json"), JSON.stringify(catalog, null, 2) + "\n", "utf8");
-  fs.writeFileSync(path.join(REPO_DIR, "articles.json"), JSON.stringify(articles, null, 2) + "\n", "utf8");
+  fs.writeFileSync(path.join(REPO_DIR, "articles.json"), JSON.stringify(articles) + "\n", "utf8");
   fs.writeFileSync(path.join(REPO_DIR, "report.json"), JSON.stringify(report, null, 2) + "\n", "utf8");
 }
 
