@@ -48,6 +48,17 @@ const clean = (value) =>
     .trim();
 const unique = (list) => [...new Set(list.filter(Boolean))];
 const faNum = (value) => String(value).replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]);
+const isIsoDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value || ""));
+
+function normalizeSource(source) {
+  if (!source || typeof source !== "object" || Array.isArray(source)) return null;
+  return {
+    type: sourceTypeIds.has(source.type) ? source.type : "unknown",
+    name: clean(source.name),
+    url: source.url ? clean(source.url) : null,
+    retrievedAt: isIsoDate(source.retrievedAt) ? source.retrievedAt : null,
+  };
+}
 
 function addIssue(file, message) {
   issues.push(`${file}: ${message}`);
@@ -71,6 +82,9 @@ const legalFieldIds = new Set((taxonomy.legalFields || []).map((item) => item.id
 const audienceIds = new Set((taxonomy.audiences || []).map((item) => item.id));
 const productTypeIds = new Set((taxonomy.productTypes || []).map((item) => item.id));
 const statusIds = new Set((taxonomy.statuses || []).map((item) => item.id));
+const copyrightStatusIds = new Set((taxonomy.copyrightStatuses || []).map((item) => item.id));
+const legalValidityIds = new Set((taxonomy.legalValidity || []).map((item) => item.id));
+const sourceTypeIds = new Set(["official_law", "official_portal", "academic", "licensed_publisher", "internal", "unknown"]);
 const groupIds = {
   contract: new Set((taxonomy.contractGroups || []).map((item) => item.id)),
   legal_document: new Set((taxonomy.documentGroups || []).map((item) => item.id)),
@@ -89,6 +103,8 @@ const catalog = [];
 const byProductType = {};
 const byCategory = {};
 const byStatus = {};
+const byCopyrightStatus = {};
+const catalogTotals = { withDescription: 0, withSource: 0, withLastReviewedAt: 0 };
 const seedCounts = {};
 
 function validateSeed(file, item, index) {
@@ -167,6 +183,83 @@ function validateSeed(file, item, index) {
     addIssue(where, "keywords باید آرایه باشد");
     ok = false;
   }
+  if (item.status !== undefined && !statusIds.has(item.status)) {
+    addIssue(where, `وضعیت نامعتبر: ${item.status}`);
+    ok = false;
+  }
+  if (item.description !== undefined && item.description !== null && String(item.description).length > 2000) {
+    addIssue(where, "شرح کاربرد از ۲۰۰۰ نویسه بلندتر است");
+    ok = false;
+  }
+  if (item.limitations !== undefined && item.limitations !== null && String(item.limitations).length > 1000) {
+    addIssue(where, "محدودیتها از ۱۰۰۰ نویسه بلندتر است");
+    ok = false;
+  }
+  if (item.copyrightStatus !== undefined && !copyrightStatusIds.has(item.copyrightStatus)) {
+    addIssue(where, `وضعیت مجوز نامعتبر: ${item.copyrightStatus}`);
+    ok = false;
+  }
+  if (item.lastReviewedAt !== undefined && item.lastReviewedAt !== null && !isIsoDate(item.lastReviewedAt)) {
+    addIssue(where, "تاریخ بازبینی باید به شکل YYYY-MM-DD باشد");
+    ok = false;
+  }
+  if (item.price !== undefined && item.price !== null) {
+    addIssue(where, "ثبت قیمت پیش از تأیید محصول مجاز نیست");
+    ok = false;
+  }
+  if (item.salesStatus !== undefined && item.salesStatus !== "not_for_sale") {
+    addIssue(where, "وضعیت فروش محصول تأییدنشده باید not_for_sale باشد");
+    ok = false;
+  }
+  if (["ready_to_publish", "published"].includes(item.status)) {
+    addIssue(where, "انتشار محصول تأییدنشده مجاز نیست");
+    ok = false;
+  }
+  if ("legally_approved" === item.status && (!item.expertApproval || "approved" !== item.expertApproval.status)) {
+    addIssue(where, "تأیید حقوقی بدون ثبت تأیید متخصص مجاز نیست");
+    ok = false;
+  }
+
+  const verifiedStatus = ["source_verified", "copyright_verified"].includes(item.status);
+  if (verifiedStatus) {
+    const description = clean(item.description);
+    if (description.length < 20) {
+      addIssue(where, "برای وضعیت راستی‌آزمایی‌شده، شرح کاربرد الزامی است");
+      ok = false;
+    }
+    if (!isIsoDate(item.lastReviewedAt)) {
+      addIssue(where, "برای وضعیت راستی‌آزمایی‌شده، تاریخ بازبینی الزامی است");
+      ok = false;
+    }
+    const source = item.source;
+    if (!source || typeof source !== "object" || Array.isArray(source)) {
+      addIssue(where, "برای وضعیت راستی‌آزمایی‌شده، منبع رسمی الزامی است");
+      ok = false;
+    } else {
+      if (!["official_law", "official_portal"].includes(source.type)) {
+        addIssue(where, "برای وضعیت راستی‌آزمایی‌شده، نوع منبع باید رسمی باشد");
+        ok = false;
+      }
+      if (!clean(source.name)) {
+        addIssue(where, "نام منبع رسمی خالی است");
+        ok = false;
+      }
+      if (!/^https:\/\//.test(String(source.url || ""))) {
+        addIssue(where, "نشانی منبع رسمی باید https باشد");
+        ok = false;
+      }
+      if (!isIsoDate(source.retrievedAt)) {
+        addIssue(where, "تاریخ دریافت منبع رسمی نامعتبر است");
+        ok = false;
+      }
+    }
+  }
+  if ("copyright_verified" === item.status) {
+    if (!["official_public", "public_domain", "licensed", "internal_original"].includes(item.copyrightStatus)) {
+      addIssue(where, "برای وضعیت مجوز راستی‌آزمایی‌شده، وضعیت مجوز باید مشخص باشد");
+      ok = false;
+    }
+  }
   return ok;
 }
 
@@ -183,18 +276,18 @@ function normalizeItem(item) {
     keywords: unique((item.keywords || []).map(clean)),
     jurisdiction: taxonomy.jurisdiction || "IR",
     language: taxonomy.language || "fa",
-    source: item.source || null,
-    copyrightStatus: item.copyrightStatus || "not_created",
+    source: normalizeSource(item.source),
+    copyrightStatus: copyrightStatusIds.has(item.copyrightStatus) ? item.copyrightStatus : "not_created",
     createdAt: item.createdAt || taxonomy.updatedAt || "2026-12-23",
-    lastReviewedAt: null,
+    lastReviewedAt: isIsoDate(item.lastReviewedAt) ? item.lastReviewedAt : null,
     version: item.version || "0.1.0",
-    legalValidity: item.legalValidity || "unknown",
+    legalValidity: legalValidityIds.has(item.legalValidity) ? item.legalValidity : "unknown",
     expertApproval: { status: "not_reviewed", reviewer: null, date: null },
     file: null,
     salesStatus: "not_for_sale",
     price: null,
     status: statusIds.has(item.status) ? item.status : "discovered",
-    limitations: item.limitations || null,
+    limitations: item.limitations ? clean(item.limitations) : null,
   };
 }
 
@@ -223,6 +316,10 @@ for (const fileName of CATALOG_FILES) {
     byProductType[item.productType] = (byProductType[item.productType] || 0) + 1;
     byCategory[item.category] = (byCategory[item.category] || 0) + 1;
     byStatus[item.status] = (byStatus[item.status] || 0) + 1;
+    byCopyrightStatus[item.copyrightStatus] = (byCopyrightStatus[item.copyrightStatus] || 0) + 1;
+    if (item.description) catalogTotals.withDescription += 1;
+    if (item.source) catalogTotals.withSource += 1;
+    if (item.lastReviewedAt) catalogTotals.withLastReviewedAt += 1;
   });
 }
 
@@ -324,6 +421,10 @@ const report = {
     byProductType,
     byCategory,
     byStatus,
+    byCopyrightStatus,
+    withDescription: catalogTotals.withDescription,
+    withSource: catalogTotals.withSource,
+    withLastReviewedAt: catalogTotals.withLastReviewedAt,
     issues: issues.length,
   },
   articles: {
@@ -347,6 +448,12 @@ const report = {
 function printSummary() {
   console.log("— مخزن دانش و کاتالوگ حقوقی —");
   console.log(`آیتم‌های کاتالوگ: ${faNum(catalog.length)}`);
+  console.log(
+    `شرح کاربرد: ${faNum(catalogTotals.withDescription)}، منبع: ${faNum(catalogTotals.withSource)}، تاریخ بازبینی: ${faNum(catalogTotals.withLastReviewedAt)}`,
+  );
+  console.log(
+    `وضعیت‌ها: کشف‌شده ${faNum(byStatus.discovered || 0)}، منبع راستی‌آزمایی‌شده ${faNum(byStatus.source_verified || 0)}، مجوز بررسی‌شده ${faNum(byStatus.copyright_verified || 0)}`,
+  );
   console.log(
     `مطلب‌های ماده: ${faNum(articles.length)} (صفحه دارند: ${faNum(postsWithPage)}، بدون صفحه: ${faNum(postsWithoutPage)})`,
   );
