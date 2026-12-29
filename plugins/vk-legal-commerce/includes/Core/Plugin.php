@@ -7,11 +7,13 @@
 
 namespace VKLegalCommerce\Core;
 
+use VKLegalCommerce\Modules\Consultations\ConsultationsModule;
 use VKLegalCommerce\Modules\Contracts\ContractsModule;
 use VKLegalCommerce\Modules\Core\CoreModule;
 use VKLegalCommerce\Modules\Portal\PortalModule;
 use VKLegalCommerce\Modules\Repository\RepositoryModule;
 use VKLegalCommerce\Modules\Security\SecurityModule;
+use VKLegalCommerce\Modules\Services\ServicesModule;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -107,6 +109,8 @@ final class Plugin {
 			new ContractsModule(),
 			new SecurityModule(),
 			new PortalModule(),
+			new ServicesModule(),
+			new ConsultationsModule(),
 		);
 	}
 
