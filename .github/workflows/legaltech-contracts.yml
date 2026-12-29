@@ -1,0 +1,38 @@
+name: بررسی قراردادساز LegalTech
+
+# بررسی سینتکس PHP و جاوااسکریپت ماژول قراردادساز و اجرای تست‌های بدون وردپرس آن.
+on:
+  push:
+    paths:
+      - "plugins/vk-legal-commerce/includes/Modules/Contracts/**"
+      - "plugins/vk-legal-commerce/assets/css/contracts.css"
+      - "plugins/vk-legal-commerce/assets/js/contracts.js"
+      - "plugins/vk-legal-commerce/tests/contracts-tests.php"
+      - ".github/workflows/legaltech-contracts.yml"
+  pull_request:
+    paths:
+      - "plugins/vk-legal-commerce/includes/Modules/Contracts/**"
+      - "plugins/vk-legal-commerce/tests/contracts-tests.php"
+      - ".github/workflows/legaltech-contracts.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: بررسی سینتکس فایل‌های PHP ماژول قراردادساز
+        run: |
+          set -e
+          find plugins/vk-legal-commerce/includes/Modules/Contracts -name '*.php' -print0 |
+            while IFS= read -r -d '' file; do php -l "$file"; done
+
+      - name: تست‌های بدون وردپرس قراردادساز
+        run: php plugins/vk-legal-commerce/tests/contracts-tests.php
+
+      - name: بررسی سینتکس جاوااسکریپت قراردادساز
+        run: node --check plugins/vk-legal-commerce/assets/js/contracts.js

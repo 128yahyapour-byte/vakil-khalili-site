@@ -1,0 +1,505 @@
+/* قراردادساز VK Legal Commerce — سبک RTL، بدون کتابخانه‌ی بیرونی */
+
+.vk-contract-body {
+	background: #f6f7f9;
+	color: #17222e;
+	margin: 0;
+}
+
+.vk-contract {
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 24px 16px 48px;
+	font-family: inherit;
+	line-height: 1.9;
+}
+
+.vk-contract__header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+	justify-content: space-between;
+	border-bottom: 3px solid #19406a;
+	padding-bottom: 16px;
+	margin-bottom: 16px;
+}
+
+.vk-contract__brand {
+	color: #6b7787;
+	font-size: 0.85rem;
+	margin: 0 0 4px;
+}
+
+.vk-contract__header h1 {
+	margin: 0 0 4px;
+	font-size: 1.5rem;
+}
+
+.vk-contract__who {
+	color: #4d5a68;
+	margin: 0;
+}
+
+.vk-contract__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.vk-contract__panel-head h2,
+.vk-contract__drafts h2 {
+	font-size: 1.15rem;
+	margin: 18px 0 6px;
+}
+
+.vk-contract__cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	gap: 12px;
+	margin: 12px 0 24px;
+}
+
+.vk-contract__card {
+	background: #fff;
+	border: 1px solid #d9dfe6;
+	border-radius: 10px;
+	padding: 14px 16px;
+	margin-bottom: 14px;
+}
+
+.vk-contract__card--template {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-bottom: 0;
+}
+
+.vk-contract__card h3 {
+	margin: 0 0 6px;
+	font-size: 1rem;
+}
+
+.vk-contract__card--template h3 {
+	color: #12314f;
+	font-size: 1.02rem;
+}
+
+.vk-contract__muted {
+	color: #6b7787;
+	font-size: 0.875rem;
+	margin: 0 0 8px;
+}
+
+.vk-contract__meta {
+	color: #4d5a68;
+	font-size: 0.82rem;
+	margin: 4px 0;
+}
+
+.vk-contract__note {
+	background: #f3f6f9;
+	border: 1px dashed #c9d2db;
+	border-radius: 8px;
+	padding: 10px 14px;
+	color: #46525f;
+	margin: 10px 0 18px;
+}
+
+.vk-contract__message {
+	border-radius: 8px;
+	padding: 10px 14px;
+	margin: 10px 0;
+	font-size: 0.9rem;
+}
+
+.vk-contract__message--ok {
+	background: #eaf6ee;
+	border: 1px solid #b9dfc7;
+	color: #1b5e33;
+}
+
+.vk-contract__message--error {
+	background: #fdeeee;
+	border: 1px solid #eec3c3;
+	color: #8f2323;
+}
+
+.vk-contract__message--info {
+	background: #f3f6f9;
+	border: 1px solid #dbe2e9;
+	color: #46525f;
+}
+
+.vk-contract__btn {
+	display: inline-block;
+	background: #19406a;
+	color: #fff;
+	border: 0;
+	border-radius: 7px;
+	padding: 9px 16px;
+	cursor: pointer;
+	text-decoration: none;
+	font-family: inherit;
+	font-size: 0.9rem;
+	line-height: 1.6;
+}
+
+.vk-contract__btn:hover,
+.vk-contract__btn:focus-visible {
+	background: #12314f;
+}
+
+.vk-contract__btn--gold {
+	background: #b7852a;
+}
+
+.vk-contract__btn--gold:hover,
+.vk-contract__btn--gold:focus-visible {
+	background: #966a1c;
+}
+
+.vk-contract__btn--ghost {
+	background: #fff;
+	color: #17222e;
+	border: 1px solid #c9d2db;
+}
+
+.vk-contract__btn--ghost:hover,
+.vk-contract__btn--ghost:focus-visible {
+	background: #eef2f6;
+}
+
+.vk-contract__btn--small {
+	padding: 5px 12px;
+	font-size: 0.82rem;
+}
+
+.vk-contract__btn:disabled,
+.vk-contract__linkbtn:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.vk-contract__linkbtn {
+	background: none;
+	border: 0;
+	padding: 0;
+	margin: 0 4px;
+	color: #19406a;
+	text-decoration: underline;
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 0.82rem;
+}
+
+.vk-contract__table {
+	width: 100%;
+	border-collapse: collapse;
+	background: #fff;
+	border: 1px solid #d9dfe6;
+	border-radius: 8px;
+	overflow: hidden;
+	font-size: 0.88rem;
+}
+
+.vk-contract__table th,
+.vk-contract__table td {
+	text-align: right;
+	padding: 8px 10px;
+	border-bottom: 1px solid #e7ecf1;
+}
+
+.vk-contract__table th {
+	background: #f1f4f8;
+	color: #46525f;
+	font-weight: 600;
+}
+
+.vk-contract__top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 10px;
+}
+
+.vk-contract__docinfo h2 {
+	margin: 0 0 2px;
+	font-size: 1.15rem;
+}
+
+.vk-contract__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	gap: 16px;
+	align-items: start;
+}
+
+.vk-contract__panel {
+	background: #fff;
+	border: 1px solid #d9dfe6;
+	border-radius: 10px;
+	padding: 16px 18px;
+}
+
+.vk-contract__side {
+	min-width: 0;
+}
+
+.vk-contract__steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	list-style: none;
+	padding: 0;
+	margin: 0 0 14px;
+}
+
+.vk-contract__step {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: #f1f4f8;
+	border: 1px solid #d9dfe6;
+	border-radius: 7px;
+	padding: 6px 10px;
+	color: #46525f;
+	font-family: inherit;
+	font-size: 0.82rem;
+	cursor: pointer;
+}
+
+.vk-contract__step.is-active {
+	background: #19406a;
+	border-color: #19406a;
+	color: #fff;
+}
+
+.vk-contract__step.is-done {
+	border-color: #b7852a;
+}
+
+.vk-contract__step-num {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.25);
+	font-size: 0.75rem;
+}
+
+.vk-contract__step:not(.is-active) .vk-contract__step-num {
+	background: #dde4ec;
+}
+
+.vk-contract__fields {
+	display: grid;
+	gap: 12px;
+}
+
+.vk-contract__field {
+	display: grid;
+	gap: 4px;
+}
+
+.vk-contract__field[hidden] {
+	display: none;
+}
+
+.vk-contract__field > label {
+	font-size: 0.85rem;
+	color: #37485a;
+	font-weight: 600;
+}
+
+.vk-contract__field input[type="text"],
+.vk-contract__field textarea,
+.vk-contract__field select,
+.vk-contract #vk-contract-assistant-field {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 8px 10px;
+	border: 1px solid #c9d2db;
+	border-radius: 7px;
+	font-family: inherit;
+	font-size: 0.92rem;
+	background: #fff;
+	color: #17222e;
+}
+
+.vk-contract__field textarea {
+	resize: vertical;
+	line-height: 1.9;
+}
+
+.vk-contract__check {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+	font-size: 0.88rem;
+	color: #37485a;
+}
+
+.vk-contract__check input {
+	width: 18px;
+	height: 18px;
+}
+
+.vk-contract__error {
+	margin: 0;
+	min-height: 0;
+	color: #a32b2b;
+	font-size: 0.8rem;
+}
+
+.vk-contract__errors {
+	background: #fdeeee;
+	border: 1px solid #eec3c3;
+	border-radius: 8px;
+	color: #8f2323;
+	padding: 10px 14px;
+	margin-top: 14px;
+	font-size: 0.85rem;
+}
+
+.vk-contract__errors ul {
+	margin: 6px 0 0;
+	padding-inline-start: 18px;
+}
+
+.vk-contract__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.vk-contract__actions--tight {
+	margin-top: 8px;
+}
+
+.vk-contract__preview {
+	background: #fbfcfd;
+	border: 1px solid #d9dfe6;
+	border-radius: 8px;
+	padding: 12px 14px;
+	max-height: 460px;
+	overflow: auto;
+	font-size: 0.9rem;
+}
+
+.vk-contract__preview h4 {
+	margin: 12px 0 4px;
+	font-size: 0.92rem;
+	color: #12314f;
+}
+
+.vk-contract__preview p {
+	margin: 0 0 8px;
+	text-align: justify;
+}
+
+.vk-contract__preview-intro {
+	color: #37485a;
+}
+
+.vk-contract__banner {
+	background: #fbf3e2;
+	border: 1px solid #e6cf9d;
+	border-radius: 7px;
+	padding: 6px 10px;
+	font-size: 0.82rem;
+	color: #6b4b12;
+	margin-bottom: 8px;
+}
+
+.vk-contract__versions {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	font-size: 0.85rem;
+}
+
+.vk-contract__versions li {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	justify-content: space-between;
+	align-items: center;
+	padding: 7px 0;
+	border-bottom: 1px dashed #e2e7ec;
+}
+
+.vk-contract__versions li:last-child {
+	border-bottom: 0;
+}
+
+.vk-contract__version-actions {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.vk-contract__suggestion {
+	margin: 8px 0 4px;
+	padding: 8px 12px;
+	background: #f3f6f9;
+	border-inline-start: 3px solid #b7852a;
+	border-radius: 6px;
+	font-size: 0.86rem;
+	line-height: 1.9;
+	white-space: pre-wrap;
+}
+
+.vk-contract__loading {
+	text-align: center;
+	color: #6b7787;
+	padding: 40px 0;
+}
+
+.vk-contract__footer {
+	margin-top: 32px;
+	padding-top: 12px;
+	border-top: 1px solid #d9dfe6;
+	color: #6b7787;
+	font-size: 0.82rem;
+	display: flex;
+	gap: 16px;
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+
+.vk-contract #vk-contract-assistant-field {
+	margin-bottom: 10px;
+}
+
+@media (max-width: 900px) {
+	.vk-contract__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 600px) {
+	.vk-contract {
+		padding: 16px 12px 40px;
+	}
+
+	.vk-contract__header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.vk-contract__panel {
+		padding: 12px;
+	}
+
+	.vk-contract__table {
+		display: block;
+		overflow-x: auto;
+	}
+}
