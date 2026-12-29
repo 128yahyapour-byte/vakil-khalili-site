@@ -1,0 +1,8 @@
+# Staging وردپرس پشت HTTPS با گواهی داخلی Caddy.
+# برای محیط Staging با دامنه‌ی واقعی، این نشانی را به دامنه تغییر دهید و
+# «tls internal» را بردارید تا Caddy گواهی معتبر ACME بگیرد.
+localhost:8443 {
+	tls internal
+	encode zstd gzip
+	reverse_proxy wordpress:80
+}

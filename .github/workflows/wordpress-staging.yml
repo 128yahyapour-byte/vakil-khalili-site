@@ -1,0 +1,69 @@
+name: راه‌اندازی و بررسی Staging وردپرس
+
+on:
+  push:
+    paths:
+      - "staging/**"
+      - ".github/workflows/wordpress-staging.yml"
+  pull_request:
+    paths:
+      - "staging/**"
+      - ".github/workflows/wordpress-staging.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-staging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  staging:
+    name: Staging وردپرس، ووکامرس و خرید آزمایشی
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: بررسی نسخه‌ی Docker و Compose
+        run: |
+          docker --version
+          docker compose version
+
+      - name: ساخت متغیرهای محیطی تصادفی
+        run: sh scripts/init-env.sh
+        working-directory: staging
+
+      - name: راه‌اندازی Staging و نصب وردپرس/ووکامرس
+        run: sh scripts/provision.sh
+        working-directory: staging
+
+      - name: بررسی‌های پذیرش (PHP، MySQL، قالب، افزونه‌ها، HPOS، SSL، 2FA، بکاپ)
+        run: sh scripts/verify.sh
+        working-directory: staging
+
+      - name: خرید آزمایشی کامل با درگاه تست
+        run: sh scripts/e2e-purchase.sh
+        working-directory: staging
+
+      - name: اطمینان از دست‌نخورده‌ماندن سایت استاتیک
+        run: |
+          set -eu
+          changed="$(git status --porcelain)"
+          if [ -n "$changed" ]; then
+            echo "$changed"
+            echo "فایل‌هایی بیرون از staging/ (یا نادیده‌گرفته‌نشده) در مخزن ساخته شد."
+            exit 1
+          fi
+          echo "سایت استاتیک دست‌نخورده است."
+
+      - name: نمایش گزارش‌ها در صورت خطا
+        if: failure()
+        run: docker compose logs --no-color --tail=200 || true
+        working-directory: staging
+
+      - name: پاک‌سازی محیط
+        if: always()
+        run: docker compose down -v --remove-orphans || true
+        working-directory: staging
