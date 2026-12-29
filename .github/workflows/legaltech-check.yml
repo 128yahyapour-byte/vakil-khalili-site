@@ -5,11 +5,21 @@ on:
     paths:
       - "data/legal/**"
       - "tools/legaltech/**"
+      - "lib/**"
+      - "assets/js/ai.js"
+      - "assets/css/ai.css"
+      - "ai-assistant.html"
+      - "server.js"
       - ".github/workflows/legaltech-check.yml"
   pull_request:
     paths:
       - "data/legal/**"
       - "tools/legaltech/**"
+      - "lib/**"
+      - "assets/js/ai.js"
+      - "assets/css/ai.css"
+      - "ai-assistant.html"
+      - "server.js"
       - ".github/workflows/legaltech-check.yml"
   workflow_dispatch:
 
@@ -28,6 +38,18 @@ jobs:
 
       - name: اعتبارسنجی کاتالوگ و فهرست ماده‌ها
         run: node tools/legaltech/build-repository.mjs --check
+
+      - name: بررسی سینتکس جاوااسکریپت دستیار
+        run: |
+          set -e
+          node --check lib/ai-engine.js
+          node --check lib/ai-llm.js
+          node --check lib/ai-http.js
+          node --check assets/js/ai.js
+          if [ -f server.js ]; then node --check server.js; fi
+
+      - name: تست جستجوی معنایی، دستیار و حریم خصوصی اسناد
+        run: node tools/legaltech/ai-tests.cjs
 
       - name: ساخت خروجی مخزن دانش
         run: node tools/legaltech/build-repository.mjs

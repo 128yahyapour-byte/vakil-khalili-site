@@ -95,7 +95,8 @@
           { label: "واژه‌نامه‌ی حقوقی", href: "vajename.html" },
           { label: "مرکز سامانه‌های قضایی و دولتی", href: "samaneha.html" },
           { label: "تعرفه و حق الوکاله", href: "tarafe-vekalat.html" },
-          { label: "پرسش‌های متداول حقوقی", href: "faq.html" }
+          { label: "پرسش‌های متداول حقوقی", href: "faq.html" },
+          { label: "جستجوی هوشمند و دستیار حقوقی", href: "ai-assistant.html" }
         ]
       },
       {
