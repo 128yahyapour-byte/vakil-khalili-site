@@ -60,6 +60,27 @@ class Installer {
 	}
 
 	/**
+	 * Upgrade tables, roles and rewrite rules when the version moved on.
+	 *
+	 * Runs on every request until the stored version matches; dbDelta() is
+	 * idempotent, so existing installs activated before the portal module
+	 * get the new tables and columns without losing data.
+	 *
+	 * @return void
+	 */
+	public static function maybe_upgrade(): void {
+		$stored = (string) get_option( 'vk_legal_commerce_db_version', '' );
+		if ( VK_LEGAL_COMMERCE_VERSION === $stored ) {
+			return;
+		}
+
+		Roles::install();
+		self::create_tables();
+		update_option( 'vk_legal_commerce_db_version', VK_LEGAL_COMMERCE_VERSION );
+		flush_rewrite_rules();
+	}
+
+	/**
 	 * Create plugin tables with dbDelta().
 	 *
 	 * @return void
@@ -78,6 +99,7 @@ class Installer {
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			order_id bigint(20) unsigned DEFAULT NULL,
 			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			org_id bigint(20) unsigned DEFAULT NULL,
 			service_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			status varchar(40) NOT NULL DEFAULT 'new',
 			assigned_to bigint(20) unsigned DEFAULT NULL,
@@ -87,13 +109,15 @@ class Installer {
 			PRIMARY KEY  (id),
 			KEY user_id (user_id),
 			KEY status (status),
-			KEY order_id (order_id)
+			KEY order_id (order_id),
+			KEY org_id (org_id)
 		) {$charset_collate};";
 
 		$tables[] = "CREATE TABLE {$prefix}vk_appointments (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			order_id bigint(20) unsigned DEFAULT NULL,
 			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			org_id bigint(20) unsigned DEFAULT NULL,
 			service_type varchar(80) NOT NULL DEFAULT '',
 			mode varchar(20) NOT NULL DEFAULT 'phone',
 			starts_at datetime NOT NULL,
@@ -104,7 +128,8 @@ class Installer {
 			PRIMARY KEY  (id),
 			KEY user_id (user_id),
 			KEY starts_at (starts_at),
-			KEY status (status)
+			KEY status (status),
+			KEY org_id (org_id)
 		) {$charset_collate};";
 
 		$tables[] = "CREATE TABLE {$prefix}vk_files (
@@ -112,6 +137,7 @@ class Installer {
 			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
 			request_id bigint(20) unsigned DEFAULT NULL,
 			order_id bigint(20) unsigned DEFAULT NULL,
+			org_id bigint(20) unsigned DEFAULT NULL,
 			path varchar(255) NOT NULL DEFAULT '',
 			original_name varchar(255) NOT NULL DEFAULT '',
 			mime varchar(100) NOT NULL DEFAULT '',
@@ -122,13 +148,17 @@ class Installer {
 			PRIMARY KEY  (id),
 			KEY user_id (user_id),
 			KEY request_id (request_id),
-			KEY token_hash (token_hash)
+			KEY token_hash (token_hash),
+			KEY org_id (org_id)
 		) {$charset_collate};";
 
 		$tables[] = "CREATE TABLE {$prefix}vk_organizations (
 			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 			name varchar(190) NOT NULL DEFAULT '',
 			owner_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			quota_amount bigint(20) unsigned NOT NULL DEFAULT 0,
+			quota_period varchar(20) NOT NULL DEFAULT 'monthly',
+			quota_reset_at datetime DEFAULT NULL,
 			created_at datetime NOT NULL,
 			PRIMARY KEY  (id),
 			KEY owner_id (owner_id)
@@ -158,6 +188,58 @@ class Installer {
 			KEY event (event),
 			KEY user_id (user_id),
 			KEY created_at (created_at)
+		) {$charset_collate};";
+
+		$tables[] = "CREATE TABLE {$prefix}vk_messages (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			request_id bigint(20) unsigned DEFAULT NULL,
+			author_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			author_role varchar(20) NOT NULL DEFAULT 'client',
+			body longtext NULL,
+			created_at datetime NOT NULL,
+			read_at datetime DEFAULT NULL,
+			PRIMARY KEY  (id),
+			KEY user_id (user_id),
+			KEY request_id (request_id)
+		) {$charset_collate};";
+
+		$tables[] = "CREATE TABLE {$prefix}vk_notifications (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			type varchar(40) NOT NULL DEFAULT '',
+			title varchar(190) NOT NULL DEFAULT '',
+			body text NULL,
+			url varchar(255) NOT NULL DEFAULT '',
+			created_at datetime NOT NULL,
+			read_at datetime DEFAULT NULL,
+			PRIMARY KEY  (id),
+			KEY user_id (user_id)
+		) {$charset_collate};";
+
+		$tables[] = "CREATE TABLE {$prefix}vk_enrollments (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			course_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			status varchar(30) NOT NULL DEFAULT 'active',
+			progress int(11) NOT NULL DEFAULT 0,
+			created_at datetime NOT NULL,
+			updated_at datetime NOT NULL,
+			PRIMARY KEY  (id),
+			KEY user_id (user_id)
+		) {$charset_collate};";
+
+		$tables[] = "CREATE TABLE {$prefix}vk_org_purchases (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			organization_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			user_id bigint(20) unsigned NOT NULL DEFAULT 0,
+			order_id bigint(20) unsigned DEFAULT NULL,
+			amount bigint(20) unsigned NOT NULL DEFAULT 0,
+			note varchar(190) NOT NULL DEFAULT '',
+			created_at datetime NOT NULL,
+			PRIMARY KEY  (id),
+			KEY organization_id (organization_id),
+			KEY user_id (user_id)
 		) {$charset_collate};";
 
 		foreach ( $tables as $sql ) {

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       VK Legal Commerce Engine
  * Description:       هسته‌ی پلتفرم LegalTech دفتر وکالت خلیلی: مخزن دانش، قراردادساز، خدمات حقوقی، مشاوره، کتابخانه و پورتال مشتری.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 6.5
  * Requires PHP:      8.2
  * Text Domain:       vk-legal-commerce
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'VK_LEGAL_COMMERCE_VERSION', '0.1.0' );
+define( 'VK_LEGAL_COMMERCE_VERSION', '0.2.0' );
 define( 'VK_LEGAL_COMMERCE_FILE', __FILE__ );
 define( 'VK_LEGAL_COMMERCE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'VK_LEGAL_COMMERCE_URL', plugin_dir_url( __FILE__ ) );

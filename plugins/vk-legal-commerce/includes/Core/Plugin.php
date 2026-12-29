@@ -9,6 +9,7 @@ namespace VKLegalCommerce\Core;
 
 use VKLegalCommerce\Modules\Contracts\ContractsModule;
 use VKLegalCommerce\Modules\Core\CoreModule;
+use VKLegalCommerce\Modules\Portal\PortalModule;
 use VKLegalCommerce\Modules\Repository\RepositoryModule;
 use VKLegalCommerce\Modules\Security\SecurityModule;
 
@@ -105,6 +106,7 @@ final class Plugin {
 			new RepositoryModule(),
 			new ContractsModule(),
 			new SecurityModule(),
+			new PortalModule(),
 		);
 	}
 

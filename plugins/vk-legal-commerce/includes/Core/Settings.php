@@ -26,6 +26,7 @@ class Settings {
 			'staging_mode'   => 1,
 			'legal_reviewer' => '',
 			'support_email'  => (string) get_option( 'admin_email' ),
+			'private_dir'    => '',
 		);
 	}
 
@@ -83,7 +84,32 @@ class Settings {
 			'staging_mode'   => empty( $input['staging_mode'] ) ? 0 : 1,
 			'legal_reviewer' => isset( $input['legal_reviewer'] ) ? sanitize_text_field( (string) $input['legal_reviewer'] ) : '',
 			'support_email'  => $email,
+			'private_dir'    => isset( $input['private_dir'] ) ? self::sanitize_private_dir( (string) $input['private_dir'] ) : '',
 		);
+	}
+
+	/**
+	 * Normalize the private storage path.
+	 *
+	 * The path must be absolute and must not point inside the web root;
+	 * portal file downloads are served from here.
+	 *
+	 * @param string $value Raw path input.
+	 * @return string
+	 */
+	public static function sanitize_private_dir( string $value ): string {
+		$value = trim( str_replace( '\\', '/', $value ) );
+		if ( '' === $value || '/' !== $value[0] ) {
+			return '';
+		}
+
+		$docroot = realpath( $_SERVER['DOCUMENT_ROOT'] ?? '' );
+		$target  = realpath( $value );
+		if ( $docroot && $target && str_starts_with( $target, $docroot ) ) {
+			return '';
+		}
+
+		return untrailingslashit( $value );
 	}
 
 	/**
@@ -147,6 +173,13 @@ class Settings {
 						<th scope="row"><label for="vk-support-email">ایمیل پشتیبانی</label></th>
 						<td>
 							<input id="vk-support-email" class="regular-text" type="email" name="<?php echo esc_attr( self::OPTION ); ?>[support_email]" value="<?php echo esc_attr( (string) $settings['support_email'] ); ?>">
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="vk-private-dir">فضای خصوصی فایل‌ها</label></th>
+						<td>
+							<input id="vk-private-dir" class="regular-text code" type="text" name="<?php echo esc_attr( self::OPTION ); ?>[private_dir]" value="<?php echo esc_attr( (string) $settings['private_dir'] ); ?>" placeholder="/var/vk-private">
+							<p class="description">مسیر مطلق بیرون از ریشه‌ی وب برای اسناد بارگذاری‌شده؛ خالی باشد، دانلود فایل‌ها در پنل مشتری غیرفعال می‌ماند.</p>
 						</td>
 					</tr>
 				</table>
