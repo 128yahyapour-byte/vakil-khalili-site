@@ -46,7 +46,7 @@ class Ownership {
 			return true;
 		}
 
-		if ( null !== $row_org_id && $row_org_id > 0 && in_array( $row_org_id, array_map( 'intval', $viewer_org_ids ), true ) ) {
+		if ( $viewer_id > 0 && null !== $row_org_id && $row_org_id > 0 && in_array( $row_org_id, array_map( 'intval', $viewer_org_ids ), true ) ) {
 			return true;
 		}
 

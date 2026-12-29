@@ -34,10 +34,11 @@ function check( string $name, bool $condition ): void {
 /* ---------- کنترل مالکیت ---------- */
 
 $no_orgs = array();
-$caps    = array( 'read' => true, 'vk_access_portal' => true );
-$staff_orders   = array( 'read' => true, 'vk_manage_service_requests' => true );
-$staff_files    = array( 'read' => true, 'vk_review_documents' => true );
-$org_ids        = array( 7, 12 );
+// فهرست نام قابلیت‌ها (همان‌طور که از allcaps به evaluate داده می‌شود).
+$caps          = array( 'read', 'vk_access_portal' );
+$staff_orders  = array( 'read', 'vk_manage_service_requests' );
+$staff_files   = array( 'read', 'vk_review_documents' );
+$org_ids       = array( 7, 12 );
 
 // مالک سطر همان کاربر است؛ همیشه می‌بیند.
 check( 'owner sees own row', Ownership::evaluate( 5, 5, null, $no_orgs, $caps, '' ) );
