@@ -35,5 +35,9 @@ class CoreModule implements ModuleInterface {
 		add_action( 'admin_init', array( Settings::class, 'register' ) );
 		add_action( 'admin_menu', array( Settings::class, 'add_page' ) );
 		add_action( 'rest_api_init', array( Rest::class, 'register_routes' ) );
+
+		if ( class_exists( '\VKLegalCommerce\Modules\Library\LibraryModule' ) ) {
+			( new \VKLegalCommerce\Modules\Library\LibraryModule() )->register();
+		}
 	}
 }
