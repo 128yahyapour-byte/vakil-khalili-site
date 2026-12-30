@@ -119,8 +119,10 @@ services:
       WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:?WP_ADMIN_PASSWORD is required}
       WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:?WP_ADMIN_EMAIL is required}
       WP_ADMIN_2FA_ISSUER: ${WP_ADMIN_2FA_ISSUER:-Vakil Staging}
+      HOME: /tmp
     volumes:
       - wp_data:/var/www/html
+      - ./php/cli.ini:/usr/local/etc/php/conf.d/zz-staging.ini:ro
       - ./scripts:/scripts:ro
       - ./plugins:/staging-plugins:ro
       - ./mu-plugins:/staging-mu-plugins:ro
