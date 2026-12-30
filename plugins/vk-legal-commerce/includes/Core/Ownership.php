@@ -42,7 +42,7 @@ class Ownership {
 			return true;
 		}
 
-		if ( '' !== $staff_cap && in_array( $staff_cap, $viewer_caps, true ) ) {
+		if ( $viewer_id > 0 && '' !== $staff_cap && in_array( $staff_cap, $viewer_caps, true ) ) {
 			return true;
 		}
 
