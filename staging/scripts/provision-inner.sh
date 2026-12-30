@@ -49,9 +49,26 @@ else
 	wp plugin activate woocommerce
 fi
 
-wp plugin activate vk-legal-commerce
-wp plugin activate vk-test-gateway
+for plugin in vk-legal-commerce vk-test-gateway; do
+	if ! wp plugin activate "$plugin"; then
+		echo "[provision] فعال‌سازی $plugin ناموفق بود."
+		wp plugin list --fields=name,status,version || true
+		exit 1
+	fi
+	if ! wp plugin is-active "$plugin"; then
+		echo "[provision] افزونه‌ی $plugin پس از فعال‌سازی در فهرست فعال‌ها نیست."
+		wp plugin list --fields=name,status,version || true
+		wp plugin get "$plugin" --format=json || true
+		exit 1
+	fi
+	echo "[provision] افزونه‌ی $plugin فعال است."
+done
+
 wp theme activate vakil
+wp theme list --status=active --field=name | grep -qx 'vakil' || {
+	echo "[provision] قالب vakil فعال نشد."
+	exit 1
+}
 
 echo "[provision] تنظیم HPOS، درگاه آزمایشی، محصول آزمایشی و 2FA مدیر"
 wp eval-file /scripts/setup-site.php
