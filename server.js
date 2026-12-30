@@ -23,6 +23,8 @@ const crypto = require("node:crypto");
 const { createAiApi } = require("./lib/ai-http.js");
 const { createAuth, ROLE_NAMES } = require("./lib/admin/auth.js");
 const { createContent, CATEGORIES } = require("./lib/admin/content.js");
+const { createServiceOrders } = require("./lib/services/service-orders.js");
+const { createContractsApi } = require("./lib/contracts/http.js");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || process.argv[2] || 8080);
@@ -553,6 +555,18 @@ const adminAuth = createAuth({
 
 const adminContent = createContent({ siteRoot: CONTENT_ROOT, adminDir: ADMIN_DIR });
 
+const serviceOrders = createServiceOrders({
+  dataDir: STORE_ROOT,
+  sendJson,
+  readBody,
+  normalizePhone,
+  hmac,
+  audit: adminAudit,
+  readJson,
+  loadCatalog,
+  verifiedStatuses: VERIFIED_STATUS,
+});
+
 function adminStorageWritable() {
   try {
     fs.mkdirSync(ADMIN_DIR, { recursive: true });
@@ -687,6 +701,7 @@ async function legacyAdminApi(request, response, pathname, url, session) {
   const rest = parts.slice(2); // entity / id / action
   const entity = rest[0] || "";
   const second = rest[1] ? decodeURIComponent(rest[1]) : null;
+  const third = rest[2] ? decodeURIComponent(rest[2]) : null;
 
   if (entity === "report" && request.method === "GET") {
     if (!adminCan(response, session, "report:read")) return;
@@ -820,6 +835,107 @@ async function legacyAdminApi(request, response, pathname, url, session) {
       items: row.items,
     }));
     sendJson(response, 200, { items: rows });
+    return;
+  }
+
+  /* ---------- نوبت‌های مشاوره ---------- */
+
+  if (entity === "nobat") {
+    if (!second && request.method === "GET") {
+      if (!adminCan(response, session, "shop:read")) return;
+      const config = nobatConfig();
+      const data = loadBookings();
+      const rows = Object.keys(data.bookings || {})
+        .map((code) => bookingView(code, data.bookings[code]))
+        .sort((a, b) => {
+          const ka = (Number(a.jy) || 0) * 10000 + (Number(a.jm) || 0) * 100 + (Number(a.jd) || 0);
+          const kb = (Number(b.jy) || 0) * 10000 + (Number(b.jm) || 0) * 100 + (Number(b.jd) || 0);
+          if (ka !== kb) return ka - kb;
+          return String(a.time || "").localeCompare(String(b.time || ""));
+        });
+      sendJson(response, 200, {
+        items: rows,
+        statusLabels: {
+          pending: bookingStatusText("pending"),
+          approved: bookingStatusText("approved"),
+          canceled: bookingStatusText("canceled"),
+        },
+        feeIRR: config.feeIRR,
+      });
+      return;
+    }
+    if (second && request.method === "POST") {
+      if (!adminCan(response, session, "shop:write")) return;
+      let body;
+      try {
+        body = JSON.parse(await readBody(request, 8 * 1024) || "{}");
+      } catch (error) {
+        body = {};
+      }
+      const action = body.action;
+      if (action !== "approve" && action !== "cancel") {
+        sendJson(response, 400, { error: "bad_action", message: "عملیات نامعتبر است؛ تأیید یا لغو را انتخاب کنید." });
+        return;
+      }
+      const data = loadBookings();
+      const booking = data.bookings && data.bookings[second];
+      if (!booking) {
+        sendJson(response, 404, { error: "not_found", message: "نوبتی با این کد پیدا نشد." });
+        return;
+      }
+      const now = new Date().toISOString();
+      if (action === "approve") {
+        if (booking.status !== "pending") {
+          sendJson(response, 409, { error: "bad_state", message: "فقط نوبتِ در انتظار تأیید قابل تأیید است." });
+          return;
+        }
+        booking.status = "approved";
+        booking.confirmedAt = now;
+      } else {
+        if (booking.status !== "pending" && booking.status !== "approved") {
+          sendJson(response, 409, { error: "bad_state", message: "این نوبت از قبل لغو شده است." });
+          return;
+        }
+        booking.status = "canceled";
+        booking.canceledAt = now;
+      }
+      booking.updatedAt = now;
+      data.bookings[second] = booking;
+      saveBookings(data);
+      adminAudit(action === "approve" ? "nobat.approve" : "nobat.cancel", "nobat", second, { status: booking.status }, true);
+      sendJson(response, 200, { ok: true, record: bookingView(second, booking) });
+      return;
+    }
+  }
+
+  /* ---------- سفارش‌های خدمات حقوقی ---------- */
+
+  if (entity === "service-orders") {
+    if (!second && request.method === "GET") {
+      if (!adminCan(response, session, "shop:read")) return;
+      serviceOrders.adminList(response);
+      return;
+    }
+    if (second && !third && request.method === "GET") {
+      if (!adminCan(response, session, "shop:read")) return;
+      serviceOrders.adminDetail(response, second);
+      return;
+    }
+    if (second && third === "documents" && request.method === "POST") {
+      if (!adminCan(response, session, "shop:write")) return;
+      const body = await adminJsonBody(request, response, 16 * 1024 * 1024);
+      if (!body) return;
+      serviceOrders.adminUpload(response, second, body, session.username);
+      return;
+    }
+    if (second && !third && request.method === "POST") {
+      if (!adminCan(response, session, "shop:write")) return;
+      const body = await adminJsonBody(request, response, 32 * 1024);
+      if (!body) return;
+      serviceOrders.adminAction(response, second, body, session.username);
+      return;
+    }
+    sendJson(response, 405, { error: "method_not_allowed", message: "این عملیات برای سفارش خدمات پشتیبانی نمی‌شود." });
     return;
   }
 
@@ -981,13 +1097,16 @@ async function adminApi(request, response, pathname, url) {
     const result = adminAuth.login({
       username: body.username,
       password: body.password,
+      code: body.code,
       ip: adminAuth.clientIp(request, process.env),
+      userAgent: String(request.headers["user-agent"] || ""),
     });
     if (!result.ok) {
       sendJson(response, result.status || 401, {
         error: result.error || "login_failed",
         message: result.message || "ورود ناموفق بود.",
         retryAfter: result.retryAfter,
+        twoFactorRequired: result.twoFactorRequired ? true : undefined,
       });
       return;
     }
@@ -1001,6 +1120,8 @@ async function adminApi(request, response, pathname, url) {
   }
 
   if (entity === "auth" && second === "logout" && method === "POST") {
+    const current = adminAuth.authenticate(request);
+    if (current) adminAuth.logout(current);
     sendJson(response, 200, { ok: true }, { "Set-Cookie": adminAuth.clearCookieFor(request) });
     return;
   }
@@ -1020,7 +1141,12 @@ async function adminApi(request, response, pathname, url) {
   if (entity === "session" && method === "GET") {
     sendJson(response, 200, {
       ok: true,
-      user: { username: session.username, role: session.role, roleLabel: session.roleLabel || ROLE_NAMES[session.role] || session.role },
+      user: {
+        username: session.username,
+        role: session.role,
+        roleLabel: session.roleLabel || ROLE_NAMES[session.role] || session.role,
+        twoFactorEnabled: !!session.twoFactorEnabled,
+      },
       csrfToken: session.csrfToken || "",
       via: session.via,
       configured: adminAuth.isConfigured(),
@@ -1055,6 +1181,58 @@ async function adminApi(request, response, pathname, url) {
       { "Set-Cookie": adminAuth.cookieFor(request, result.token) }
     );
     return;
+  }
+
+  /* ---------- احراز دو مرحله‌ای (TOTP) و نشست‌های فعال ---------- */
+
+  if (entity === "auth" && second === "2fa" && third === "setup" && method === "POST") {
+    const body = await adminJsonBody(request, response, 8 * 1024);
+    if (!body) return;
+    const result = adminAuth.startTwoFactorSetup(session);
+    if (!result.ok) {
+      sendJson(response, result.status || 400, { error: result.error, message: result.message });
+      return;
+    }
+    sendJson(response, 200, {
+      ok: true,
+      secret: result.secret,
+      otpauthUri: result.otpauthUri,
+      recoveryCode: result.recoveryCode,
+    });
+    return;
+  }
+
+  if (entity === "auth" && second === "2fa" && third === "enable" && method === "POST") {
+    const body = await adminJsonBody(request, response, 8 * 1024);
+    if (!body) return;
+    const result = adminAuth.enableTwoFactor(session, { code: body.code });
+    if (!result.ok) {
+      sendJson(response, result.status || 400, { error: result.error, message: result.message });
+      return;
+    }
+    sendJson(response, 200, { ok: true, user: result.user });
+    return;
+  }
+
+  if (entity === "auth" && second === "sessions") {
+    if (!third && method === "GET") {
+      const result = adminAuth.listSessions(session);
+      if (!result.ok) {
+        sendJson(response, result.status || 400, { error: result.error, message: result.message });
+        return;
+      }
+      sendJson(response, 200, { ok: true, items: result.items });
+      return;
+    }
+    if (third && method === "DELETE") {
+      const result = adminAuth.revokeSession(session, third);
+      if (!result.ok) {
+        sendJson(response, result.status || 400, { error: result.error, message: result.message });
+        return;
+      }
+      sendJson(response, 200, { ok: true });
+      return;
+    }
   }
 
   if (entity === "overview" && method === "GET") {
@@ -1302,6 +1480,13 @@ async function adminApi(request, response, pathname, url) {
       });
       return;
     }
+  }
+
+  /* ---------- قراردادساز مرحله‌ای ---------- */
+
+  if (entity === "contracts") {
+    await contractsApi.admin(request, response, session, rest.slice(1), url);
+    return;
   }
 
   return legacyAdminApi(request, response, pathname, url, session);
@@ -1620,6 +1805,493 @@ function apiDownload(request, response, query) {
   stream.on("error", () => response.destroy());
 }
 
+/* =========================================================
+   نوبت مشاوره — ثبت واقعی روی سرور
+   انتخاب زمان بر پایه‌ی ساعات کاری و تعطیلات، جلوگیری از تداخل،
+   پرداخت اختیاری (زیبال با تأیید سمت سرور)، تأیید/لغو از پنل مدیریت،
+   یادآوری و نمایش نوبت‌های هر مشتری.
+   ========================================================= */
+
+const NOBAT_DIR = path.join(DATA, "nobat");
+const NOBAT_CONFIG = path.join(NOBAT_DIR, "config.json");
+const NOBAT_BOOKINGS = path.join(NOBAT_DIR, "bookings.json");
+
+const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const WEEKDAY_LABELS = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
+const MONTH_LABELS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+
+/* تقسیم صحیح به روش برش (مانند الگوریتم مرجع)؛ برای عملوندهای منفی هم درست است */
+function div(a, b) { return Math.trunc(a / b); }
+function mod(a, b) { return a - Math.trunc(a / b) * b; }
+
+/* تبدیل شمسی↔میلادی (الگوریتم استاندارد جلالی) */
+function jalCal(jy) {
+  const breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+  const bl = breaks.length;
+  const gy = jy + 621;
+  let leapJ = -14;
+  let jp = breaks[0];
+  let jm = 0, jump = 0, leap = 0, n = 0, i = 0;
+  if (jy < jp || jy >= breaks[bl - 1]) return null;
+  for (i = 1; i < bl; i += 1) {
+    jm = breaks[i];
+    jump = jm - jp;
+    if (jy < jm) break;
+    leapJ = leapJ + div(jump, 33) * 8 + div(mod(jump, 33), 4);
+    jp = jm;
+  }
+  n = jy - jp;
+  leapJ = leapJ + div(n, 33) * 8 + div(mod(n, 33) + 3, 4);
+  if (mod(jump, 33) === 4 && jump - n === 4) leapJ += 1;
+  const leapG = div(gy, 4) - div((div(gy, 100) + 1) * 3, 4) - 150;
+  const march = 20 + leapJ - leapG;
+  if (jump - n < 6) n = n - jump + div(jump + 4, 33) * 33;
+  leap = mod(mod(n + 1, 33) - 1, 4);
+  if (leap === -1) leap = 4;
+  return { leap: leap, gy: gy, march: march };
+}
+
+function g2d(gy, gm, gd) {
+  let d = div((gy + div(gm - 8, 6) + 100100) * 1461, 4) + div(153 * mod(gm + 9, 12) + 2, 5) + gd - 34840408;
+  d = d - div(div(gy + 100100 + div(gm - 8, 6), 100) * 3, 4) + 752;
+  return d;
+}
+
+function d2g(jdn) {
+  let j = 4 * jdn + 139361631;
+  j = j + div(div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+  const i = div(mod(j, 1461), 4) * 5 + 308;
+  const gd = div(mod(i, 153), 5) + 1;
+  const gm = mod(div(i, 153), 12) + 1;
+  const gy = div(j, 1461) - 100100 + div(8 - gm, 6);
+  return { gy: gy, gm: gm, gd: gd };
+}
+
+function j2d(jy, jm, jd) {
+  const r = jalCal(jy);
+  if (!r) return null;
+  return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - div(jm, 7) * (jm - 7) + jd - 1;
+}
+
+function d2j(jdn) {
+  const gy = d2g(jdn).gy;
+  let jy = gy - 621;
+  const r = jalCal(jy);
+  if (!r) return null;
+  const jdn1f = g2d(gy, 3, r.march);
+  let k = jdn - jdn1f;
+  let jm = 0, jd = 0;
+  if (k >= 0) {
+    if (k <= 185) {
+      jm = 1 + div(k, 31);
+      jd = mod(k, 31) + 1;
+      return { jy: jy, jm: jm, jd: jd };
+    }
+    k -= 186;
+  } else {
+    jy -= 1;
+    k += 179;
+    if (r.leap === 1) k += 1;
+  }
+  jm = 7 + div(k, 30);
+  jd = mod(k, 30) + 1;
+  return { jy: jy, jm: jm, jd: jd };
+}
+
+function jalaliWeekday(jy, jm, jd) {
+  const d = j2d(jy, jm, jd);
+  if (d == null) return -1;
+  const g = d2g(d);
+  return new Date(Date.UTC(g.gy, g.gm - 1, g.gd)).getUTCDay(); // 0=یکشنبه … 6=شنبه
+}
+
+/* نگاشت رقم به فارسی بدون جداکننده (برای تاریخ‌ها) */
+function faDigitsPlain(value) {
+  return String(value == null ? "" : value).replace(/\d/g, function (digit) {
+    return FA_DIGITS[Number(digit)];
+  });
+}
+
+function jalaliLabel(jy, jm, jd) {
+  const weekday = jalaliWeekday(jy, jm, jd);
+  if (weekday < 0) return "";
+  return WEEKDAY_LABELS[weekday] + " " + faDigitsPlain(jd) + " " + MONTH_LABELS[jm - 1] + " " + faDigitsPlain(jy);
+}
+
+function tehranNow() {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Tehran",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    }).formatToParts(new Date());
+    const get = function (type) {
+      const found = parts.find(function (part) { return part.type === type; });
+      return found ? Number(found.value) : 0;
+    };
+    return new Date(Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second")));
+  } catch (error) {
+    return new Date();
+  }
+}
+
+function nobatConfig() {
+  const fallback = {
+    workingHours: { start: "09:00", end: "18:00", slotMinutes: 60 },
+    closedWeekdays: [4, 5],
+    advanceDays: 30,
+    minLeadMinutes: 120,
+    feeIRR: 0,
+    zibalMerchant: "zibal",
+    zibalBase: "https://gateway.zibal.ir",
+    holidays: []
+  };
+  const config = readJson(NOBAT_CONFIG, fallback);
+  return Object.assign({}, fallback, config);
+}
+
+function loadBookings() {
+  return readJson(NOBAT_BOOKINGS, { bookings: {} });
+}
+
+function saveBookings(data) {
+  fs.mkdirSync(NOBAT_DIR, { recursive: true });
+  const tmp = NOBAT_BOOKINGS + ".tmp";
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+  fs.renameSync(tmp, NOBAT_BOOKINGS);
+}
+
+function bookingCode() {
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let out = "NB-";
+  const bytes = crypto.randomBytes(6);
+  for (let i = 0; i < 6; i += 1) out += alphabet[bytes[i] % alphabet.length];
+  return out;
+}
+
+function isHoliday(config, jy, jm, jd) {
+  const found = (config.holidays || []).find(
+    (row) => Number(row.jy) === jy && Number(row.jm) === jm && Number(row.jd) === jd
+  );
+  return found ? found.title || "تعطیل رسمی" : null;
+}
+
+function parseHHMM(text) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(text || "").trim());
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+  return hours * 60 + minutes;
+}
+
+function bookingStatusText(status) {
+  if (status === "approved") return "تأییدشده";
+  if (status === "canceled") return "لغوشده";
+  return "در انتظار تأیید دفتر";
+}
+
+function bookingView(code, booking) {
+  const config = nobatConfig();
+  const view = {
+    code: code,
+    status: booking.status,
+    statusLabel: bookingStatusText(booking.status),
+    name: booking.name,
+    phone: String(booking.phone || "").replace(/^(\d{4})(\d{3})(\d{4})$/, "$1•••$3"),
+    subject: booking.subject,
+    jy: booking.jy, jm: booking.jm, jd: booking.jd,
+    dateLabel: jalaliLabel(booking.jy, booking.jm, booking.jd),
+    time: booking.time,
+    createdAt: booking.createdAt,
+    payment: booking.payment ? {
+      status: booking.payment.status,
+      statusLabel: booking.payment.status === "paid" ? "پرداخت‌شده" : "پرداخت نشده (اختیاری)",
+      amountIRR: booking.payment.amountIRR || 0,
+      refId: booking.payment.refId || null
+    } : null
+  };
+  if (booking.status === "approved") {
+    const d = j2d(booking.jy, booking.jm, booking.jd);
+    if (d != null) {
+      const g = d2g(d);
+      const sessionDate = new Date(Date.UTC(g.gy, g.gm - 1, g.gd, 12));
+      const hoursAhead = (sessionDate.getTime() - tehranNow().getTime()) / 3600000;
+      if (hoursAhead >= 0 && hoursAhead <= 48) {
+        view.reminderDue = true;
+        view.reminderNote = "جلسه تا ۴۸ ساعت آینده است؛ یادآوری به مشتری ضروری است.";
+      } else if (hoursAhead > 48) {
+        view.reminderNote = "پس از تأیید، نزدیک جلسه به مشتری یادآوری شود.";
+      }
+    }
+  }
+  if (booking.status === "canceled") view.canceledAt = booking.canceledAt || null;
+  return view;
+}
+
+function nobatDays(response) {
+  const config = nobatConfig();
+  const now = tehranNow();
+  const todayJdn = g2d(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const days = [];
+  for (let offset = 0; offset <= Number(config.advanceDays || 30); offset += 1) {
+    const jdn = todayJdn + offset;
+    const j = d2j(jdn);
+    if (!j) continue;
+    const weekday = jalaliWeekday(j.jy, j.jm, j.jd);
+    if ((config.closedWeekdays || []).indexOf(weekday) !== -1) continue;
+    const holiday = isHoliday(config, j.jy, j.jm, j.jd);
+    if (holiday) continue;
+    days.push({
+      jy: j.jy, jm: j.jm, jd: j.jd,
+      label: jalaliLabel(j.jy, j.jm, j.jd),
+      weekdayLabel: WEEKDAY_LABELS[weekday]
+    });
+    if (days.length >= 20) break;
+  }
+  sendJson(response, 200, { days: days, feeIRR: config.feeIRR || 0 });
+}
+
+function nobatSlots(response, query) {
+  const config = nobatConfig();
+  const jy = Number(query.get("jy"));
+  const jm = Number(query.get("jm"));
+  const jd = Number(query.get("jd"));
+  if (!jy || !jm || !jd || jm < 1 || jm > 12 || jd < 1 || jd > 31) {
+    sendJson(response, 400, { error: "bad_date", message: "تاریخ نامعتبر است." });
+    return;
+  }
+  const weekday = jalaliWeekday(jy, jm, jd);
+  if (weekday < 0) {
+    sendJson(response, 400, { error: "bad_date", message: "تاریخ نامعتبر است." });
+    return;
+  }
+  const holiday = isHoliday(config, jy, jm, jd);
+  if ((config.closedWeekdays || []).indexOf(weekday) !== -1) {
+    sendJson(response, 200, { open: false, reason: "روز تعطیل هفته است." });
+    return;
+  }
+  if (holiday) {
+    sendJson(response, 200, { open: false, reason: "تعطیل رسمی: " + holiday });
+    return;
+  }
+
+  const now = tehranNow();
+  const todayJdn = g2d(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const jdn = j2d(jy, jm, jd);
+  if (jdn == null || jdn < todayJdn || jdn > todayJdn + Number(config.advanceDays || 30)) {
+    sendJson(response, 200, { open: false, reason: "این تاریخ در بازه‌ی مجاز نوبت‌دهی نیست." });
+    return;
+  }
+  const isToday = jdn === todayJdn;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const start = parseHHMM(config.workingHours.start);
+  const end = parseHHMM(config.workingHours.end);
+  const step = Number(config.workingHours.slotMinutes) || 60;
+  if (start == null || end == null || end <= start) {
+    sendJson(response, 200, { open: false, reason: "ساعات کاری تنظیم نشده است." });
+    return;
+  }
+
+  const bookings = loadBookings();
+  const taken = {};
+  for (const code of Object.keys(bookings.bookings)) {
+    const booking = bookings.bookings[code];
+    if (booking.status === "canceled") continue;
+    if (Number(booking.jy) === jy && Number(booking.jm) === jm && Number(booking.jd) === jd) {
+      taken[booking.time] = true;
+    }
+  }
+
+  const free = [];
+  for (let minutes = start; minutes + step <= end; minutes += step) {
+    const time = String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
+    if (taken[time]) continue;
+    if (isToday && minutes < nowMinutes + Number(config.minLeadMinutes || 0)) continue;
+    free.push(time);
+  }
+  sendJson(response, 200, {
+    open: true,
+    slots: free,
+    label: jalaliLabel(jy, jm, jd),
+    feeIRR: config.feeIRR || 0
+  });
+}
+
+async function nobatBook(request, response) {
+  let body;
+  try {
+    body = JSON.parse(await readBody(request, 32 * 1024) || "{}");
+  } catch (error) {
+    sendJson(response, 400, { error: "bad_request", message: "داده‌ی ارسالی نامعتبر است." });
+    return;
+  }
+
+  const name = String(body.name || "").trim().slice(0, 120);
+  const phone = normalizePhone(body.phone);
+  const subject = String(body.subject || "").trim().slice(0, 500);
+  const jy = Number(body.jy), jm = Number(body.jm), jd = Number(body.jd);
+  const time = /^\d{2}:\d{2}$/.test(String(body.time || "")) ? String(body.time) : "";
+
+  if (name.length < 2) {
+    sendJson(response, 400, { error: "invalid_name", message: "نام و نام خانوادگی را کامل بنویسید." });
+    return;
+  }
+  if (!phone) {
+    sendJson(response, 400, { error: "invalid_phone", message: "شماره‌ی موبایل معتبر لازم است." });
+    return;
+  }
+  if (subject.length < 3) {
+    sendJson(response, 400, { error: "invalid_subject", message: "موضوع پرونده را بنویسید." });
+    return;
+  }
+  if (!time) {
+    sendJson(response, 400, { error: "invalid_time", message: "ساعت جلسه را انتخاب کنید." });
+    return;
+  }
+
+  /* بازبینی قواعد روز و ساعت در سرور (ساعات کاری، تعطیلات، تداخل) */
+  const config = nobatConfig();
+  const weekday = jalaliWeekday(jy, jm, jd);
+  if (weekday < 0 || (config.closedWeekdays || []).indexOf(weekday) !== -1 || isHoliday(config, jy, jm, jd)) {
+    sendJson(response, 409, { error: "closed_day", message: "این روز تعطیل است؛ روز دیگری انتخاب کنید." });
+    return;
+  }
+  const start = parseHHMM(config.workingHours.start);
+  const end = parseHHMM(config.workingHours.end);
+  const step = Number(config.workingHours.slotMinutes) || 60;
+  const [hours, minutes] = time.split(":").map(Number);
+  const slotMinutes = hours * 60 + minutes;
+  if (start == null || end == null || slotMinutes < start || slotMinutes + step > end || (slotMinutes - start) % step !== 0) {
+    sendJson(response, 409, { error: "outside_hours", message: "این ساعت خارج از ساعات کاری دفتر است." });
+    return;
+  }
+
+  /* جلوگیری از تداخل: هر روز و ساعت فقط یک نوبت فعال */
+  const bookings = loadBookings();
+  for (const code of Object.keys(bookings.bookings)) {
+    const existing = bookings.bookings[code];
+    if (existing.status === "canceled") continue;
+    if (Number(existing.jy) === jy && Number(existing.jm) === jm && Number(existing.jd) === jd && existing.time === time) {
+      sendJson(response, 409, {
+        error: "conflict",
+        message: "این زمان تازه رزرو شده است؛ لطفاً ساعت دیگری انتخاب کنید.",
+      });
+      return;
+    }
+  }
+
+  const code = bookingCode();
+  bookings.bookings[code] = {
+    code: code,
+    createdAt: new Date().toISOString(),
+    status: "pending",
+    name: name,
+    phone: phone,
+    subject: subject,
+    jy: jy, jm: jm, jd: jd,
+    time: time,
+    payment: {
+      status: "unpaid",
+      amountIRR: Number(config.feeIRR) || 0,
+      refId: null
+    }
+  };
+  saveBookings(bookings);
+  adminAudit("nobat.book", "nobat", code, { date: jy + "/" + jm + "/" + jd, time: time });
+
+  sendJson(response, 200, {
+    ok: true,
+    code: code,
+    status: "pending",
+    statusLabel: bookingStatusText("pending"),
+    dateLabel: jalaliLabel(jy, jm, jd),
+    time: time,
+    feeIRR: Number(config.feeIRR) || 0
+  });
+}
+
+async function nobatPay(request, response, code) {
+  let body;
+  try {
+    body = JSON.parse(await readBody(request, 8 * 1024) || "{}");
+  } catch (error) {
+    body = {};
+  }
+  const trackId = String(body.trackId || "").trim();
+  if (!trackId) {
+    sendJson(response, 400, { error: "bad_request", message: "شناسه‌ی پرداخت لازم است." });
+    return;
+  }
+  const bookings = loadBookings();
+  const booking = bookings.bookings[String(code || "")];
+  if (!booking) {
+    sendJson(response, 404, { error: "not_found", message: "نوبتی با این کد پیدا نشد." });
+    return;
+  }
+  if (booking.status === "canceled") {
+    sendJson(response, 409, { error: "canceled", message: "این نوبت لغو شده است." });
+    return;
+  }
+  if (booking.payment && booking.payment.status === "paid") {
+    sendJson(response, 200, { ok: true, already: true });
+    return;
+  }
+
+  const config = nobatConfig();
+  const base = String(config.zibalBase || "https://gateway.zibal.ir").replace(/\/+$/, "");
+  let verify;
+  try {
+    verify = await postJson(base + "/v1/verify", {
+      merchant: String(config.zibalMerchant || "zibal"),
+      trackId: trackId
+    });
+  } catch (error) {
+    sendJson(response, 502, { error: "gateway_unreachable", message: "تأیید پرداخت در سرور ممکن نشد؛ کمی بعد دوباره تلاش کنید." });
+    return;
+  }
+  const payload = verify && verify.body ? verify.body : null;
+  const result = payload ? Number(payload.result) : null;
+  if (result !== 100 && result !== 101) {
+    sendJson(response, 409, {
+      error: "verify_failed",
+      message: "پرداخت در سرور تأیید نشد؛ اگر مبلغ کسر شده با دفتر تماس بگیرید.",
+    });
+    return;
+  }
+
+  booking.payment.status = "paid";
+  booking.payment.refId = String(payload.refNumber || payload.refnumber || trackId);
+  booking.paidAt = new Date().toISOString();
+  bookings.bookings[String(code)] = booking;
+  saveBookings(bookings);
+  adminAudit("nobat.pay", "nobat", String(code), { refId: booking.payment.refId });
+  sendJson(response, 200, { ok: true, status: "paid", refId: booking.payment.refId });
+}
+
+function nobatMine(response, query) {
+  const phone = normalizePhone(query.get("phone"));
+  if (!phone) {
+    sendJson(response, 400, { error: "invalid_phone", message: "شماره‌ی موبایل معتبر لازم است." });
+    return;
+  }
+  const bookings = loadBookings();
+  const rows = [];
+  for (const code of Object.keys(bookings.bookings)) {
+    const booking = bookings.bookings[code];
+    if (booking.phone !== phone) continue;
+    rows.push(bookingView(code, booking));
+  }
+  rows.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  sendJson(response, 200, { bookings: rows });
+}
+
 /* ---------- سرو سایت استاتیک (فهرست مجاز) ---------- */
 
 const MIME = {
@@ -1707,6 +2379,21 @@ function serveStatic(request, response, pathname) {
 
 const aiApi = createAiApi({ sendJson, readBody });
 
+const contractsApi = createContractsApi({
+  dataDir: path.join(STORE_ROOT, "contracts"),
+  securityHeaders: SECURITY_HEADERS,
+  sendJson,
+  sendHtml,
+  readBody,
+  postJson,
+  gatewayKey,
+  originOf,
+  zarinpal: { request: ZARINPAL_REQUEST, verify: ZARINPAL_VERIFY, start: ZARINPAL_START },
+  jsonBody: adminJsonBody,
+  adminCan,
+  adminAudit,
+});
+
 const server = http.createServer(async (request, response) => {
   let url;
   try {
@@ -1720,6 +2407,38 @@ const server = http.createServer(async (request, response) => {
   try {
     if (pathname.startsWith("/api/ai/")) {
       await aiApi(request, response, pathname);
+      return;
+    }
+    if (pathname === "/api/nobat/days" && request.method === "GET") {
+      nobatDays(response);
+      return;
+    }
+    if (pathname === "/api/nobat/slots" && request.method === "GET") {
+      nobatSlots(response, url.searchParams);
+      return;
+    }
+    if (pathname === "/api/nobat/book" && request.method === "POST") {
+      await nobatBook(request, response);
+      return;
+    }
+    if (pathname.startsWith("/api/nobat/pay/") && request.method === "POST") {
+      await nobatPay(request, response, decodeURIComponent(pathname.slice("/api/nobat/pay/".length)));
+      return;
+    }
+    if (pathname === "/api/nobat/my" && request.method === "GET") {
+      nobatMine(response, url.searchParams);
+      return;
+    }
+    if (pathname.startsWith("/api/nobat/")) {
+      sendJson(response, 404, { error: "not_found" });
+      return;
+    }
+    if (pathname === "/api/contracts" || pathname.startsWith("/api/contracts/")) {
+      await contractsApi.handle(request, response, pathname, url);
+      return;
+    }
+    if (pathname.startsWith("/api/services/")) {
+      await serviceOrders.handlePublic(request, response, pathname, url);
       return;
     }
     if (pathname.startsWith("/api/admin/")) {

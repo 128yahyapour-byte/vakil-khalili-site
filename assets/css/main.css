@@ -8362,6 +8362,166 @@ body.vk-sitemenu-open {
   }
 }
 
+/* ---------- نوبت: انتخاب روز و ساعت و بخش نوبت‌های من ---------- */
+
+.vk-field__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text);
+}
+
+.vk-nobat__slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vk-nobat__slot {
+  min-width: 74px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-text);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  cursor: pointer;
+  transition: border-color var(--vk-transition-fast), background var(--vk-transition-fast);
+}
+
+.vk-nobat__slot:hover,
+.vk-nobat__slot:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-nobat__slot.is-selected,
+.vk-nobat__slot[aria-pressed="true"] {
+  color: #fff;
+  background: var(--vk-accent);
+  border-color: var(--vk-accent);
+}
+
+.vk-nobat__mine-status {
+  margin: 8px 0;
+  padding: 8px 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--vk-text);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-nobat__mine-status[hidden] {
+  display: none;
+}
+
+.vk-nobat__mine-status.is-success {
+  color: #1e6b3a;
+  border-color: color-mix(in srgb, #1e6b3a 35%, var(--vk-border));
+}
+
+.vk-nobat__mine-status.is-error {
+  color: #9c4a33;
+  border-color: color-mix(in srgb, #9c4a33 35%, var(--vk-border));
+}
+
+.vk-nobat__mine-list {
+  display: grid;
+  gap: 10px;
+}
+
+.vk-nobat__mine-item {
+  padding: var(--vk-space-2);
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-nobat__mine-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+}
+
+.vk-nobat__mine-badge {
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--vk-text);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+}
+
+.vk-nobat__mine-badge.is-approved {
+  color: #1e6b3a;
+  border-color: color-mix(in srgb, #1e6b3a 40%, var(--vk-border));
+}
+
+.vk-nobat__mine-badge.is-canceled {
+  color: #9c4a33;
+  border-color: color-mix(in srgb, #9c4a33 40%, var(--vk-border));
+}
+
+.vk-nobat__mine-meta {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-nobat__mine-subject {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--vk-text);
+}
+
+.vk-nobat__mine-reminder {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--vk-accent-strong);
+}
+
+.vk-nobat__mine-item.is-reminder {
+  border-color: color-mix(in srgb, var(--vk-gold-500) 55%, var(--vk-border));
+}
+
+.vk-nobat__mine-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--vk-text-muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  .vk-nobat__mine-status.is-success {
+    color: #9fe0b5;
+  }
+
+  .vk-nobat__mine-status.is-error {
+    color: #f2b9a4;
+  }
+
+  .vk-nobat__mine-badge.is-approved {
+    color: #9fe0b5;
+  }
+
+  .vk-nobat__mine-badge.is-canceled {
+    color: #f2b9a4;
+  }
+}
+
 /* ---------- پنل مدیریت اختصاصی (admin platform) ---------- */
 
 #admin-boot[hidden],

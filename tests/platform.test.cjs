@@ -596,3 +596,482 @@ test("پلتفرم اختصاصی: احراز هویت، محتوا، فروشگ
     : logout.headers.get("set-cookie");
   assert.match(logoutCookie, /Max-Age=0/);
 });
+
+test("قراردادساز مرحله‌ای: قالب، پیش‌نویس، خروجی Word و PDF و بازبینی تخصصی", async (t) => {
+  const fixture = buildFixture();
+  const port = 20000 + Math.floor(Math.random() * 2000);
+  const baseUrl = "http://127.0.0.1:" + port;
+  const child = spawn(process.execPath, [SERVER], {
+    cwd: REPO,
+    env: Object.assign({}, process.env, {
+      PORT: String(port),
+      DATA_DIR: fixture.dataDir,
+      CONTENT_ROOT: fixture.contentRoot,
+      ADMIN_USER: "admin",
+      ADMIN_PASSWORD: "AdminStrong!1234",
+      ADMIN_TOKEN: "api-test-token-0123456789",
+      SESSION_SECRET: "test-session-secret-0123456789abcdef",
+      LOGIN_MAX_ATTEMPTS: "5",
+      LOGIN_WINDOW_MS: "900000",
+      LOGIN_LOCK_MS: "900000",
+      ZARINPAL_MERCHANT_ID: "",
+    }),
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let logs = "";
+  child.stdout.on("data", (chunk) => { logs += String(chunk); });
+  child.stderr.on("data", (chunk) => { logs += String(chunk); });
+
+  t.after(() => {
+    try { child.kill("SIGKILL"); } catch (error) { /* already gone */ }
+    try { fs.rmSync(fixture.temp, { recursive: true, force: true }); } catch (error) { /* ignore */ }
+  });
+
+  await waitForServer(baseUrl);
+
+  async function request(method, route, options) {
+    options = options || {};
+    const headers = Object.assign({ Accept: "application/json" }, options.headers || {});
+    if (options.cookie) headers.Cookie = options.cookie;
+    if (options.csrf) headers["X-CSRF-Token"] = options.csrf;
+    if (options.body !== undefined) headers["Content-Type"] = "application/json";
+    const response = await fetch(baseUrl + route, {
+      method,
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      redirect: "manual",
+    });
+    const text = await response.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (error) { json = null; }
+    return { status: response.status, headers: response.headers, text, json };
+  }
+
+  async function login(username, password) {
+    return request("POST", "/api/admin/auth/login", { body: { username, password } });
+  }
+
+  const adminLogin = await login("admin", "AdminStrong!1234");
+  assert.equal(adminLogin.status, 200);
+  const adminCookie = cookieOf(adminLogin);
+  const adminCsrf = adminLogin.json.csrfToken;
+
+  const templateA = {
+    id: "test-lease",
+    title: "قرارداد اجاره‌ی آزمایشی",
+    description: "قالب آزمایشی برای آزمون قراردادساز",
+    active: true,
+    intro: "این قرارداد در تاریخ تنظیم و بین طرفین منعقد شد.",
+    fields: [
+      { id: "full_name", label: "نام و نام خانوادگی", type: "text", step: "parties", required: true },
+      { id: "national_id", label: "کد ملی", type: "text", step: "parties", required: false },
+      { id: "property_address", label: "نشانی ملک", type: "textarea", step: "subject", required: true },
+      { id: "delivery_date", label: "تاریخ تحویل", type: "text", step: "subject", required: false },
+      { id: "deposit", label: "ودیعه (ریال)", type: "number", step: "subject", required: false },
+      { id: "contract_type", label: "نوع قرارداد", type: "select", step: "subject", required: false, options: ["اجاره", "بیع"] },
+      { id: "has_guarantee", label: "دارای ضمانت", type: "checkbox", step: "special", required: false },
+    ],
+    clauses: [
+      { id: "clause_parties", title: "ماده ۱ — طرفین", text: "این قرارداد بین {{full_name}} با کد ملی {{national_id}} منعقد شد." },
+      { id: "clause_subject", title: "ماده ۲ — موضوع", text: "موضوع قرارداد {{contract_type}} ملک به نشانی {{property_address}} است؛ تاریخ تحویل {{delivery_date}} و ودیعه {{deposit}} ریال می‌باشد." },
+      { id: "clause_guarantee", title: "ماده ۳ — ضمانت", text: "ضمانت: {{has_guarantee}}\n\nشروط اختصاصی: {{special_terms}}" },
+    ],
+  };
+  const templateB = {
+    id: "test-sale",
+    title: "قالب غیرفعال آزمایشی",
+    active: false,
+    fields: [{ id: "buyer", label: "خریدار", type: "text", step: "parties", required: false }],
+    clauses: [{ id: "clause_buyer", title: "بند خریدار", text: "خریدار: {{buyer}}" }],
+  };
+
+  /* ---------- قالب‌ها در پنل مدیریت ---------- */
+
+  const emptyTemplates = await request("GET", "/api/contracts/templates");
+  assert.equal(emptyTemplates.status, 200);
+  assert.equal(emptyTemplates.json.items.length, 0);
+  assert.equal(emptyTemplates.json.reviewFeeIRR, 0);
+
+  const invalidTemplate = await request("POST", "/api/admin/contracts/templates", {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: { id: "bad-template", title: "بدون بند", fields: templateA.fields, clauses: [] },
+  });
+  assert.equal(invalidTemplate.status, 400);
+  assert.equal(invalidTemplate.json.error, "validation_error");
+  assert.ok(Array.isArray(invalidTemplate.json.errors) && invalidTemplate.json.errors.length > 0);
+
+  const unknownPlaceholder = await request("POST", "/api/admin/contracts/templates", {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: {
+      id: "bad-placeholder",
+      title: "قالب با جای‌نگهدار ناشناخته",
+      fields: [{ id: "full_name", label: "نام", type: "text", step: "parties" }],
+      clauses: [{ id: "c1", title: "بند", text: "نام: {{missing_field}}" }],
+    },
+  });
+  assert.equal(unknownPlaceholder.status, 400);
+  assert.equal(unknownPlaceholder.json.error, "validation_error");
+
+  const createA = await request("POST", "/api/admin/contracts/templates", {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: templateA,
+  });
+  assert.equal(createA.status, 201);
+  assert.equal(createA.json.template.id, "test-lease");
+  assert.equal(createA.json.template.fields.length, 7);
+
+  const duplicateA = await request("POST", "/api/admin/contracts/templates", {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: templateA,
+  });
+  assert.equal(duplicateA.status, 409);
+  assert.equal(duplicateA.json.error, "duplicate_id");
+
+  const createB = await request("POST", "/api/admin/contracts/templates", {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: templateB,
+  });
+  assert.equal(createB.status, 201);
+
+  const adminTemplates = await request("GET", "/api/admin/contracts/templates", { cookie: adminCookie });
+  assert.equal(adminTemplates.status, 200);
+  assert.equal(adminTemplates.json.items.length, 2);
+
+  const adminTemplateDetail = await request("GET", "/api/admin/contracts/templates/test-lease", { cookie: adminCookie });
+  assert.equal(adminTemplateDetail.status, 200);
+  assert.equal(adminTemplateDetail.json.template.title, templateA.title);
+
+  const publicTemplates = await request("GET", "/api/contracts/templates");
+  assert.equal(publicTemplates.status, 200);
+  assert.equal(publicTemplates.json.items.length, 1);
+  assert.equal(publicTemplates.json.items[0].id, "test-lease");
+  assert.ok(
+    publicTemplates.json.items[0].fields.some((field) => field.id === "special_terms" && field.step === "special"),
+    "فیلد شروط اختصاصی باید در قالب عمومی باشد"
+  );
+
+  /* ---------- ایجاد و ویرایش پیش‌نویس ---------- */
+
+  const missingRequired = await request("POST", "/api/contracts/drafts", {
+    body: { templateId: "test-lease", values: { property_address: "مشهد" } },
+  });
+  assert.equal(missingRequired.status, 400);
+  assert.equal(missingRequired.json.error, "validation_error");
+  assert.ok(missingRequired.json.errors.full_name);
+
+  const badNumber = await request("POST", "/api/contracts/drafts", {
+    body: { templateId: "test-lease", values: { full_name: "علی رضایی", property_address: "مشهد", deposit: "abc" } },
+  });
+  assert.equal(badNumber.status, 400);
+  assert.ok(badNumber.json.errors.deposit);
+
+  const badSelect = await request("POST", "/api/contracts/drafts", {
+    body: { templateId: "test-lease", values: { full_name: "علی رضایی", property_address: "مشهد", contract_type: "نامعتبر" } },
+  });
+  assert.equal(badSelect.status, 400);
+  assert.ok(badSelect.json.errors.contract_type);
+
+  const unknownTemplate = await request("POST", "/api/contracts/drafts", {
+    body: { templateId: "no-such-template", values: {} },
+  });
+  assert.equal(unknownTemplate.status, 404);
+  assert.equal(unknownTemplate.json.error, "template_not_found");
+
+  const createDraft = await request("POST", "/api/contracts/drafts", {
+    body: {
+      templateId: "test-lease",
+      values: {
+        full_name: "علی رضایی",
+        property_address: "مشهد، خیابان آزمایش، پلاک ۱",
+        has_guarantee: true,
+        contract_type: "اجاره",
+        deposit: "120000",
+      },
+    },
+  });
+  assert.equal(createDraft.status, 201);
+  const draftCode = createDraft.json.code;
+  const draftToken = createDraft.json.token;
+  assert.match(draftCode, /^VKC-\d{4}-[A-Z0-9]{6}$/);
+  assert.ok(draftToken.length >= 24);
+  assert.equal(createDraft.json.draft.values.full_name, "علی رضایی");
+  assert.match(createDraft.json.draft.rendered.text, /علی رضایی/);
+  assert.match(createDraft.json.draft.rendered.text, /بله/);
+  assert.match(createDraft.json.draft.rendered.text, /………………/);
+  assert.match(createDraft.json.draft.rendered.text, /ودیعه 120000 ریال/);
+
+  const draftsFile = path.join(fixture.dataDir, "contracts", "drafts.json");
+  const draftsDisk = fs.readFileSync(draftsFile, "utf8");
+  assert.ok(draftsDisk.includes(draftCode));
+  assert.ok(!draftsDisk.includes(draftToken), "توکن دسترسی نباید خام در فایل ذخیره شود");
+  assert.ok(draftsDisk.includes("tokenHash"));
+
+  const createDraft2 = await request("POST", "/api/contracts/drafts", {
+    body: { templateId: "test-lease", values: { full_name: "سارا محمدی", property_address: "تهران" } },
+  });
+  assert.equal(createDraft2.status, 201);
+  assert.notEqual(createDraft2.json.code, draftCode);
+
+  const noToken = await request("GET", "/api/contracts/drafts/" + draftCode);
+  assert.equal(noToken.status, 403);
+  assert.equal(noToken.json.error, "invalid_token");
+
+  const wrongToken = await request("GET", "/api/contracts/drafts/" + draftCode + "?token=wrong-token");
+  assert.equal(wrongToken.status, 403);
+
+  const getDraft = await request("GET", "/api/contracts/drafts/" + draftCode + "?token=" + encodeURIComponent(draftToken));
+  assert.equal(getDraft.status, 200);
+  assert.equal(getDraft.json.draft.code, draftCode);
+  assert.match(getDraft.json.draft.rendered.text, /علی رضایی/);
+
+  const unknownDraft = await request("GET", "/api/contracts/drafts/VKC-2020-ZZZZZZ?token=" + encodeURIComponent(draftToken));
+  assert.equal(unknownDraft.status, 404);
+
+  const updateWrongToken = await request("PUT", "/api/contracts/drafts/" + draftCode, {
+    body: { token: "wrong-token", values: { full_name: "نام تازه", property_address: "مشهد" } },
+  });
+  assert.equal(updateWrongToken.status, 403);
+
+  const updateDraft = await request("PUT", "/api/contracts/drafts/" + draftCode, {
+    body: {
+      token: draftToken,
+      values: {
+        full_name: "علی رضایی",
+        property_address: "مشهد، خیابان آزمایش، پلاک ۱",
+        has_guarantee: false,
+        special_terms: "شرط ویژه‌ی آزمایشی",
+        deposit: "120000",
+      },
+    },
+  });
+  assert.equal(updateDraft.status, 200);
+  assert.match(updateDraft.json.draft.rendered.text, /خیر/);
+  assert.match(updateDraft.json.draft.rendered.text, /شرط ویژه‌ی آزمایشی/);
+  assert.equal(updateDraft.json.draft.values.has_guarantee, false);
+
+  const updateInvalid = await request("PUT", "/api/contracts/drafts/" + draftCode, {
+    body: { token: draftToken, values: { property_address: "مشهد" } },
+  });
+  assert.equal(updateInvalid.status, 400);
+  assert.ok(updateInvalid.json.errors.full_name);
+
+  /* ---------- خروجی Word و صفحه‌ی چاپ ---------- */
+
+  const wordExport = await request(
+    "GET",
+    "/api/contracts/drafts/" + draftCode + "/export?format=word&token=" + encodeURIComponent(draftToken)
+  );
+  assert.equal(wordExport.status, 200);
+  assert.match(wordExport.headers.get("content-type") || "", /msword/);
+  assert.match(wordExport.headers.get("content-disposition") || "", new RegExp("contract-" + draftCode + "\\.doc"));
+  assert.match(wordExport.text, /xmlns:w=/);
+  assert.match(wordExport.text, /dir="rtl"/);
+  assert.ok(wordExport.text.includes(draftCode));
+  assert.match(wordExport.text, /علی رضایی/);
+  assert.match(wordExport.text, /شرط ویژه‌ی آزمایشی/);
+
+  const wordWrongToken = await request(
+    "GET",
+    "/api/contracts/drafts/" + draftCode + "/export?format=word&token=wrong"
+  );
+  assert.equal(wordWrongToken.status, 403);
+
+  const printPage = await request(
+    "GET",
+    "/api/contracts/drafts/" + draftCode + "/print?token=" + encodeURIComponent(draftToken)
+  );
+  assert.equal(printPage.status, 200);
+  assert.match(printPage.headers.get("content-type") || "", /text\/html/);
+  assert.match(printPage.text, /@page/);
+  assert.match(printPage.text, /window\.print/);
+  assert.ok(printPage.text.includes(draftCode));
+  assert.match(printPage.text, /علی رضایی/);
+
+  /* ---------- هزینه و سفارش بازبینی تخصصی ---------- */
+
+  const feeNotSet = await request("POST", "/api/contracts/drafts/" + draftCode + "/review", {
+    body: { token: draftToken, name: "خریدار تست", phone: "09150000000" },
+  });
+  assert.equal(feeNotSet.status, 409);
+  assert.equal(feeNotSet.json.error, "fee_not_set");
+
+  const badFee = await request("PUT", "/api/admin/contracts/config", {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: { reviewFeeIRR: -5 },
+  });
+  assert.equal(badFee.status, 400);
+  assert.equal(badFee.json.error, "invalid_fee");
+
+  const setFee = await request("PUT", "/api/admin/contracts/config", {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: { reviewFeeIRR: 500000 },
+  });
+  assert.equal(setFee.status, 200);
+  assert.equal(setFee.json.config.reviewFeeIRR, 500000);
+
+  const badReviewName = await request("POST", "/api/contracts/drafts/" + draftCode + "/review", {
+    body: { token: draftToken, name: "ا", phone: "09150000000" },
+  });
+  assert.equal(badReviewName.status, 400);
+
+  const badReviewPhone = await request("POST", "/api/contracts/drafts/" + draftCode + "/review", {
+    body: { token: draftToken, name: "خریدار تست", phone: "12345" },
+  });
+  assert.equal(badReviewPhone.status, 400);
+
+  const createReview = await request("POST", "/api/contracts/drafts/" + draftCode + "/review", {
+    body: { token: draftToken, name: "خریدار تست", phone: "09150000000", note: "لطفاً بند ضمانت بررسی شود." },
+  });
+  assert.equal(createReview.status, 201);
+  const reviewCode = createReview.json.code;
+  assert.match(reviewCode, /^RV-[A-Z0-9]{8}$/);
+  assert.equal(createReview.json.status, "awaiting_payment");
+  assert.match(createReview.json.message, /درگاه/);
+  assert.ok(!JSON.stringify(createReview.json.review).includes("09150000000"));
+  assert.ok(!JSON.stringify(createReview.json.review).includes("خریدار تست"));
+
+  const duplicateReview = await request("POST", "/api/contracts/drafts/" + draftCode + "/review", {
+    body: { token: draftToken, name: "خریدار تست", phone: "09150000000" },
+  });
+  assert.equal(duplicateReview.status, 409);
+  assert.equal(duplicateReview.json.error, "already_requested");
+
+  const publicReview = await request("GET", "/api/contracts/reviews/" + reviewCode);
+  assert.equal(publicReview.status, 200);
+  assert.equal(publicReview.json.review.status, "awaiting_payment");
+  assert.ok(!publicReview.text.includes("09150000000"));
+  assert.ok(!publicReview.text.includes("خریدار تست"));
+
+  const missingReview = await request("GET", "/api/contracts/reviews/RV-AAAAAAAA");
+  assert.equal(missingReview.status, 404);
+
+  /* ---------- پنل مدیریت: پیش‌نویس‌ها و تأیید بازبینی ---------- */
+
+  const adminDraftList = await request("GET", "/api/admin/contracts/drafts", { cookie: adminCookie });
+  assert.equal(adminDraftList.status, 200);
+  assert.ok(adminDraftList.json.items.some((item) => item.code === draftCode));
+
+  const adminDraftDetail = await request("GET", "/api/admin/contracts/drafts/" + draftCode, { cookie: adminCookie });
+  assert.equal(adminDraftDetail.status, 200);
+  assert.match(adminDraftDetail.json.draft.rendered.text, /علی رضایی/);
+  assert.ok(!JSON.stringify(adminDraftDetail.json).includes("tokenHash"));
+  assert.ok(!JSON.stringify(adminDraftDetail.json).includes(draftToken));
+
+  const adminReviews = await request("GET", "/api/admin/contracts/reviews", { cookie: adminCookie });
+  assert.equal(adminReviews.status, 200);
+  assert.equal(adminReviews.json.items.length, 1);
+  assert.equal(adminReviews.json.items[0].code, reviewCode);
+  assert.equal(adminReviews.json.items[0].buyerName, "خریدار تست");
+  assert.equal(adminReviews.json.items[0].buyerPhone, "09150000000");
+  assert.equal(adminReviews.json.items[0].feeIRR, 500000);
+  assert.equal(adminReviews.json.items[0].draftCode, draftCode);
+
+  const editorCreate = await request("POST", "/api/admin/users", {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: { username: "contract-editor", password: "EditorPass!1234", role: "editor" },
+  });
+  assert.equal(editorCreate.status, 201);
+  const editorLogin = await login("contract-editor", "EditorPass!1234");
+  assert.equal(editorLogin.status, 200);
+  const editorCookie = cookieOf(editorLogin);
+  const editorCsrf = editorLogin.json.csrfToken;
+
+  const editorList = await request("GET", "/api/admin/contracts/templates", { cookie: editorCookie });
+  assert.equal(editorList.status, 200);
+
+  const editorTemplate = await request("POST", "/api/admin/contracts/templates", {
+    cookie: editorCookie,
+    csrf: editorCsrf,
+    body: {
+      id: "editor-template",
+      title: "قالب ویرایشگر",
+      fields: [],
+      clauses: [{ id: "c1", title: "بند", text: "متن آزمایشی" }],
+    },
+  });
+  assert.equal(editorTemplate.status, 403);
+  assert.equal(editorTemplate.json.error, "forbidden");
+
+  const confirmReview = await request("POST", "/api/admin/contracts/reviews/" + reviewCode, {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: { action: "confirm" },
+  });
+  assert.equal(confirmReview.status, 200);
+  assert.equal(confirmReview.json.review.status, "paid");
+
+  const publicAfterConfirm = await request("GET", "/api/contracts/reviews/" + reviewCode);
+  assert.equal(publicAfterConfirm.status, 200);
+  assert.equal(publicAfterConfirm.json.review.status, "paid");
+  assert.ok(publicAfterConfirm.json.review.paidAt);
+
+  const confirmAgain = await request("POST", "/api/admin/contracts/reviews/" + reviewCode, {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: { action: "confirm" },
+  });
+  assert.equal(confirmAgain.status, 409);
+  assert.equal(confirmAgain.json.error, "already_paid");
+
+  const createReview2 = await request("POST", "/api/contracts/drafts/" + createDraft2.json.code + "/review", {
+    body: { token: createDraft2.json.token, name: "سارا محمدی", phone: "09151112233" },
+  });
+  assert.equal(createReview2.status, 201);
+  const cancelReview = await request("POST", "/api/admin/contracts/reviews/" + createReview2.json.code, {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: { action: "cancel" },
+  });
+  assert.equal(cancelReview.status, 200);
+  assert.equal(cancelReview.json.review.status, "canceled");
+
+  const callbackUnknown = await request("GET", "/api/contracts/reviews/callback?review=RV-NOTFOUND1");
+  assert.equal(callbackUnknown.status, 404);
+  assert.match(callbackUnknown.text, /پیدا نشد/);
+
+  const audit = await request("GET", "/api/admin/audit", { cookie: adminCookie });
+  assert.equal(audit.status, 200);
+  assert.ok(audit.json.entries.some((entry) => entry.action === "contracts.template.create"));
+  assert.ok(audit.json.entries.some((entry) => entry.action === "contracts.review.confirm"));
+  assert.ok(!audit.text.includes("09150000000"), "شماره‌ی تماس در لاگ نباید خام ثبت شود");
+
+  /* ---------- ویرایش و حذف قالب ---------- */
+
+  const updatedTemplate = await request("PUT", "/api/admin/contracts/templates/test-lease", {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+    body: Object.assign({}, templateA, { title: "قرارداد اجاره‌ی آزمایشی (ویرایش‌شده)" }),
+  });
+  assert.equal(updatedTemplate.status, 200);
+  assert.equal(updatedTemplate.json.template.title, "قرارداد اجاره‌ی آزمایشی (ویرایش‌شده)");
+
+  const deleteTemplate = await request("DELETE", "/api/admin/contracts/templates/test-sale", {
+    cookie: adminCookie,
+    csrf: adminCsrf,
+  });
+  assert.equal(deleteTemplate.status, 200);
+  const templatesAfterDelete = await request("GET", "/api/admin/contracts/templates", { cookie: adminCookie });
+  assert.equal(templatesAfterDelete.json.items.length, 1);
+
+  const oldDraftStillWorks = await request("GET", "/api/contracts/drafts/" + draftCode + "?token=" + encodeURIComponent(draftToken));
+  assert.equal(oldDraftStillWorks.status, 200);
+  assert.match(oldDraftStillWorks.json.draft.rendered.text, /علی رضایی/);
+
+  const unknownPublicRoute = await request("GET", "/api/contracts/unknown");
+  assert.equal(unknownPublicRoute.status, 404);
+  assert.equal(unknownPublicRoute.json.error, "not_found");
+
+  const page = await fetch(baseUrl + "/contract.html");
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /قراردادساز مرحله‌ای/);
+  assert.match(html, /assets\/js\/contract\.js/);
+});

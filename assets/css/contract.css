@@ -1,0 +1,258 @@
+/* قراردادساز مرحله‌ای — چیدمان فرم، مراحل، پیش‌نمایش و سفارش بازبینی */
+
+.vk-contract-banner {
+  margin-top: var(--vk-space-3);
+}
+
+.vk-contract-templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--vk-space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vk-contract-template {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: var(--vk-space-3);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+  box-shadow: var(--vk-shadow-sm);
+}
+
+.vk-contract-template.is-active {
+  border-color: var(--vk-accent);
+  box-shadow: var(--vk-shadow-md);
+}
+
+.vk-contract-template__title {
+  font-family: var(--vk-font-display);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.vk-contract-template__desc {
+  color: var(--vk-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.8;
+  flex: 1;
+}
+
+.vk-contract-template__meta {
+  color: var(--vk-text-muted);
+  font-size: 0.78rem;
+}
+
+.vk-contract-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: var(--vk-space-4);
+  align-items: start;
+}
+
+.vk-contract-form__title {
+  font-family: var(--vk-font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+}
+
+.vk-contract-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: var(--vk-space-2);
+}
+
+.vk-contract-step-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--vk-radius-pill);
+  border: 1px solid var(--vk-border);
+  background: transparent;
+  color: var(--vk-text);
+  cursor: pointer;
+}
+
+.vk-contract-step-btn[aria-current="step"] {
+  background: var(--vk-ink);
+  border-color: var(--vk-ink);
+  color: var(--vk-text-inverse);
+}
+
+.vk-contract-step-btn.is-done {
+  border-color: var(--vk-accent);
+}
+
+.vk-contract-step {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.vk-contract-step__heading {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0.2rem 0;
+}
+
+.vk-contract-step__hint {
+  color: var(--vk-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.vk-contract-field--check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.vk-contract-field--check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--vk-accent);
+}
+
+.vk-contract-step__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.vk-contract-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: var(--vk-space-3);
+}
+
+.vk-contract-preview {
+  position: sticky;
+  top: 1rem;
+}
+
+.vk-contract-preview__title {
+  font-family: var(--vk-font-display);
+  font-size: 1.05rem;
+  margin-bottom: 0.6rem;
+}
+
+.vk-contract-sheet {
+  max-height: 70vh;
+  overflow: auto;
+  padding: var(--vk-space-2);
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  font-size: 0.88rem;
+  line-height: 1.95;
+}
+
+.vk-contract-sheet__title {
+  font-family: var(--vk-font-display);
+  font-size: 1.05rem;
+  text-align: center;
+  margin-bottom: 0.3rem;
+}
+
+.vk-contract-sheet__meta {
+  text-align: center;
+  color: var(--vk-text-muted);
+  font-size: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.vk-contract-sheet h4 {
+  font-size: 0.92rem;
+  margin: 0.9rem 0 0.35rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-contract-sheet p {
+  margin: 0 0 0.55rem;
+  text-align: justify;
+  white-space: pre-wrap;
+}
+
+.vk-contract-sheet dl {
+  margin: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.vk-contract-sheet dt {
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-contract-sheet dd {
+  margin: 0 0 0.35rem;
+  white-space: pre-wrap;
+}
+
+.vk-contract-sheet__clause {
+  margin: 0.7rem 0;
+}
+
+.vk-contract-sheet__clause h4 {
+  margin: 0 0 0.3rem;
+  border: 0;
+  padding: 0;
+}
+
+.vk-contract-empty {
+  color: var(--vk-text-muted);
+  text-align: center;
+  padding: var(--vk-space-3) 0;
+}
+
+.vk-contract-review {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.vk-contract-review .vk-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.vk-contract-review__result {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  background: var(--vk-bg);
+  font-size: 0.9rem;
+  line-height: 1.9;
+}
+
+.vk-contract-help {
+  margin: 0.6rem 0 0;
+  padding-inline-start: 1.1rem;
+  display: grid;
+  gap: 0.45rem;
+  line-height: 1.9;
+  font-size: 0.92rem;
+}
+
+@media (max-width: 900px) {
+  .vk-contract-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .vk-contract-preview {
+    position: static;
+  }
+
+  .vk-contract-sheet {
+    max-height: none;
+  }
+}

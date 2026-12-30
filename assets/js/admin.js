@@ -20,6 +20,7 @@
     saveHandler: null,
     posts: { items: [], page: 1, pages: 1, total: 0, q: "", category: "" },
     pages: { items: [], total: 0, stats: {}, q: "" },
+    serviceOrders: { items: [], q: "", status: "", code: "" },
   };
 
   var ROLE_LABELS = { admin: "مدیر", editor: "ویرایشگر", support: "پشتیبان" };
@@ -72,6 +73,15 @@
       return new Intl.DateTimeFormat("fa-IR", { dateStyle: "long" }).format(new Date(iso));
     } catch (error) {
       return String(iso).slice(0, 10);
+    }
+  }
+
+  function faDateTime(iso) {
+    if (!iso) return "—";
+    try {
+      return new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+    } catch (error) {
+      return String(iso);
     }
   }
 
@@ -185,12 +195,20 @@
 
   /* ---------- ورود و نشست ---------- */
 
+  function setTwoFactorField(visible) {
+    var field = doc.getElementById("login-two-factor");
+    if (field) field.hidden = !visible;
+  }
+
   function showLogin(message) {
     doc.getElementById("admin-boot").hidden = true;
     doc.getElementById("admin-app").hidden = true;
     doc.getElementById("admin-logout").hidden = true;
     doc.getElementById("admin-user-badge").hidden = true;
     doc.getElementById("admin-login").hidden = false;
+    setTwoFactorField(false);
+    var codeInput = doc.getElementById("login-code");
+    if (codeInput) codeInput.value = "";
     var status = doc.getElementById("admin-login-status");
     status.textContent = message || "";
     var username = doc.getElementById("login-username");
@@ -216,6 +234,8 @@
       event.preventDefault();
       var username = doc.getElementById("login-username").value.trim();
       var password = doc.getElementById("login-password").value;
+      var codeInput = doc.getElementById("login-code");
+      var code = codeInput ? codeInput.value.trim() : "";
       var status = doc.getElementById("admin-login-status");
       if (!username || !password) {
         status.textContent = "نام کاربری و رمز عبور را وارد کنید.";
@@ -224,9 +244,20 @@
       status.textContent = "در حال ورود…";
       api("/api/admin/auth/login", {
         method: "POST",
-        body: JSON.stringify({ username: username, password: password }),
+        body: JSON.stringify({ username: username, password: password, code: code }),
       }).then(function (result) {
         if (!result.ok) {
+          if (result.body && result.body.twoFactorRequired) {
+            setTwoFactorField(true);
+            if (codeInput) {
+              codeInput.value = "";
+              try {
+                codeInput.focus();
+              } catch (error) {
+                /* تمرکز اختیاری است. */
+              }
+            }
+          }
           status.textContent = errorMessage(result, "ورود ناموفق بود.");
           if (result.status === 503) {
             status.textContent = "حساب مدیر هنوز تنظیم نشده است؛ رمز ADMIN_PASSWORD را در تنظیمات سرور ثبت کنید.";
@@ -235,6 +266,8 @@
         }
         state.csrf = result.body.csrfToken || "";
         doc.getElementById("login-password").value = "";
+        if (codeInput) codeInput.value = "";
+        setTwoFactorField(false);
         status.textContent = "";
         enterApp(result.body.user);
       });
@@ -389,7 +422,7 @@
     },
   };
 
-  var SPECIAL = { products: "محصولات", payments: "پرداخت‌ها", invoices: "فاکتورها" };
+  var SPECIAL = { products: "محصولات", payments: "پرداخت‌ها", invoices: "فاکتورها", nobat: "نوبت‌ها", contracts: "قراردادساز", serviceOrders: "سفارش خدمات" };
 
   var TEXT = {
     statusLabels: {
@@ -408,8 +441,41 @@
     confirmPublish: "انتشار محصول یعنی فروش عمومی با قیمت ثبت‌شده؛ این عملیات در لاگ ثبت می‌شود. ادامه می‌دهید؟",
     confirmUnpublish: "برداشتن محصول از ویترین در لاگ ثبت می‌شود. ادامه می‌دهید؟",
     confirmRefund: "بازگشت وجه وضعیت پرداخت را به «بازگشت‌شده» تغییر می‌دهد و در لاگ ثبت می‌شود. مطمئن هستید؟",
+    confirmNobatApprove: "تأیید نوبت یعنی این زمان برای مشتری قطعی می‌شود و عملیات در لاگ ثبت می‌گردد. ادامه می‌دهید؟",
+    confirmNobatCancel: "لغو نوبت این زمان را برای مشتریان دیگر آزاد می‌کند و در لاگ ثبت می‌شود. ادامه می‌دهید؟",
+    confirmContractTemplateDelete: "حذف قالب فقط قالب را از فهرست قراردادساز برمی‌دارد و پیش‌نویس‌های ساخته‌شده دست‌نخورده می‌مانند. ادامه می‌دهید؟",
+    confirmContractReviewConfirm: "تأیید پرداخت، سفارش بازبینی را «پرداخت‌شده» ثبت می‌کند و در لاگ می‌آید. ادامه می‌دهید؟",
+    confirmContractReviewCancel: "لغو سفارش بازبینی آن را «لغوشده» ثبت می‌کند و در لاگ می‌آید. ادامه می‌دهید؟",
     noRecords: "رکوردی ثبت نشده است.",
   };
+
+  var NOBAT_STATUS = {
+    pending: "در انتظار تأیید دفتر",
+    approved: "تأییدشده",
+    canceled: "لغوشده",
+  };
+
+  var CONTRACT_REVIEW_STATUS = {
+    awaiting_payment: "در انتظار پرداخت",
+    pending: "در انتظار تأیید پرداخت",
+    paid: "پرداخت‌شده",
+    canceled: "لغوشده",
+    failed: "پرداخت ناموفق",
+  };
+
+  var CONTRACT_STEPS = [
+    { value: "parties", label: "اطلاعات طرفین" },
+    { value: "subject", label: "موضوع قرارداد" },
+    { value: "special", label: "شروط اختصاصی" },
+  ];
+
+  var CONTRACT_FIELD_TYPES = [
+    { value: "text", label: "متن کوتاه" },
+    { value: "textarea", label: "متن بلند" },
+    { value: "number", label: "عدد" },
+    { value: "select", label: "انتخابی" },
+    { value: "checkbox", label: "بله / خیر" },
+  ];
 
   var VIEW_META = {
     dashboard: { title: "داشبورد مدیریت", subtitle: "خلاصه‌ی وضعیت سایت، محتوا و فروشگاه" },
@@ -419,11 +485,14 @@
     products: { title: "محصولات فروشگاه", subtitle: "قیمت، فایل و انتشار محصولات تأییدشده‌ی کاتالوگ" },
     payments: { title: "پرداخت‌ها", subtitle: "سفارش‌ها و وضعیت تراکنش‌ها" },
     invoices: { title: "فاکتورها", subtitle: "فهرست فاکتورهای صادرشده" },
+    nobat: { title: "نوبت‌های مشاوره", subtitle: "تأیید یا لغو نوبت‌های ثبت‌شده در صفحه‌ی رزرو نوبت" },
+    serviceOrders: { title: "سفارش خدمات حقوقی", subtitle: "برآورد قیمت، مدارک خصوصی، ارجاع به کارشناس، پیام‌ها و تحویل نتیجه" },
+    contracts: { title: "قراردادساز مرحله‌ای", subtitle: "قالب‌های قرارداد، پیش‌نویس‌ها و سفارش‌های بازبینی تخصصی" },
     report: { title: "گزارش فروش و عملکرد", subtitle: "خلاصه‌ی فروش، محصولات و محتوا" },
     audit: { title: "لاگ عملیات", subtitle: "رویدادهای حساس پنل مدیریت" },
     backup: { title: "پشتیبان‌گیری و بازیابی", subtitle: "دریافت نسخه‌ی پشتیبان داده‌ها و بازگردانی آن" },
     users: { title: "کاربران پنل", subtitle: "مدیریت حساب‌های مدیریتی و نقش‌ها" },
-    account: { title: "حساب من", subtitle: "تغییر رمز عبور و مشخصات نشست" },
+    account: { title: "حساب من", subtitle: "تغییر رمز عبور، احراز دو مرحله‌ای و نشست‌های فعال" },
   };
 
   function navGroups() {
@@ -432,6 +501,7 @@
       { id: "dashboard", label: "داشبورد" },
       { id: "posts", label: "ماده‌های قانونی" },
       { id: "pages", label: "صفحه‌ها و سئو" },
+      { id: "contracts", label: "قراردادساز" },
     ];
     if (can("content:tasks")) main.push({ id: "tasks", label: "ابزارهای بازسازی" });
     groups.push({ title: "مدیریت سایت", id: "admin-nav-main", items: main });
@@ -444,6 +514,8 @@
           { id: "products", label: "محصولات" },
           { id: "payments", label: "پرداخت‌ها" },
           { id: "invoices", label: "فاکتورها" },
+          { id: "nobat", label: "نوبت‌ها" },
+          { id: "serviceOrders", label: "سفارش خدمات" },
         ],
       });
     }
@@ -1250,7 +1322,7 @@
     Object.keys(statuses).sort().forEach(function (status) {
       var option = doc.createElement("option");
       option.value = status;
-      option.textContent = TEXT.statusLabels[status] || status;
+      option.textContent = entity === "nobat" ? (NOBAT_STATUS[status] || status) : (TEXT.statusLabels[status] || status);
       filter.appendChild(option);
     });
 
@@ -1267,7 +1339,9 @@
     var thead = doc.createElement("thead");
     var headRow = doc.createElement("tr");
     var columns =
-      entity === "products"
+      entity === "nobat"
+        ? ["کد", "مشتری", "زمان", "موضوع", "وضعیت", "عملیات"]
+        : entity === "products"
         ? ["عنوان", "دسته", "وضعیت کاتالوگ", "قیمت", "انتشار", "فایل", "عملیات"]
         : entity === "payments" || entity === "invoices"
         ? ["کد", "خریدار", "مبلغ", "وضعیت", "تاریخ", "عملیات"]
@@ -1287,7 +1361,50 @@
         td.textContent = text == null ? "—" : String(text);
         return td;
       }
-      if (entity === "products") {
+      if (entity === "nobat") {
+        tr.appendChild(cell(row.code));
+        tr.appendChild(cell(row.name + (row.phone ? " — " + row.phone : "")));
+        tr.appendChild(cell((row.dateLabel || "") + " — ساعت " + String(row.time || "").replace(/\d/g, function (digit) { return "۰۱۲۳۴۵۶۷۸۹"[Number(digit)]; })));
+        tr.appendChild(cell(row.subject));
+        var nobatStatusTd = doc.createElement("td");
+        nobatStatusTd.appendChild(el("span", "vk-shop-badge vk-shop-badge--" + (row.status || "pending"), NOBAT_STATUS[row.status] || row.status || "—"));
+        if (row.reminderDue) nobatStatusTd.appendChild(doc.createTextNode(" "));
+        if (row.reminderDue) nobatStatusTd.appendChild(el("span", "vk-shop-badge vk-shop-badge--failed", "یادآوری"));
+        tr.appendChild(nobatStatusTd);
+        var nobatActions = doc.createElement("td");
+        nobatActions.className = "vk-admin__row-actions";
+        if (row.status === "pending" && can("shop:write")) {
+          var approveBtn = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "تأیید");
+          approveBtn.type = "button";
+          approveBtn.addEventListener("click", async function () {
+            if (!window.confirm(TEXT.confirmNobatApprove)) return;
+            approveBtn.disabled = true;
+            var result = await api("/api/admin/nobat/" + encodeURIComponent(row.code), {
+              method: "POST",
+              body: JSON.stringify({ action: "approve" }),
+            });
+            showStatus(result.ok ? "نوبت تأیید شد." : errorMessage(result, "تأیید انجام نشد."), !result.ok);
+            loadEntity();
+          });
+          nobatActions.appendChild(approveBtn);
+        }
+        if ((row.status === "pending" || row.status === "approved") && can("shop:write")) {
+          var cancelBtn = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "لغو نوبت");
+          cancelBtn.type = "button";
+          cancelBtn.addEventListener("click", async function () {
+            if (!window.confirm(TEXT.confirmNobatCancel)) return;
+            cancelBtn.disabled = true;
+            var result = await api("/api/admin/nobat/" + encodeURIComponent(row.code), {
+              method: "POST",
+              body: JSON.stringify({ action: "cancel" }),
+            });
+            showStatus(result.ok ? "نوبت لغو شد." : errorMessage(result, "لغو انجام نشد."), !result.ok);
+            loadEntity();
+          });
+          nobatActions.appendChild(cancelBtn);
+        }
+        tr.appendChild(nobatActions);
+      } else if (entity === "products") {
         tr.appendChild(cell(row.title));
         tr.appendChild(cell(row.category));
         tr.appendChild(cell(row.status));
@@ -1753,6 +1870,172 @@
 
   /* ---------- حساب من ---------- */
 
+  function renderTwoFactorSetup(card, setup) {
+    clear(card);
+    card.appendChild(el("h2", "vk-admin__section-title", "فعال‌سازی احراز دو مرحله‌ای"));
+    card.appendChild(
+      el(
+        "p",
+        "vk-admin__hint",
+        "کلید زیر را در برنامه‌ی احراز دو مرحله‌ای (TOTP، ۶ رقم، ۳۰ ثانیه) اضافه کنید؛ سپس کد نمایش‌داده‌شده را برای تأیید وارد کنید."
+      )
+    );
+    var secretInput = makeInput("text", "admin-2fa-secret", setup.secret || "");
+    secretInput.readOnly = true;
+    secretInput.dir = "ltr";
+    card.appendChild(formField("کلید مخفی (Secret)", secretInput));
+    var uriInput = makeInput("text", "admin-2fa-uri", setup.otpauthUri || "");
+    uriInput.readOnly = true;
+    uriInput.dir = "ltr";
+    card.appendChild(formField("نشانی otpauth", uriInput));
+    var recoveryInput = makeInput("text", "admin-2fa-recovery", setup.recoveryCode || "");
+    recoveryInput.readOnly = true;
+    recoveryInput.dir = "ltr";
+    card.appendChild(
+      formField(
+        "کد بازیابی",
+        recoveryInput,
+        "این کد فقط یک‌بار نمایش داده می‌شود و برای ورود در صورت نداشتن دسترسی به برنامه‌ی احراز به کار می‌رود؛ آن را در جای امن نگه دارید."
+      )
+    );
+    var codeInput = makeInput("text", "admin-2fa-code", "", "کد ۶ رقمی برنامه");
+    codeInput.dir = "ltr";
+    codeInput.inputMode = "numeric";
+    codeInput.autocomplete = "one-time-code";
+    card.appendChild(formField("کد تأیید", codeInput));
+    var enableBtn = el("button", "vk-btn vk-btn--gold", "فعال‌سازی");
+    enableBtn.type = "button";
+    enableBtn.addEventListener("click", async function () {
+      var code = codeInput.value.trim();
+      if (!code) {
+        showStatus("کد ۶ رقمی برنامه‌ی احراز دو مرحله‌ای را وارد کنید.", true);
+        return;
+      }
+      enableBtn.disabled = true;
+      var result = await api("/api/admin/auth/2fa/enable", {
+        method: "POST",
+        body: JSON.stringify({ code: code }),
+      });
+      if (!result.ok) {
+        enableBtn.disabled = false;
+        showStatus(errorMessage(result, "فعال‌سازی احراز دو مرحله‌ای ممکن نشد."), true);
+        return;
+      }
+      if (result.body && result.body.user) state.user = result.body.user;
+      showStatus("احراز دو مرحله‌ای فعال شد؛ از این پس هنگام ورود کد لازم است.");
+      renderAccountView();
+    });
+    card.appendChild(enableBtn);
+  }
+
+  function renderTwoFactorCard(card) {
+    clear(card);
+    card.appendChild(el("h2", "vk-admin__section-title", "احراز دو مرحله‌ای (TOTP)"));
+    if (state.user && state.user.twoFactorEnabled) {
+      card.appendChild(
+        el(
+          "p",
+          "vk-admin__hint",
+          "احراز دو مرحله‌ای برای این حساب فعال است؛ هنگام ورود، کد ۶ رقمی برنامه‌ی احراز دو مرحله‌ای یا کد بازیابی لازم است."
+        )
+      );
+      return;
+    }
+    card.appendChild(
+      el(
+        "p",
+        "vk-admin__hint",
+        "با فعال‌سازی احراز دو مرحله‌ای، هنگام ورود علاوه بر رمز عبور یک کد ۶ رقمی از برنامه‌ی احراز (مانند Google Authenticator) یا کد بازیابی لازم است."
+      )
+    );
+    var startBtn = el("button", "vk-btn vk-btn--gold", "شروع فعال‌سازی");
+    startBtn.type = "button";
+    startBtn.addEventListener("click", async function () {
+      startBtn.disabled = true;
+      var result = await api("/api/admin/auth/2fa/setup", { method: "POST", body: JSON.stringify({}) });
+      if (!result.ok) {
+        startBtn.disabled = false;
+        showStatus(errorMessage(result, "شروع فعال‌سازی ممکن نشد."), true);
+        return;
+      }
+      renderTwoFactorSetup(card, result.body || {});
+    });
+    card.appendChild(startBtn);
+  }
+
+  async function loadSessions(card, note) {
+    var result = await api("/api/admin/auth/sessions");
+    if (!result.ok) {
+      note.textContent = errorMessage(result, "فهرست نشست‌ها در دسترس نیست.");
+      return;
+    }
+    var items = Array.isArray(result.body && result.body.items) ? result.body.items : [];
+    var oldBox = card.querySelector(".vk-admin__tablebox");
+    if (oldBox) oldBox.parentNode.removeChild(oldBox);
+    note.textContent = items.length
+      ? "نشست‌های فعال حساب شما؛ نشست‌های دیگر را می‌توانید باطل کنید."
+      : "نشست فعالی ثبت نشده است.";
+    if (!items.length) return;
+    var box = el("div", "vk-admin__tablebox");
+    var wrap = el("div", "vk-admin__tablewrap");
+    var table = el("table", "vk-admin__table");
+    var thead = doc.createElement("thead");
+    var headRow = doc.createElement("tr");
+    ["دستگاه / مرورگر", "نشانی IP", "زمان ورود", "آخرین فعالیت", "وضعیت"].forEach(function (title) {
+      var th = doc.createElement("th");
+      th.textContent = title;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    var tbody = doc.createElement("tbody");
+    items.forEach(function (item) {
+      var tr = doc.createElement("tr");
+      var tdUA = doc.createElement("td");
+      var ua = item.userAgent || "";
+      tdUA.textContent = ua ? (ua.length > 90 ? ua.slice(0, 90) + "…" : ua) : "نامشخص";
+      if (ua) tdUA.title = ua;
+      tr.appendChild(tdUA);
+      var tdIp = doc.createElement("td");
+      tdIp.textContent = item.ip || "—";
+      tr.appendChild(tdIp);
+      var tdCreated = doc.createElement("td");
+      tdCreated.textContent = faDateTime(item.createdAt);
+      tr.appendChild(tdCreated);
+      var tdSeen = doc.createElement("td");
+      tdSeen.textContent = faDateTime(item.lastSeenAt);
+      tr.appendChild(tdSeen);
+      var tdAction = doc.createElement("td");
+      if (item.current) {
+        tdAction.appendChild(el("span", "vk-shop-badge", "نشست فعلی"));
+      } else {
+        var revoke = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "باطل‌کردن");
+        revoke.type = "button";
+        revoke.addEventListener("click", async function () {
+          if (!window.confirm("این نشست باطل شود؟")) return;
+          revoke.disabled = true;
+          var revokeResult = await api("/api/admin/auth/sessions/" + encodeURIComponent(item.id), {
+            method: "DELETE",
+          });
+          if (!revokeResult.ok) {
+            revoke.disabled = false;
+            showStatus(errorMessage(revokeResult, "باطل‌کردن نشست ممکن نشد."), true);
+            return;
+          }
+          showStatus("نشست باطل شد.");
+          loadSessions(card, note);
+        });
+        tdAction.appendChild(revoke);
+      }
+      tr.appendChild(tdAction);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    box.appendChild(wrap);
+    card.appendChild(box);
+  }
+
   function renderAccountView() {
     var view = doc.getElementById("admin-view");
     clear(view);
@@ -1760,6 +2043,7 @@
     info.appendChild(el("h2", "vk-admin__section-title", "مشخصات نشست"));
     info.appendChild(el("p", "vk-maraje__meta", "نام کاربری: " + (state.user.username || "")));
     info.appendChild(el("p", "vk-maraje__meta", "نقش: " + (state.user.roleLabel || ROLE_LABELS[state.user.role] || state.user.role)));
+    info.appendChild(el("p", "vk-maraje__meta", "احراز دو مرحله‌ای: " + (state.user.twoFactorEnabled ? "فعال" : "غیرفعال")));
     view.appendChild(info);
 
     var card = el("div", "vk-panel vk-admin__section");
@@ -1790,6 +2074,7 @@
         return;
       }
       state.csrf = result.body.csrfToken || state.csrf;
+      if (result.body && result.body.user) state.user = result.body.user;
       current.value = "";
       next.value = "";
       again.value = "";
@@ -1797,6 +2082,1076 @@
     });
     card.appendChild(submit);
     view.appendChild(card);
+
+    var twoFactorCard = el("div", "vk-panel vk-admin__section");
+    renderTwoFactorCard(twoFactorCard);
+    view.appendChild(twoFactorCard);
+
+    var sessionsCard = el("div", "vk-panel vk-admin__section");
+    sessionsCard.appendChild(el("h2", "vk-admin__section-title", "نشست‌های فعال"));
+    var sessionsNote = el("p", "vk-admin__hint", "در حال بارگذاری نشست‌های فعال…");
+    sessionsCard.appendChild(sessionsNote);
+    view.appendChild(sessionsCard);
+    loadSessions(sessionsCard, sessionsNote);
+  }
+
+  /* ---------- قراردادساز: قالب‌ها، پیش‌نویس‌ها و بازبینی تخصصی ---------- */
+
+  function contractStatusBadge(status) {
+    var cls = "vk-shop-badge";
+    if (status === "paid") cls += " vk-shop-badge--paid";
+    else if (status === "failed" || status === "canceled") cls += " vk-shop-badge--failed";
+    return el("span", cls, CONTRACT_REVIEW_STATUS[status] || status || "—");
+  }
+
+  function contractCell(text) {
+    var td = doc.createElement("td");
+    td.textContent = text == null ? "—" : String(text);
+    return td;
+  }
+
+  function renderContractConfigCard(config, meta) {
+    var card = el("div", "vk-panel vk-admin__section");
+    card.appendChild(el("h2", "vk-admin__section-title", "هزینه‌ی بازبینی تخصصی"));
+    card.appendChild(
+      el("p", "vk-admin__hint", "مبلغ بازبینی تخصصی قرارداد (به ریال) که هنگام سفارش بازبینی از کاربر دریافت می‌شود؛ صفر یعنی هزینه تعیین نشده است.")
+    );
+    var input = makeInput("number", "contract-fee", config.reviewFeeIRR || 0);
+    input.min = "0";
+    input.step = "1";
+    input.setAttribute("dir", "ltr");
+    card.appendChild(formField("هزینه‌ی بازبینی (ریال)", input));
+    if (meta && meta.gatewayConfigured === false) {
+      card.appendChild(
+        el("p", "vk-admin__hint", "درگاه پرداخت زرین‌پال پیکربندی نشده است؛ سفارش‌های بازبینی «در انتظار پرداخت» ثبت می‌شوند و پرداخت را می‌توانید از همین صفحه دستی تأیید کنید.")
+      );
+    }
+    if (can("entities:write")) {
+      var save = el("button", "vk-btn vk-btn--gold", "ذخیره‌ی هزینه");
+      save.type = "button";
+      save.addEventListener("click", async function () {
+        save.disabled = true;
+        var result = await api("/api/admin/contracts/config", {
+          method: "PUT",
+          body: JSON.stringify({ reviewFeeIRR: Number(input.value) }),
+        });
+        save.disabled = false;
+        showStatus(result.ok ? "هزینه‌ی بازبینی ذخیره شد." : errorMessage(result, "ذخیره‌ی هزینه انجام نشد."), !result.ok);
+        if (result.ok) renderContractsView();
+      });
+      card.appendChild(save);
+    }
+    return card;
+  }
+
+  function renderContractTemplatesCard(templates) {
+    var card = el("div", "vk-panel vk-admin__section");
+    card.appendChild(el("h2", "vk-admin__section-title", "قالب‌های قرارداد"));
+    card.appendChild(
+      el("p", "vk-admin__hint", "قالب‌ها فیلدهای فرم و بندهای متن قرارداد را تعیین می‌کنند و در صفحه‌ی قراردادساز سایت به کاربر نشان داده می‌شوند؛ فقط قالب‌های فعال نمایش داده می‌شوند.")
+    );
+    if (can("entities:write")) {
+      var add = el("button", "vk-btn vk-btn--gold", "قالب جدید");
+      add.type = "button";
+      add.addEventListener("click", function () {
+        openContractTemplateEditor(null);
+      });
+      card.appendChild(add);
+    }
+    if (!templates.length) {
+      card.appendChild(el("p", "vk-maraje__warn", "هنوز قالب قراردادی تعریف نشده است."));
+      return card;
+    }
+    var wrap = el("div", "vk-admin__tablewrap");
+    var table = el("table", "vk-admin__table");
+    var thead = doc.createElement("thead");
+    var headRow = doc.createElement("tr");
+    ["عنوان", "شناسه", "فیلدها", "بندها", "وضعیت", "عملیات"].forEach(function (column) {
+      var th = doc.createElement("th");
+      th.textContent = column;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    var tbody = doc.createElement("tbody");
+    templates.forEach(function (template) {
+      var tr = doc.createElement("tr");
+      tr.appendChild(contractCell(template.title));
+      var idTd = doc.createElement("td");
+      idTd.setAttribute("dir", "ltr");
+      idTd.textContent = template.id;
+      tr.appendChild(idTd);
+      tr.appendChild(contractCell(faNum((template.fields || []).length)));
+      tr.appendChild(contractCell(faNum((template.clauses || []).length)));
+      var statusTd = doc.createElement("td");
+      statusTd.appendChild(
+        el(
+          "span",
+          "vk-shop-badge" + (template.active === false ? " vk-shop-badge--failed" : " vk-shop-badge--paid"),
+          template.active === false ? "غیرفعال" : "فعال"
+        )
+      );
+      tr.appendChild(statusTd);
+      var actions = doc.createElement("td");
+      actions.className = "vk-admin__row-actions";
+      if (can("entities:write")) {
+        var edit = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "ویرایش");
+        edit.type = "button";
+        edit.addEventListener("click", function () {
+          openContractTemplateEditor(template);
+        });
+        actions.appendChild(edit);
+        var remove = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "حذف");
+        remove.type = "button";
+        remove.addEventListener("click", async function () {
+          if (!window.confirm(TEXT.confirmContractTemplateDelete)) return;
+          remove.disabled = true;
+          var result = await api("/api/admin/contracts/templates/" + encodeURIComponent(template.id), { method: "DELETE" });
+          showStatus(result.ok ? "قالب قرارداد حذف شد." : errorMessage(result, "حذف انجام نشد."), !result.ok);
+          if (result.ok) renderContractsView();
+          else remove.disabled = false;
+        });
+        actions.appendChild(remove);
+      }
+      tr.appendChild(actions);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    card.appendChild(wrap);
+    return card;
+  }
+
+  function renderContractDraftsCard(drafts) {
+    var card = el("div", "vk-panel vk-admin__section");
+    card.appendChild(el("h2", "vk-admin__section-title", "پیش‌نویس‌های ذخیره‌شده"));
+    card.appendChild(
+      el("p", "vk-admin__hint", "پیش‌نویس‌های کاربران در صفحه‌ی قراردادساز؛ متن هر پیش‌نویس فقط در پنل مدیریت دیده می‌شود و بدون شناسه‌ی دسترسی در سایت در دسترس نیست.")
+    );
+    if (!drafts.length) {
+      card.appendChild(el("p", "vk-maraje__warn", "هنوز پیش‌نویسی ذخیره نشده است."));
+      return card;
+    }
+    var wrap = el("div", "vk-admin__tablewrap");
+    var table = el("table", "vk-admin__table");
+    var thead = doc.createElement("thead");
+    var headRow = doc.createElement("tr");
+    ["کد سند", "قالب", "بازبینی", "آخرین تغییر", "عملیات"].forEach(function (column) {
+      var th = doc.createElement("th");
+      th.textContent = column;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    var detail = el("div", "vk-admin__section");
+    detail.hidden = true;
+    var tbody = doc.createElement("tbody");
+    drafts.forEach(function (row) {
+      var tr = doc.createElement("tr");
+      var codeTd = doc.createElement("td");
+      codeTd.setAttribute("dir", "ltr");
+      codeTd.textContent = row.code;
+      tr.appendChild(codeTd);
+      tr.appendChild(contractCell(row.templateTitle || row.templateId));
+      var reviewTd = doc.createElement("td");
+      if (row.reviewStatus) reviewTd.appendChild(contractStatusBadge(row.reviewStatus));
+      else reviewTd.textContent = "—";
+      tr.appendChild(reviewTd);
+      tr.appendChild(contractCell(faDateTime(row.updatedAt)));
+      var actions = doc.createElement("td");
+      var viewBtn = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "نمایش متن");
+      viewBtn.type = "button";
+      viewBtn.addEventListener("click", async function () {
+        viewBtn.disabled = true;
+        var result = await api("/api/admin/contracts/drafts/" + encodeURIComponent(row.code));
+        viewBtn.disabled = false;
+        if (!result.ok) {
+          showStatus(errorMessage(result, "دریافت پیش‌نویس ممکن نشد."), true);
+          return;
+        }
+        var draft = (result.body && result.body.draft) || {};
+        clear(detail);
+        detail.hidden = false;
+        detail.appendChild(el("p", "vk-admin__edittitle", "پیش‌نویس " + draft.code + " — " + (draft.templateTitle || "")));
+        detail.appendChild(el("p", "vk-admin__hint", "آخرین به‌روزرسانی: " + faDateTime(draft.updatedAt)));
+        var textBox = el("div", "vk-panel");
+        textBox.style.whiteSpace = "pre-wrap";
+        textBox.style.lineHeight = "1.9";
+        textBox.style.fontSize = "0.9rem";
+        textBox.textContent = (draft.rendered && draft.rendered.text) || "";
+        detail.appendChild(textBox);
+        try {
+          detail.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+          /* بدون اسکرول هم کار می‌کند */
+        }
+      });
+      actions.appendChild(viewBtn);
+      tr.appendChild(actions);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    card.appendChild(wrap);
+    card.appendChild(detail);
+    return card;
+  }
+
+  function renderContractReviewsCard(reviews) {
+    var card = el("div", "vk-panel vk-admin__section");
+    card.appendChild(el("h2", "vk-admin__section-title", "سفارش‌های بازبینی تخصصی"));
+    card.appendChild(
+      el("p", "vk-admin__hint", "سفارش‌های بازبینی ثبت‌شده از صفحه‌ی قراردادساز؛ پرداخت زرین‌پال سمت سرور تأیید می‌شود و در صورت نیاز می‌توانید پرداخت را دستی تأیید یا سفارش را لغو کنید.")
+    );
+    if (!reviews.length) {
+      card.appendChild(el("p", "vk-maraje__warn", "هنوز سفارش بازبینی ثبت نشده است."));
+      return card;
+    }
+    var editable = can("entities:write");
+    var wrap = el("div", "vk-admin__tablewrap");
+    var table = el("table", "vk-admin__table");
+    var thead = doc.createElement("thead");
+    var headRow = doc.createElement("tr");
+    ["کد سفارش", "کد سند", "متقاضی", "مبلغ", "وضعیت", "تاریخ", "عملیات"].forEach(function (column) {
+      var th = doc.createElement("th");
+      th.textContent = column;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+    var tbody = doc.createElement("tbody");
+    reviews.forEach(function (row) {
+      var tr = doc.createElement("tr");
+      var codeTd = doc.createElement("td");
+      codeTd.setAttribute("dir", "ltr");
+      codeTd.textContent = row.code;
+      tr.appendChild(codeTd);
+      var draftTd = doc.createElement("td");
+      draftTd.setAttribute("dir", "ltr");
+      draftTd.textContent = row.draftCode || "—";
+      tr.appendChild(draftTd);
+      tr.appendChild(contractCell(row.buyerName + (row.buyerPhone ? " — " + row.buyerPhone : "")));
+      tr.appendChild(contractCell(moneyIRR(row.feeIRR)));
+      var statusTd = doc.createElement("td");
+      statusTd.appendChild(contractStatusBadge(row.status));
+      tr.appendChild(statusTd);
+      tr.appendChild(contractCell(faDateTime(row.createdAt)));
+      var actions = doc.createElement("td");
+      actions.className = "vk-admin__row-actions";
+      if (editable && row.status !== "paid" && row.status !== "canceled") {
+        var confirmBtn = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "تأیید پرداخت");
+        confirmBtn.type = "button";
+        confirmBtn.addEventListener("click", async function () {
+          if (!window.confirm(TEXT.confirmContractReviewConfirm)) return;
+          confirmBtn.disabled = true;
+          var result = await api("/api/admin/contracts/reviews/" + encodeURIComponent(row.code), {
+            method: "POST",
+            body: JSON.stringify({ action: "confirm" }),
+          });
+          showStatus(result.ok ? "پرداخت بازبینی تأیید شد." : errorMessage(result, "تأیید انجام نشد."), !result.ok);
+          renderContractsView();
+        });
+        actions.appendChild(confirmBtn);
+        var cancelBtn = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "لغو");
+        cancelBtn.type = "button";
+        cancelBtn.addEventListener("click", async function () {
+          if (!window.confirm(TEXT.confirmContractReviewCancel)) return;
+          cancelBtn.disabled = true;
+          var result = await api("/api/admin/contracts/reviews/" + encodeURIComponent(row.code), {
+            method: "POST",
+            body: JSON.stringify({ action: "cancel" }),
+          });
+          showStatus(result.ok ? "سفارش بازبینی لغو شد." : errorMessage(result, "لغو انجام نشد."), !result.ok);
+          renderContractsView();
+        });
+        actions.appendChild(cancelBtn);
+      }
+      tr.appendChild(actions);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    card.appendChild(wrap);
+    return card;
+  }
+
+  function openContractTemplateEditor(template) {
+    var editingId = template ? template.id : "";
+    state.editing = { type: "contract-template", id: editingId || null };
+    var form = openEditorShell(template ? "ویرایش قالب قرارداد" : "قالب قرارداد جدید");
+
+    var titleInput = makeInput("text", "contract-tpl-title", template ? template.title : "", "مثلاً قرارداد اجاره‌ی ملک مسکونی");
+    form.appendChild(formField("عنوان قالب", titleInput));
+
+    var idInput = makeInput("text", "contract-tpl-id", template ? template.id : "", "مثلاً lease-residential");
+    idInput.setAttribute("dir", "ltr");
+    if (template) idInput.disabled = true;
+    form.appendChild(
+      formField(
+        "شناسه‌ی قالب (لاتین)",
+        idInput,
+        template ? "شناسه پس از ساخت تغییر نمی‌کند." : "با حرف کوچک لاتین شروع شود و فقط حروف کوچک لاتین، عدد و خط تیره داشته باشد."
+      )
+    );
+
+    var descInput = makeTextarea("contract-tpl-desc", template ? template.description || "" : "", 2);
+    form.appendChild(formField("توضیح کوتاه (روی کارت قالب در سایت)", descInput));
+
+    var introInput = makeTextarea(
+      "contract-tpl-intro",
+      template ? template.intro || "" : "",
+      4,
+      "متن ابتدای قرارداد؛ می‌تواند از {{field_id}} استفاده کند."
+    );
+    form.appendChild(formField("مقدمه‌ی قرارداد", introInput));
+
+    var activeSelect = makeSelect(
+      "contract-tpl-active",
+      [
+        { value: "active", label: "فعال (در سایت نمایش داده شود)" },
+        { value: "inactive", label: "غیرفعال" },
+      ],
+      template && template.active === false ? "inactive" : "active"
+    );
+    form.appendChild(formField("وضعیت نمایش", activeSelect));
+
+    form.appendChild(el("p", "vk-admin__edittitle", "فیلدهای فرم"));
+    form.appendChild(
+      el(
+        "p",
+        "vk-admin__hint",
+        "فیلد «شروط اختصاصی» (با شناسه‌ی special_terms) همیشه در مرحله‌ی شروط اختصاصی قراردادساز هست؛ اگر خودتان فیلدی با همین شناسه بسازید همان استفاده می‌شود."
+      )
+    );
+    var fieldsBox = el("div", "vk-admin__fieldrows");
+    form.appendChild(fieldsBox);
+    var fieldRows = [];
+
+    function addFieldRow(field) {
+      field = field || {};
+      var row = el("div", "vk-panel");
+      var labelInput = makeInput("text", "", field.label || "", "عنوان فیلد، مثلاً نام موجر");
+      var idField = makeInput("text", "", field.id || "", "full_name");
+      idField.setAttribute("dir", "ltr");
+      var stepSelect = makeSelect("", CONTRACT_STEPS, field.step || "parties");
+      var typeSelect = makeSelect("", CONTRACT_FIELD_TYPES, field.type || "text");
+      var requiredSelect = makeSelect(
+        "",
+        [
+          { value: "no", label: "اختیاری" },
+          { value: "yes", label: "الزامی" },
+        ],
+        field.required ? "yes" : "no"
+      );
+      var optionsInput = makeInput("text", "", (field.options || []).join("، "), "فقط برای فیلد انتخابی: گزینه‌ها را با ویرگول جدا کنید");
+      var placeholderInput = makeInput("text", "", field.placeholder || "", "متن راهنمای داخل فیلد");
+      var hintInput = makeInput("text", "", field.hint || "", "توضیح کوتاه زیر فیلد");
+      row.appendChild(formField("عنوان فیلد", labelInput));
+      row.appendChild(formField("شناسه‌ی فیلد (لاتین، برای {{…}})", idField));
+      row.appendChild(formField("مرحله", stepSelect));
+      row.appendChild(formField("نوع", typeSelect));
+      row.appendChild(formField("الزام", requiredSelect));
+      row.appendChild(formField("گزینه‌ها", optionsInput));
+      row.appendChild(formField("متن راهنما", placeholderInput));
+      row.appendChild(formField("توضیح زیر فیلد", hintInput));
+      var entry = {
+        labelInput: labelInput,
+        idInput: idField,
+        stepSelect: stepSelect,
+        typeSelect: typeSelect,
+        requiredSelect: requiredSelect,
+        optionsInput: optionsInput,
+        placeholderInput: placeholderInput,
+        hintInput: hintInput,
+      };
+      var remove = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "حذف فیلد");
+      remove.type = "button";
+      remove.addEventListener("click", function () {
+        var index = fieldRows.indexOf(entry);
+        if (index !== -1) fieldRows.splice(index, 1);
+        fieldsBox.removeChild(row);
+      });
+      row.appendChild(remove);
+      fieldRows.push(entry);
+      fieldsBox.appendChild(row);
+    }
+
+    (template && Array.isArray(template.fields) ? template.fields : []).forEach(addFieldRow);
+    var addFieldBtn = el("button", "vk-btn vk-btn--ghost", "افزودن فیلد");
+    addFieldBtn.type = "button";
+    addFieldBtn.addEventListener("click", function () {
+      addFieldRow(null);
+    });
+    form.appendChild(addFieldBtn);
+
+    form.appendChild(el("p", "vk-admin__edittitle", "بندها و مواد قرارداد"));
+    form.appendChild(
+      el(
+        "p",
+        "vk-admin__hint",
+        "در متن بندها برای درج مقدار فیلدها از {{field_id}} استفاده کنید؛ مثلاً {{full_name}}. مقدار خالی با «………………» پر می‌شود و فیلد بله/خیر به «بله» یا «خیر» تبدیل می‌شود."
+      )
+    );
+    var clausesBox = el("div", "vk-admin__fieldrows");
+    form.appendChild(clausesBox);
+    var clauseRows = [];
+
+    function addClauseRow(clause) {
+      clause = clause || {};
+      var row = el("div", "vk-panel");
+      var titleInput = makeInput("text", "", clause.title || "", "عنوان بند، مثلاً ماده ۱ — طرفین قرارداد");
+      var cidInput = makeInput("text", "", clause.id || "", "clause_parties");
+      cidInput.setAttribute("dir", "ltr");
+      var textInput = makeTextarea("", clause.text || "", 5, "متن بند؛ مثلاً: این قرارداد بین {{full_name}} با کد ملی {{national_id}} منعقد می‌شود.");
+      row.appendChild(formField("عنوان بند", titleInput));
+      row.appendChild(formField("شناسه‌ی بند (لاتین)", cidInput));
+      row.appendChild(formField("متن بند", textInput));
+      var entry = { titleInput: titleInput, idInput: cidInput, textInput: textInput };
+      var remove = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "حذف بند");
+      remove.type = "button";
+      remove.addEventListener("click", function () {
+        var index = clauseRows.indexOf(entry);
+        if (index !== -1) clauseRows.splice(index, 1);
+        clausesBox.removeChild(row);
+      });
+      row.appendChild(remove);
+      clauseRows.push(entry);
+      clausesBox.appendChild(row);
+    }
+
+    (template && Array.isArray(template.clauses) ? template.clauses : []).forEach(addClauseRow);
+    var addClauseBtn = el("button", "vk-btn vk-btn--ghost", "افزودن بند");
+    addClauseBtn.type = "button";
+    addClauseBtn.addEventListener("click", function () {
+      addClauseRow(null);
+    });
+    form.appendChild(addClauseBtn);
+
+    state.saveHandler = async function () {
+      var fields = fieldRows
+        .map(function (row, index) {
+          var givenId = row.idInput.value.trim();
+          return {
+            givenId: givenId,
+            field: {
+              id: givenId || "field_" + (index + 1),
+              label: row.labelInput.value.trim(),
+              step: row.stepSelect.value,
+              type: row.typeSelect.value,
+              required: row.requiredSelect.value === "yes",
+              options: row.optionsInput.value
+                .split(/[،,\n]/)
+                .map(function (option) {
+                  return option.trim();
+                })
+                .filter(Boolean),
+              placeholder: row.placeholderInput.value.trim(),
+              hint: row.hintInput.value.trim(),
+            },
+          };
+        })
+        .filter(function (entry) {
+          return entry.givenId || entry.field.label;
+        })
+        .map(function (entry) {
+          return entry.field;
+        });
+      var clauses = clauseRows
+        .map(function (row) {
+          return {
+            id: row.idInput.value.trim(),
+            title: row.titleInput.value.trim(),
+            text: row.textInput.value,
+          };
+        })
+        .filter(function (clause) {
+          return clause.title || clause.text || clause.id;
+        });
+      var payload = {
+        id: editingId || idInput.value.trim(),
+        title: titleInput.value.trim(),
+        description: descInput.value.trim(),
+        intro: introInput.value,
+        active: activeSelect.value === "active",
+        fields: fields,
+        clauses: clauses,
+      };
+      var result = editingId
+        ? await api("/api/admin/contracts/templates/" + encodeURIComponent(editingId), {
+            method: "PUT",
+            body: JSON.stringify(payload),
+          })
+        : await api("/api/admin/contracts/templates", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+      if (!result.ok) {
+        var extra = "";
+        if (result.body && Array.isArray(result.body.errors) && result.body.errors.length) {
+          extra =
+            " " +
+            result.body.errors
+              .slice(0, 3)
+              .map(function (item) {
+                return item.message;
+              })
+              .join(" ");
+        }
+        showStatus(errorMessage(result, "ذخیره‌ی قالب انجام نشد.") + extra, true);
+        return;
+      }
+      closeEditor();
+      showStatus(editingId ? "قالب قرارداد به‌روزرسانی شد." : "قالب قرارداد ساخته شد.");
+      renderContractsView();
+    };
+  }
+
+  async function renderContractsView() {
+    var view = doc.getElementById("admin-view");
+    clear(view);
+    view.appendChild(el("p", "vk-contact__note", "در حال بارگذاری قراردادساز…"));
+    var results = await Promise.all([
+      api("/api/admin/contracts/config"),
+      api("/api/admin/contracts/templates"),
+      api("/api/admin/contracts/drafts"),
+      api("/api/admin/contracts/reviews"),
+    ]);
+    clear(view);
+    var failed = results.filter(function (result) {
+      return !result.ok;
+    });
+    if (failed.length) {
+      view.appendChild(el("p", "vk-maraje__warn", errorMessage(failed[0], "دریافت داده‌ی قراردادساز ممکن نشد.")));
+      return;
+    }
+    var config = (results[0].body && results[0].body.config) || {};
+    var templates = (results[1].body && results[1].body.items) || [];
+    var drafts = (results[2].body && results[2].body.items) || [];
+    var reviews = (results[3].body && results[3].body.items) || [];
+
+    view.appendChild(renderContractConfigCard(config, results[0].body));
+    view.appendChild(renderContractTemplatesCard(templates));
+    view.appendChild(renderContractDraftsCard(drafts));
+    view.appendChild(renderContractReviewsCard(reviews));
+  }
+
+  /* ---------- سفارش خدمات حقوقی ---------- */
+
+  var SERVICE_ORDER_STATUS = {
+    new: "ثبت‌شده — در انتظار بررسی دفتر",
+    quoted: "برآورد قیمت اعلام‌شده",
+    in_progress: "در حال انجام",
+    awaiting_documents: "در انتظار مدارک تکمیلی",
+    delivered: "نتیجه تحویل شد",
+    completed: "تکمیل‌شده",
+    cancelled: "لغوشده",
+  };
+
+  var SERVICE_ORDER_CURRENCY = { IRR: "ریال", IRT: "تومان" };
+
+  function serviceOrderBadgeClass(status) {
+    if (status === "delivered" || status === "completed") return "vk-shop-badge vk-shop-badge--paid";
+    if (status === "cancelled") return "vk-shop-badge vk-shop-badge--failed";
+    return "vk-shop-badge";
+  }
+
+  function serviceOrderEstimate(estimate) {
+    if (!estimate || !estimate.amount) return "پس از بررسی دفتر";
+    return faNum(estimate.amount) + " " + (SERVICE_ORDER_CURRENCY[estimate.currency] || "تومان");
+  }
+
+  function serviceOrderFileSize(bytes) {
+    if (bytes == null) return "—";
+    if (bytes < 1024) return faNum(bytes) + " بایت";
+    return faNum(Math.round(bytes / 1024)) + " کیلوبایت";
+  }
+
+  function serviceOrderFilePayload(file, done) {
+    if (!file) {
+      done("فایلی انتخاب نشده است.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      done("حجم هر فایل حداکثر ۱۰ مگابایت است.");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      done(null, { name: file.name, type: file.type || "", dataBase64: String(reader.result || "") });
+    };
+    reader.onerror = function () {
+      done("خواندن فایل ممکن نشد.");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function serviceOrderRequest(code, payload) {
+    return api("/api/admin/service-orders/" + encodeURIComponent(code), {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  function renderServiceOrdersView() {
+    var view = doc.getElementById("admin-view");
+    clear(view);
+    var toolbar = el("div", "vk-admin__toolbar");
+    var search = makeInput("search", "service-orders-search", state.serviceOrders.q, "جستجو در کد، نام، تلفن، خدمت یا موضوع…");
+    search.setAttribute("aria-label", "جستجوی سفارش خدمات");
+    var statusOptions = [{ value: "", label: "همه‌ی وضعیت‌ها" }];
+    Object.keys(SERVICE_ORDER_STATUS).forEach(function (key) {
+      statusOptions.push({ value: key, label: SERVICE_ORDER_STATUS[key] });
+    });
+    var statusSelect = makeSelect("service-orders-status", statusOptions, state.serviceOrders.status);
+    statusSelect.setAttribute("aria-label", "فیلتر وضعیت");
+    var refresh = el("button", "vk-btn vk-btn--ghost", "تازه‌سازی");
+    refresh.type = "button";
+    toolbar.appendChild(search);
+    toolbar.appendChild(statusSelect);
+    toolbar.appendChild(refresh);
+    view.appendChild(toolbar);
+    view.appendChild(
+      el(
+        "p",
+        "vk-contact__note",
+        "سفارش‌های خدمات ثبت‌شده در سایت؛ مدارک در فضای خصوصی سرور نگه داشته می‌شوند و دانلود فقط با لینک زمان‌دار و برای مالک سفارش یا دفتر ممکن است."
+      )
+    );
+    var tableBox = el("div", "vk-admin__tablebox");
+    view.appendChild(tableBox);
+
+    function paint() {
+      clear(tableBox);
+      var query = (search.value || "").trim().toLowerCase();
+      var statusFilter = statusSelect.value;
+      state.serviceOrders.q = query;
+      state.serviceOrders.status = statusFilter;
+      var rows = (state.serviceOrders.items || []).filter(function (row) {
+        if (statusFilter && row.status !== statusFilter) return false;
+        if (query && JSON.stringify(row).toLowerCase().indexOf(query) === -1) return false;
+        return true;
+      });
+      if (!rows.length) {
+        tableBox.appendChild(el("p", "vk-maraje__warn", "سفارشی با این شرایط ثبت نشده است."));
+        return;
+      }
+      var wrap = el("div", "vk-admin__tablewrap");
+      var table = el("table", "vk-admin__table");
+      var thead = doc.createElement("thead");
+      var headRow = doc.createElement("tr");
+      ["کد", "مشتری (مالک)", "خدمت", "وضعیت", "برآورد قیمت", "کارشناس", "مدارک", "تاریخ", "عملیات"].forEach(function (column) {
+        var th = doc.createElement("th");
+        th.textContent = column;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+      var tbody = doc.createElement("tbody");
+      rows.forEach(function (row) {
+        var tr = doc.createElement("tr");
+        function cell(text) {
+          var td = doc.createElement("td");
+          td.textContent = text == null || text === "" ? "—" : String(text);
+          return td;
+        }
+        tr.appendChild(cell(row.code));
+        tr.appendChild(cell((row.buyerName || "") + (row.buyerPhone ? " — " + row.buyerPhone : "")));
+        tr.appendChild(cell(row.serviceTitle));
+        var statusTd = doc.createElement("td");
+        statusTd.appendChild(el("span", serviceOrderBadgeClass(row.status), SERVICE_ORDER_STATUS[row.status] || row.statusLabel || row.status));
+        tr.appendChild(statusTd);
+        tr.appendChild(cell(row.estimate ? serviceOrderEstimate(row.estimate) : "—"));
+        tr.appendChild(cell(row.expertName || "—"));
+        tr.appendChild(cell(faNum(row.documentsCount || 0) + (row.resultCount ? " (نتیجه: " + faNum(row.resultCount) + ")" : "")));
+        tr.appendChild(cell(faDateTime(row.updatedAt || row.createdAt)));
+        var actions = doc.createElement("td");
+        var open = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "جزئیات و مدیریت");
+        open.type = "button";
+        open.addEventListener("click", function () {
+          openServiceOrder(row.code);
+        });
+        actions.appendChild(open);
+        tr.appendChild(actions);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      tableBox.appendChild(wrap);
+    }
+
+    async function load() {
+      clear(tableBox);
+      tableBox.appendChild(el("p", "vk-contact__note", "در حال بارگذاری…"));
+      var result = await api("/api/admin/service-orders");
+      if (!result.ok) {
+        clear(tableBox);
+        tableBox.appendChild(el("p", "vk-maraje__warn", errorMessage(result, "دریافت سفارش‌ها ممکن نشد.")));
+        return;
+      }
+      state.serviceOrders.items = (result.body && result.body.items) || [];
+      paint();
+    }
+
+    search.addEventListener("input", paint);
+    statusSelect.addEventListener("change", paint);
+    refresh.addEventListener("click", load);
+    load();
+  }
+
+  async function openServiceOrder(code) {
+    showStatus("در حال دریافت سفارش…");
+    var result = await api("/api/admin/service-orders/" + encodeURIComponent(code));
+    if (!result.ok) {
+      showStatus(errorMessage(result, "دریافت سفارش ممکن نشد."), true);
+      return;
+    }
+    showStatus("");
+    state.serviceOrders.code = code;
+    renderServiceOrderDetail(result.body.order || {});
+  }
+
+  function renderServiceOrderDetail(order) {
+    var view = doc.getElementById("admin-view");
+    clear(view);
+    var back = el("button", "vk-btn vk-btn--ghost", "بازگشت به فهرست سفارش‌ها");
+    back.type = "button";
+    back.addEventListener("click", renderServiceOrdersView);
+    view.appendChild(back);
+
+    var available = order.availableActions || {};
+
+    async function act(payload, successText) {
+      showStatus("در حال انجام…");
+      var result = await serviceOrderRequest(order.code, payload);
+      if (!result.ok) {
+        showStatus(errorMessage(result, "عملیات انجام نشد."), true);
+        return;
+      }
+      renderServiceOrderDetail(result.body.order || {});
+      showStatus(successText || "انجام شد.");
+    }
+
+    function panel(title) {
+      var card = el("section", "vk-panel vk-admin__section");
+      if (title) card.appendChild(el("h2", "vk-admin__section-title", title));
+      view.appendChild(card);
+      return card;
+    }
+
+    function metaRow(container, label, value) {
+      if (value == null || value === "") return;
+      var row = el("p", "vk-maraje__meta");
+      row.appendChild(el("strong", "", label + ": "));
+      row.appendChild(el("span", "", String(value)));
+      container.appendChild(row);
+    }
+
+    /* مشخصات سفارش و مالک آن */
+    var info = panel((order.service && order.service.title) || "سفارش خدمات");
+    var headLine = el("p", "vk-maraje__meta");
+    headLine.appendChild(el("strong", "", "کد: "));
+    headLine.appendChild(el("span", "", order.code));
+    headLine.appendChild(document.createTextNode(" — "));
+    headLine.appendChild(el("span", serviceOrderBadgeClass(order.status), SERVICE_ORDER_STATUS[order.status] || order.statusLabel || order.status));
+    info.appendChild(headLine);
+    metaRow(info, "مالک سفارش (مشتری)", order.buyer && order.buyer.name);
+    metaRow(info, "شماره تماس مالک", order.buyer && order.buyer.phone);
+    metaRow(info, "رایانامه", order.buyer && order.buyer.email);
+    metaRow(info, "موضوع", order.subject);
+    if (order.description) info.appendChild(el("p", "", order.description));
+    metaRow(info, "تاریخ ثبت", faDateTime(order.createdAt));
+    metaRow(info, "آخرین به‌روزرسانی", faDateTime(order.updatedAt));
+    metaRow(info, "تاریخ تحویل", faDateTime(order.deliveredAt));
+    metaRow(info, "تاریخ تکمیل", faDateTime(order.completedAt));
+    metaRow(info, "تاریخ لغو", faDateTime(order.cancelledAt));
+    metaRow(info, "دسته خدمت", order.service && order.service.category);
+
+    /* برآورد قیمت */
+    var quoteCard = panel("برآورد قیمت");
+    if (order.estimate) {
+      metaRow(quoteCard, "برآورد فعلی", serviceOrderEstimate(order.estimate));
+      if (order.estimate.note) metaRow(quoteCard, "یادداشت", order.estimate.note);
+      metaRow(quoteCard, "مبنا", order.estimate.source === "service_price" ? "قیمت اعلام‌شده‌ی خدمت" : "اعلام دفتر");
+      metaRow(quoteCard, "زمان اعلام", faDateTime(order.estimate.setAt));
+      metaRow(quoteCard, "اعلام‌کننده", order.estimate.setBy);
+    } else {
+      quoteCard.appendChild(el("p", "vk-contact__note", "هنوز برآورد قیمتی اعلام نشده است."));
+    }
+    if (available.quote) {
+      var quoteAmount = makeInput("number", "service-quote-amount", order.estimate ? order.estimate.amount : "", "مبلغ به عدد");
+      quoteAmount.min = "1";
+      var quoteCurrency = makeSelect(
+        "service-quote-currency",
+        [
+          { value: "IRT", label: "تومان (IRT)" },
+          { value: "IRR", label: "ریال (IRR)" },
+        ],
+        order.estimate ? order.estimate.currency : "IRT"
+      );
+      var quoteNote = makeInput("text", "service-quote-note", order.estimate ? order.estimate.note || "" : "", "یادداشت برآورد (اختیاری)");
+      quoteCard.appendChild(formField("مبلغ برآورد", quoteAmount, "مبلغ را به عدد صحیح وارد کنید؛ پس از اعلام، سفارش در وضعیت «برآورد قیمت» قرار می‌گیرد."));
+      quoteCard.appendChild(formField("واحد پول", quoteCurrency));
+      quoteCard.appendChild(formField("یادداشت برآورد", quoteNote));
+      var quoteBtn = el("button", "vk-btn vk-btn--gold", "اعلام برآورد قیمت");
+      quoteBtn.type = "button";
+      quoteBtn.addEventListener("click", function () {
+        var amount = Number(quoteAmount.value);
+        if (!Number.isInteger(amount) || amount <= 0) {
+          showStatus("مبلغ برآورد باید عدد صحیح مثبت باشد.", true);
+          return;
+        }
+        act({ action: "quote", amount: amount, currency: quoteCurrency.value, note: quoteNote.value.trim() }, "برآورد قیمت اعلام شد.");
+      });
+      quoteCard.appendChild(quoteBtn);
+    }
+
+    /* ارجاع به کارشناس */
+    var expertCard = panel("ارجاع به کارشناس");
+    if (order.expert) {
+      metaRow(expertCard, "کارشناس", order.expert.name);
+      metaRow(expertCard, "راه تماس", order.expert.contact);
+      metaRow(expertCard, "توضیح", order.expert.note);
+      metaRow(expertCard, "ارجاع‌دهنده", order.expert.assignedBy);
+      metaRow(expertCard, "زمان ارجاع", faDateTime(order.expert.assignedAt));
+    } else {
+      expertCard.appendChild(el("p", "vk-contact__note", "هنوز کارشناسی برای این سفارش تعیین نشده است."));
+    }
+    if (available.assign) {
+      var expertName = makeInput("text", "service-expert-name", order.expert ? order.expert.name || "" : "", "نام کارشناس");
+      var expertContact = makeInput("text", "service-expert-contact", order.expert ? order.expert.contact || "" : "", "راه تماس یا تخصص (اختیاری)");
+      var expertNote = makeInput("text", "service-expert-note", order.expert ? order.expert.note || "" : "", "توضیح قابل نمایش به مشتری (اختیاری)");
+      expertCard.appendChild(formField("نام کارشناس", expertName));
+      expertCard.appendChild(formField("راه تماس / تخصص", expertContact));
+      expertCard.appendChild(formField("توضیح", expertNote));
+      var assignBtn = el("button", "vk-btn vk-btn--gold", "ارجاع به کارشناس");
+      assignBtn.type = "button";
+      assignBtn.addEventListener("click", function () {
+        if (expertName.value.trim().length < 2) {
+          showStatus("نام کارشناس را بنویسید.", true);
+          return;
+        }
+        act(
+          {
+            action: "assign",
+            expertName: expertName.value.trim(),
+            expertContact: expertContact.value.trim(),
+            expertNote: expertNote.value.trim(),
+          },
+          "سفارش به کارشناس ارجاع شد."
+        );
+      });
+      expertCard.appendChild(assignBtn);
+    }
+
+    /* گردش وضعیت */
+    var statusCard = panel("گردش وضعیت");
+    var statusButtons = el("div", "vk-hero__actions");
+
+    if (available.start) {
+      var startBtn = el("button", "vk-btn vk-btn--gold", "شروع انجام");
+      startBtn.type = "button";
+      startBtn.addEventListener("click", function () {
+        act({ action: "start" }, "سفارش در حال انجام شد.");
+      });
+      statusButtons.appendChild(startBtn);
+    }
+    if (available.complete) {
+      var completeBtn = el("button", "vk-btn vk-btn--gold", "تأیید تکمیل سفارش");
+      completeBtn.type = "button";
+      completeBtn.addEventListener("click", function () {
+        act({ action: "complete" }, "سفارش تکمیل شد.");
+      });
+      statusButtons.appendChild(completeBtn);
+    }
+    if (available.cancel) {
+      var cancelBtn = el("button", "vk-btn vk-btn--ghost", "لغو سفارش");
+      cancelBtn.type = "button";
+      cancelBtn.addEventListener("click", function () {
+        if (!window.confirm("سفارش لغو شود؟ این عملیات در لاگ ثبت می‌شود.")) return;
+        act({ action: "cancel" }, "سفارش لغو شد.");
+      });
+      statusButtons.appendChild(cancelBtn);
+    }
+    if (statusButtons.firstChild) statusCard.appendChild(statusButtons);
+
+    if (available.requestDocuments) {
+      var requestNote = makeTextarea("service-request-note", "", 2, "مدارک یا اطلاعات تکمیلی مورد نیاز را بنویسید…");
+      statusCard.appendChild(formField("درخواست مدارک تکمیلی", requestNote, "این متن به‌عنوان پیام برای مشتری ثبت و وضعیت به «در انتظار مدارک تکمیلی» تغییر می‌کند."));
+      var requestBtn = el("button", "vk-btn vk-btn--ghost", "درخواست مدارک تکمیلی");
+      requestBtn.type = "button";
+      requestBtn.addEventListener("click", function () {
+        if (requestNote.value.trim().length < 3) {
+          showStatus("متن درخواست مدارک را بنویسید.", true);
+          return;
+        }
+        act({ action: "request_documents", note: requestNote.value.trim() }, "درخواست مدارک ثبت شد.");
+      });
+      statusCard.appendChild(requestBtn);
+    }
+
+    if (available.deliver || order.status === "in_progress" || order.status === "awaiting_documents") {
+      var deliverNote = makeInput("text", "service-deliver-note", "", "توضیح تحویل نتیجه (اختیاری)");
+      statusCard.appendChild(
+        formField(
+          "تحویل نتیجه",
+          deliverNote,
+          order.hasResultDocument
+            ? "فایل نتیجه بارگذاری شده است؛ با تحویل نتیجه، مشتری آن را همراه پیام می‌بیند."
+            : "ابتدا در بخش «بارگذاری فایل نتیجه» فایل را بارگذاری کنید."
+        )
+      );
+      var deliverBtn = el("button", "vk-btn vk-btn--gold", "تحویل نتیجه");
+      deliverBtn.type = "button";
+      deliverBtn.disabled = !available.deliver;
+      deliverBtn.addEventListener("click", function () {
+        act({ action: "deliver", note: deliverNote.value.trim() }, "نتیجه‌ی کار به مشتری تحویل شد.");
+      });
+      statusCard.appendChild(deliverBtn);
+    }
+
+    if (!statusButtons.firstChild && !available.requestDocuments && !available.deliver && order.status !== "in_progress" && order.status !== "awaiting_documents") {
+      statusCard.appendChild(el("p", "vk-contact__note", "این سفارش در وضعیت نهایی است و عملیات وضعیتی ندارد."));
+    }
+
+    /* بارگذاری فایل نتیجه */
+    if (available.uploadResult) {
+      var resultCard = panel("بارگذاری فایل نتیجه");
+      var resultInput = doc.createElement("input");
+      resultInput.type = "file";
+      resultInput.className = "vk-filter__input";
+      resultInput.id = "service-result-file";
+      resultInput.accept = ".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.xls,.xlsx,.txt";
+      resultCard.appendChild(formField("فایل نتیجه", resultInput, "حداکثر ۱۰ مگابایت؛ فایل در فضای خصوصی سرور نگه داشته می‌شود و مشتری آن را با لینک زمان‌دار دریافت می‌کند."));
+      var resultBtn = el("button", "vk-btn vk-btn--gold", "بارگذاری فایل نتیجه");
+      resultBtn.type = "button";
+      resultBtn.addEventListener("click", function () {
+        var file = resultInput.files && resultInput.files[0];
+        serviceOrderFilePayload(file, async function (error, payload) {
+          if (error) {
+            showStatus(error, true);
+            return;
+          }
+          resultBtn.disabled = true;
+          showStatus("در حال بارگذاری فایل نتیجه…");
+          var response = await api("/api/admin/service-orders/" + encodeURIComponent(order.code) + "/documents", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          resultBtn.disabled = false;
+          if (!response.ok) {
+            showStatus(errorMessage(response, "بارگذاری فایل نتیجه انجام نشد."), true);
+            return;
+          }
+          renderServiceOrderDetail(response.body.order || order);
+          showStatus("فایل نتیجه بارگذاری شد.");
+        });
+      });
+      resultCard.appendChild(resultBtn);
+    }
+
+    /* مدارک */
+    var docsCard = panel("مدارک سفارش");
+    var docs = order.documents || [];
+    if (!docs.length) {
+      docsCard.appendChild(el("p", "vk-contact__note", "هنوز مدرکی بارگذاری نشده است."));
+    } else {
+      var docsWrap = el("div", "vk-admin__tablewrap");
+      var docsTable = el("table", "vk-admin__table");
+      var docsHead = doc.createElement("thead");
+      var docsHeadRow = doc.createElement("tr");
+      ["فایل", "نوع", "بارگذارنده", "حجم", "زمان بارگذاری", "دانلود"].forEach(function (column) {
+        var th = doc.createElement("th");
+        th.textContent = column;
+        docsHeadRow.appendChild(th);
+      });
+      docsHead.appendChild(docsHeadRow);
+      docsTable.appendChild(docsHead);
+      var docsBody = doc.createElement("tbody");
+      docs.forEach(function (docRow) {
+        var tr = doc.createElement("tr");
+        var nameTd = doc.createElement("td");
+        nameTd.textContent = docRow.name || "—";
+        tr.appendChild(nameTd);
+        var kindTd = doc.createElement("td");
+        kindTd.textContent = docRow.kindLabel || docRow.kind || "—";
+        tr.appendChild(kindTd);
+        var byTd = doc.createElement("td");
+        byTd.textContent = (docRow.uploadedByLabel || "—") + (docRow.actor ? " — " + docRow.actor : "");
+        tr.appendChild(byTd);
+        var sizeTd = doc.createElement("td");
+        sizeTd.textContent = serviceOrderFileSize(docRow.size);
+        tr.appendChild(sizeTd);
+        var atTd = doc.createElement("td");
+        atTd.textContent = faDateTime(docRow.uploadedAt);
+        tr.appendChild(atTd);
+        var dlTd = doc.createElement("td");
+        if (docRow.downloadUrl) {
+          var link = el("a", "vk-btn vk-btn--ghost vk-admin__mini", "دانلود");
+          link.href = docRow.downloadUrl;
+          dlTd.appendChild(link);
+        }
+        tr.appendChild(dlTd);
+        docsBody.appendChild(tr);
+      });
+      docsTable.appendChild(docsBody);
+      docsWrap.appendChild(docsTable);
+      docsCard.appendChild(docsWrap);
+      docsCard.appendChild(el("p", "vk-shop-preview-none", "لینک‌های دانلود حدود ۱۵ دقیقه اعتبار دارند؛ با بازکردن دوباره‌ی همین سفارش لینک تازه بگیرید."));
+    }
+
+    /* پیام‌ها */
+    var messagesCard = panel("پیام‌ها با مشتری");
+    var messages = order.messages || [];
+    if (!messages.length) {
+      messagesCard.appendChild(el("p", "vk-contact__note", "هنوز پیامی ثبت نشده است."));
+    } else {
+      messages.forEach(function (message) {
+        var row = el("div", "vk-shop-order");
+        row.appendChild(
+          el("strong", "", (message.authorLabel || (message.author === "office" ? "دفتر" : "مشتری")) + (message.name ? " — " + message.name : ""))
+        );
+        row.appendChild(el("p", "vk-contact__note", faDateTime(message.at) + (message.actor ? " — " + message.actor : "")));
+        row.appendChild(el("p", "", message.text));
+        messagesCard.appendChild(row);
+      });
+    }
+    if (available.message) {
+      var messageInput = makeTextarea("service-admin-message", "", 3, "پاسخ خود را برای مشتری بنویسید…");
+      messagesCard.appendChild(formField("پیام تازه", messageInput));
+      var messageBtn = el("button", "vk-btn vk-btn--gold", "ارسال پیام");
+      messageBtn.type = "button";
+      messageBtn.addEventListener("click", function () {
+        var text = messageInput.value.trim();
+        if (!text) {
+          showStatus("متن پیام را بنویسید.", true);
+          return;
+        }
+        act({ action: "message", text: text }, "پیام ارسال شد.");
+      });
+      messagesCard.appendChild(messageBtn);
+    }
+
+    /* تاریخچه */
+    var historyCard = panel("تاریخچه‌ی سفارش");
+    var history = order.history || [];
+    if (!history.length) {
+      historyCard.appendChild(el("p", "vk-contact__note", "رویدادی ثبت نشده است."));
+    } else {
+      var list = el("ul", "vk-admin__audit");
+      history.slice().reverse().forEach(function (entry) {
+        var line = el("li", "vk-admin__audit-line");
+        line.textContent =
+          faDateTime(entry.at) +
+          " — " +
+          (entry.actor || entry.by || "—") +
+          " — " +
+          (entry.actionLabel || entry.action || "?") +
+          (entry.fromLabel || entry.toLabel ? " (" + (entry.fromLabel || "—") + " ← " + (entry.toLabel || "—") + ")" : "") +
+          (entry.note ? " — " + entry.note : "");
+        list.appendChild(line);
+      });
+      historyCard.appendChild(list);
+    }
   }
 
   /* ---------- مسیریابی نماها ---------- */
@@ -1844,6 +3199,11 @@
       renderPagesView();
       return;
     }
+    if (view === "contracts") {
+      toolbar.hidden = true;
+      renderContractsView();
+      return;
+    }
     if (view === "tasks") {
       toolbar.hidden = true;
       renderTasksView();
@@ -1872,6 +3232,11 @@
     if (view === "account") {
       toolbar.hidden = true;
       renderAccountView();
+      return;
+    }
+    if (view === "serviceOrders") {
+      toolbar.hidden = true;
+      renderServiceOrdersView();
       return;
     }
 

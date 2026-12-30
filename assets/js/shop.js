@@ -17,6 +17,7 @@
     navShop: "فروشگاه",
     navCart: "سبد خرید",
     navHistory: "سوابق خرید",
+    navServices: "سفارش خدمات",
     categoriesTitle: "دسته‌بندی‌های فروشگاه",
     productsTitle: "محصولات منتشرشده",
     emptyPublishedTitle: "هنوز محصولی منتشر نشده است",
@@ -218,6 +219,7 @@
       { href: "shop.html", label: TEXT.navShop },
       { href: "shop-cart.html", label: count ? TEXT.navCart + " (" + faNum(count) + ")" : TEXT.navCart },
       { href: "shop-history.html", label: TEXT.navHistory },
+      { href: "shop-services.html", label: TEXT.navServices },
     ];
     rows.forEach(function (row) {
       var link = el("a", "vk-chip", row.label);

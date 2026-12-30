@@ -64,6 +64,26 @@
 | GET | `/invoices` | `shop:read` | فاکتورها |
 | GET/POST/PUT/DELETE | `/<entity>[/:id]` | خواندن: `content:read` / نوشتن: `entities:write` | موجودیت‌های `categories, knowledge, templates, services, consultations, customers, organizations, library, courses, tools, discounts, roles` |
 
+### ۶.۱. سفارش خدمات حقوقی و مدارک خصوصی
+
+| متد | مسیر | دسترسی | کاربرد |
+| --- | --- | --- | --- |
+| GET | `/api/services/catalog` | عمومی | فهرست خدمات تأییدشده‌ی کاتالوگ با شرح، محدودیت‌ها و برآورد قیمت (در صورت تنظیم در `DATA_DIR/services/pricing.json`)؛ در غیر این صورت `pricingMode: "quote"` |
+| POST | `/api/services/orders` | عمومی | `{serviceId,name,phone,email?,subject,description}` → `{code,accessToken,order}`؛ سفارش با کد `SV-XXXXXX` در سرور ثبت می‌شود (با قیمت تنظیم‌شده وضعیت `quoted`، وگرنه `new`) |
+| POST | `/api/services/orders/:code/access` | عمومی | `{phone}` → توکن دسترسی امضاشده‌ی ۲۴ ساعته برای مالک سفارش (تطبیق شماره‌ی تماس) |
+| GET | `/api/services/orders/:code?token=...` | توکن مشتری | جزئیات سفارش، برآورد، کارشناس، مدارک با لینک دانلود ۱۵ دقیقه‌ای، پیام‌ها و روند |
+| POST | `/api/services/orders/:code/actions` | توکن مشتری | `{token,action}`؛ `accept_quote`، `confirm_delivery`، `cancel` (فقط پیش از شروع) |
+| POST | `/api/services/orders/:code/messages` | توکن مشتری | `{token,text}` پیام به دفتر |
+| POST | `/api/services/orders/:code/documents` | توکن مشتری | `{token,name,type,dataBase64}` بارگذاری مدرک (حداکثر ۱۰ مگابایت؛ PDF، تصویر، Word، Excel، متن) در فضای خصوصی |
+| GET | `/api/services/download?token=...` | لینک امضاشده | دانلود مدرک یا نتیجه با لینک ۱۵ دقیقه‌ای؛ توکن شامل کد سفارش و شناسه‌ی مدرک است |
+| POST | `/api/services/my` | عمومی | `{phone}` → فهرست سفارش‌های همان شماره (بدون محتوای مدارک) |
+| GET | `/api/admin/service-orders` | `shop:read` | فهرست سفارش‌ها همراه مالک (نام و شماره‌ی کامل)، خدمت، وضعیت، برآورد، کارشناس و شمارش مدارک |
+| GET | `/api/admin/service-orders/:code` | `shop:read` | جزئیات کامل سفارش، مدارک با لینک دانلود زمان‌دار، پیام‌ها، تاریخچه و اقدام‌های مجاز |
+| POST | `/api/admin/service-orders/:code` | `shop:write` | `{action}`؛ `quote` (`amount,currency,note`)، `assign` (`expertName,expertContact?,expertNote?`)، `start`، `request_documents` (`note`)، `deliver` (`note?` پس از بارگذاری نتیجه)، `complete`، `cancel` و `message` (`text`) |
+| POST | `/api/admin/service-orders/:code/documents` | `shop:write` | بارگذاری فایل نتیجه (`name,type,dataBase64`) در فضای خصوصی برای تحویل به مشتری |
+
+گردش وضعیت: `new` → `quoted` → `in_progress` → `awaiting_documents` → `delivered` → `completed`؛ لغو: `cancelled`. هر تغییر وضعیت در `history` سفارش و لاگ مدیریت ثبت می‌شود. مدارک بیرون از فهرست سرو استاتیک‌اند و دانلود فقط با توکن HMAC زمان‌دار و برای مالک سفارش یا دفتر ممکن است؛ مالکیت مشتری با تطبیق کد سفارش، شماره‌ی تماس و توکن دسترسی بررسی می‌شود.
+
 خطاهای رایج: `400 bad_request/validation_error`، `401 unauthorized`، `403 forbidden/csrf_failed`، `404 not_found`، `409` تعارض وضعیت/تکراری، `413 payload_too_large`، `429 login_locked`، `503` تنظیم‌نشده/اسکریپت ناموجود.
 
 ## ۷. API عمومی فروشگاه (`/api/shop`) و دستیار (`/api/ai`)

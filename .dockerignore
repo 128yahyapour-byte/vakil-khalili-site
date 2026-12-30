@@ -9,5 +9,6 @@ data/shop/secret.key
 data/shop/*.tmp
 data/shop/*.tmp-*
 data/shop/backups
+data/services
 tests
 docs

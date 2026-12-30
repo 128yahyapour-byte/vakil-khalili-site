@@ -61,6 +61,11 @@
             <label for="login-password">رمز عبور</label>
             <input class="vk-filter__input" id="login-password" name="password" type="password" autocomplete="current-password" required>
           </div>
+          <div class="vk-field vk-field--full" id="login-two-factor" hidden>
+            <label for="login-code">کد احراز دو مرحله‌ای</label>
+            <input class="vk-filter__input" id="login-code" name="code" type="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="کد ۶ رقمی یا کد بازیابی" aria-describedby="login-code-hint">
+            <p class="vk-field__help" id="login-code-hint">کد ۶ رقمی برنامه‌ی احراز دو مرحله‌ای، یا کد بازیابی را وارد کنید.</p>
+          </div>
           <div class="vk-hero__actions">
             <button class="vk-btn vk-btn--gold" type="submit" id="admin-login-btn">ورود به پنل</button>
           </div>

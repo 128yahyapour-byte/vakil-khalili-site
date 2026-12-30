@@ -32,6 +32,18 @@
 | `secret.key` | هگز تصادفی | کلید HMAC لینک‌های دانلود؛ هرگز سرو یا پشتیبان نمی‌شود |
 | `files/` | فایل‌های تحویل محصولات | بیرون از سرو عمومی؛ فقط با توکن امضاشده و زمان‌دار و برای سفارش پرداخت‌شده |
 
+## ۳.۱. فایل‌های سفارش خدمات (`DATA_DIR/services/`)
+
+| فایل | ساختار | کاربرد |
+| --- | --- | --- |
+| `orders.json` | `{ orders: { "SV-XXXXXX": { code, status, service, buyer:{name,phone,email}, subject, description, estimate, expert, documents[], messages[], history[], createdAt, updatedAt, deliveredAt?, completedAt?, cancelledAt? } } }` | سفارش‌های خدمات حقوقی؛ مجوز فایل ۶۰۰، نوشتن اتمیک؛ در `.gitignore` |
+| `files/<orderCode>/<docId><ext>` | فایل خام مدرک یا نتیجه | خارج از سرو استاتیک؛ نام فایل تصادفی ۱۶ نویسه‌ی هگز؛ سقف ۱۰ مگابایت و ۲۰ مدرک برای هر طرف؛ دانلود فقط با توکن HMAC امضاشده‌ی ۱۵ دقیقه‌ای |
+| `pricing.json` | `{ items: { [serviceId]: { amount, currency: "IRR"|"IRT", note? } } }` | تنظیم قیمت هر خدمت توسط دفتر؛ اگر نبود، برآورد با اعلام دفتر (`quote`) انجام می‌شود؛ هیچ قیمتی از پیش ساخته نمی‌شود |
+
+- دسترسی مشتری به سفارش با کد سفارش + شماره‌ی تماس تأیید و توکن امضاشده‌ی ۲۴ ساعته صادر می‌شود؛ توکن دانلود مدرک جدا و ۱۵ دقیقه‌ای است و به کد سفارش و شناسه‌ی مدرک گره می‌خورد.
+- مدارک فقط از طریق `/api/services/download` و پس از بررسی امضا، انقضا و تعلق به سفارش ارسال می‌شوند؛ سرو استاتیک فقط ریشه، `assets/`، `ghanoon/`، `ghavanin/` و `tools/daily-posts/posts/` را می‌دهد.
+- گردش وضعیت: `new` → `quoted` → `in_progress` → `awaiting_documents` → `delivered` → `completed`؛ لغو `cancelled`. ارجاع به کارشناس نام کارشناس و راه تماس/توضیح را نگه می‌دارد.
+
 ## ۴. داده‌ی محتوا (`CONTENT_ROOT/`)
 
 | مسیر | ساختار | یادداشت |
