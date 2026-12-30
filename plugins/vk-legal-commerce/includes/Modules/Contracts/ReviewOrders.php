@@ -13,6 +13,7 @@
 namespace VKLegalCommerce\Modules\Contracts;
 
 use VKLegalCommerce\Core\AuditLog;
+use VKLegalCommerce\Core\PaymentRules;
 use VKLegalCommerce\Core\Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -186,6 +187,11 @@ class ReviewOrders {
 
 		$order = wc_get_order( $order_id );
 		if ( ! $order ) {
+			return;
+		}
+
+		// Failed, cancelled, on-hold or pending orders never confirm payment.
+		if ( method_exists( $order, 'get_status' ) && ! PaymentRules::confirms( (string) $order->get_status() ) ) {
 			return;
 		}
 

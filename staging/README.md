@@ -44,8 +44,10 @@ sh scripts/show-2fa.sh
 ## بررسی‌ها و خرید آزمایشی
 
 ```sh
-sh scripts/verify.sh        # PHP/MySQL، قالب و افزونه‌ها، HPOS، SSL، 2FA، بکاپ و محصول آزمایشی
-sh scripts/e2e-purchase.sh  # خرید کامل: سبد، تسویه، درگاه تست و تأیید سفارش در HPOS
+sh scripts/verify.sh          # PHP/MySQL، قالب و افزونه‌ها، HPOS، SSL، 2FA، بکاپ و محصول آزمایشی
+sh scripts/security-check.sh  # دسترسی REST، لینک امضاشده و محدودیت ورود
+sh scripts/e2e-purchase.sh    # خرید کامل: سبد، تسویه، درگاه تست و تأیید سفارش در HPOS
+sh scripts/restore-test.sh    # بازیابی واقعی آخرین بکاپ در پایگاه‌داده‌ی موقت و پوشه‌ی موقت
 ```
 
 `e2e-purchase.sh` یک سفارش واقعی مهمان می‌سازد، آن را به صفحه‌ی درگاه آزمایشی می‌برد، دکمه‌ی «پرداخت موفق» را می‌زند و سپس سفارش را از نظر روش پرداخت، شناسه‌ی تراکنش `TEST-…`، وضعیت پرداخت‌شده و ثبت‌شدن در جدول `wc_orders` بررسی می‌کند.

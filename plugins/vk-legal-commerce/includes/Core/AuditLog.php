@@ -36,7 +36,7 @@ class AuditLog {
 
 		$meta = null;
 		if ( isset( $args['meta'] ) && is_array( $args['meta'] ) ) {
-			$meta = wp_json_encode( $args['meta'] );
+			$meta = wp_json_encode( self::redact_meta( $args['meta'] ) );
 		}
 
 		$ip = '';
@@ -57,6 +57,60 @@ class AuditLog {
 			),
 			array( '%d', '%s', '%s', '%d', '%s', '%s', '%s' )
 		);
+	}
+
+	/**
+	 * Redact secrets and truncate long values before storing audit metadata.
+	 *
+	 * Pure and framework-free so it can be unit-tested in CI. Keys that look
+	 * like passwords, tokens, keys, nonces, salts or signatures are replaced
+	 * with "[redacted]"; strings are truncated to 300 characters and nested
+	 * arrays are walked to a bounded depth.
+	 *
+	 * @param array<string|int, mixed> $meta  Raw metadata.
+	 * @param int                      $depth Current nesting depth.
+	 * @return array<string|int, mixed>
+	 */
+	public static function redact_meta( array $meta, int $depth = 0 ): array {
+		$secret_pattern = '/(password|passwd|secret|token|nonce|salt|signature|cookie|authorization|otp|2fa|(^|_)key($|_))/i';
+		$out            = array();
+		$kept           = 0;
+
+		foreach ( $meta as $key => $value ) {
+			if ( $kept >= 50 ) {
+				$out['_truncated'] = true;
+				break;
+			}
+			$kept++;
+
+			if ( is_string( $key ) && preg_match( $secret_pattern, $key ) ) {
+				$out[ $key ] = '[redacted]';
+				continue;
+			}
+
+			if ( is_array( $value ) ) {
+				$out[ $key ] = $depth >= 4 ? '[truncated]' : self::redact_meta( $value, $depth + 1 );
+				continue;
+			}
+
+			if ( is_object( $value ) ) {
+				$out[ $key ] = '[object]';
+				continue;
+			}
+
+			if ( is_string( $value ) ) {
+				$value = trim( $value );
+				if ( strlen( $value ) > 300 ) {
+					$value = function_exists( 'mb_substr' ) ? mb_substr( $value, 0, 300 ) . '…' : substr( $value, 0, 300 ) . '…';
+				}
+				$out[ $key ] = $value;
+				continue;
+			}
+
+			$out[ $key ] = $value;
+		}
+
+		return $out;
 	}
 
 	/**

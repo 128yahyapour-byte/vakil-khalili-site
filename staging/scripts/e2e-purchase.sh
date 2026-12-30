@@ -104,3 +104,60 @@ pass "پرداخت آزمایشی انجام شد و به صفحه‌ی سفار
 docker compose run --rm -T -e VK_TEST_ORDER_ID="$order_id" cli eval-file /scripts/verify-order.php || fail "تأیید سفارش ناموفق بود."
 
 echo "خرید آزمایشی کامل با درگاه تست موفق بود (سفارش #$order_id)."
+
+# 7) پرداخت ناموفق: انصراف کاربر در درگاه آزمایشی
+echo "-- بررسی پرداخت ناموفق --"
+JAR="$TMP/fail-cookies.txt"
+
+fail_cart_status=$(jar_curl -L -o "$TMP/fail-cart.html" -w '%{http_code}' "$STAGING_URL/?add-to-cart=$product_id&quantity=1")
+[ "$fail_cart_status" = "200" ] || fail "افزودن به سبد خرید برای پرداخت ناموفق ناموفق بود (HTTP $fail_cart_status)."
+fail_checkout_status=$(jar_curl -L -o "$TMP/fail-checkout.html" -w '%{http_code}' "$checkout_url")
+[ "$fail_checkout_status" = "200" ] || fail "صفحه‌ی تسویه‌ی دوم باز نشد (HTTP $fail_checkout_status)."
+fail_nonce=$(grep -o '<input[^>]*name="woocommerce-process-checkout-nonce"[^>]*>' "$TMP/fail-checkout.html" | head -n1 | grep -o 'value="[^"]*"' | cut -d'"' -f2)
+[ -n "$fail_nonce" ] || fail "توکن صفحه‌ی تسویه‌ی دوم پیدا نشد."
+
+fail_response=$(jar_curl -X POST "$STAGING_URL/?wc-ajax=checkout" \
+	--data-urlencode "billing_first_name=آزمایشی" \
+	--data-urlencode "billing_last_name=خریدار" \
+	--data-urlencode "billing_country=US" \
+	--data-urlencode "billing_address_1=2 Test Street" \
+	--data-urlencode "billing_city=Testville" \
+	--data-urlencode "billing_state=CA" \
+	--data-urlencode "billing_postcode=90001" \
+	--data-urlencode "billing_phone=5550002222" \
+	--data-urlencode "billing_email=buyer2@example.com" \
+	--data-urlencode "payment_method=vk_test_gateway" \
+	--data-urlencode "woocommerce-process-checkout-nonce=$fail_nonce")
+case "$fail_response" in
+	*'"result":"success"'*) ;;
+	*)
+		printf '%s\n' "$fail_response" >&2
+		fail "تسویه‌ی سفارش برای پرداخت ناموفق ناموفق بود."
+		;;
+esac
+
+fail_redirect=$(printf '%s' "$fail_response" | sed 's#\\/#/#g' | grep -o '"redirect":"[^"]*"' | head -n1 | cut -d'"' -f4)
+fail_order_id=$(printf '%s' "$fail_redirect" | sed -n 's/.*[?&]order=\([0-9][0-9]*\).*/\1/p')
+[ -n "$fail_order_id" ] || fail "شناسه‌ی سفارش دوم خوانده نشد."
+
+fail_bank_status=$(jar_curl -L -o "$TMP/fail-bank.html" -w '%{http_code}' "$fail_redirect")
+[ "$fail_bank_status" = "200" ] || fail "صفحه‌ی درگاه برای پرداخت ناموفق باز نشد (HTTP $fail_bank_status)."
+fail_order_field=$(grep -o 'name="order" value="[^"]*"' "$TMP/fail-bank.html" | head -n1 | cut -d'"' -f4)
+fail_key_field=$(grep -o 'name="key" value="[^"]*"' "$TMP/fail-bank.html" | head -n1 | cut -d'"' -f4)
+fail_cancel_sig=$(grep -o 'name="sig" value="[^"]*"' "$TMP/fail-bank.html" | sed -n '2p' | cut -d'"' -f4)
+[ -n "$fail_order_field" ] && [ -n "$fail_key_field" ] && [ -n "$fail_cancel_sig" ] || fail "فیلدهای فرم انصراف درگاه پیدا نشد."
+
+fail_result=$(jar_curl -L -o "$TMP/fail-return.html" -w '%{http_code}' "$STAGING_URL/" \
+	--data-urlencode "vk_test_gateway=bank" \
+	--data-urlencode "order=$fail_order_field" \
+	--data-urlencode "key=$fail_key_field" \
+	--data-urlencode "action=cancel" \
+	--data-urlencode "sig=$fail_cancel_sig")
+fail_code=${fail_result%% *}
+[ "$fail_code" = "200" ] || fail "بازگشت از درگاه در حالت انصراف ناموفق بود (HTTP $fail_code)."
+
+fail_status=$(wpcli eval '$o = wc_get_order('"$fail_order_id"'); echo $o ? $o->get_status() : "missing";' | tr -d '\r\n')
+[ "$fail_status" = "cancelled" ] || fail "سفارش پرداخت‌نشده باید لغو شده باشد (وضعیت: $fail_status)."
+fail_paid=$(wpcli eval '$o = wc_get_order('"$fail_order_id"'); echo ( $o && $o->is_paid() ) ? "yes" : "no";' | tr -d '\r\n')
+[ "$fail_paid" = "no" ] || fail "سفارش لغوشده نباید پرداخت‌شده علامت بخورد."
+pass "پرداخت ناموفق (انصراف) سفارش را لغو کرد و پرداخت‌شده نشد"

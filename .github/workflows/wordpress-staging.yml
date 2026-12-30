@@ -43,8 +43,16 @@ jobs:
         run: sh scripts/verify.sh
         working-directory: staging
 
+      - name: بررسی‌های امنیتی (دسترسی REST، لینک امضاشده و محدودیت ورود)
+        run: sh scripts/security-check.sh
+        working-directory: staging
+
       - name: خرید آزمایشی کامل با درگاه تست
         run: sh scripts/e2e-purchase.sh
+        working-directory: staging
+
+      - name: تست بازیابی بکاپ
+        run: sh scripts/restore-test.sh
         working-directory: staging
 
       - name: اطمینان از دست‌نخورده‌ماندن سایت استاتیک
