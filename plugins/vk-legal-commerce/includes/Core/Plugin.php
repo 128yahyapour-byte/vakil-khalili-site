@@ -103,15 +103,23 @@ final class Plugin {
 	 * @return ModuleInterface[]
 	 */
 	private function default_modules(): array {
-		return array(
+		$modules = array(
 			new CoreModule(),
 			new RepositoryModule(),
 			new ContractsModule(),
 			new SecurityModule(),
 			new PortalModule(),
-			new ServicesModule(),
-			new ConsultationsModule(),
 		);
+
+		if ( class_exists( ServicesModule::class ) ) {
+			$modules[] = new ServicesModule();
+		}
+
+		if ( class_exists( ConsultationsModule::class ) ) {
+			$modules[] = new ConsultationsModule();
+		}
+
+		return $modules;
 	}
 
 	/**

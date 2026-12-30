@@ -66,7 +66,7 @@ pass "محصول آزمایشی منتشر شده است"
 
 # 8) Test gateway registered and enabled
 wpcli eval '$g = WC()->payment_gateways()->payment_gateways(); exit( isset( $g["vk_test_gateway"] ) ? 0 : 1 );' || fail "درگاه آزمایشی در ووکامرس ثبت نشده است."
-wpcli option get woocommerce_vk_test_gateway_settings --format=json | grep -q '"enabled":"yes"' || fail "درگاه آزمایشی فعال نیست."
+wpcli eval '$s = (array) get_option( "woocommerce_vk_test_gateway_settings", array() ); exit( ( $s["enabled"] ?? "" ) === "yes" ? 0 : 1 );' || fail "درگاه آزمایشی فعال نیست."
 pass "درگاه پرداخت آزمایشی ثبت و فعال است"
 
 # 9) Automatic backups
