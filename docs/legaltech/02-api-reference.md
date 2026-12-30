@@ -1,109 +1,73 @@
-# مرجع API افزونه‌ی VK Legal Commerce
+# مرجع API سامانه‌ی اختصاصی (Node.js)
 
-نسخه‌ی سند: ۱.۰ — هم‌راستا با نسخه‌ی افزونه و شاخه‌ی `feature/legaltech-foundation`.
+نسخه: ۲.۰ — جایگزین API افزونه‌ی وردپرس. قالب پاسخ‌ها JSON است؛ خطاها شکل `{ error, message }` (و در اعتبارسنجی `errors`) دارند. همه‌ی پاسخ‌های API با `Cache-Control: no-store` و هدرهای امنیتی برگردانده می‌شوند.
 
-## ۱. نشانی پایه و احراز هویت
+## ۱. احراز هویت
 
-- پایه‌ی REST: `/wp-json/vk/v1` (در نصب با پیوندهای ساده: `/?rest_route=/vk/v1/...`).
-- احراز هویت مرورگر: کوکی ورود وردپرس + هدر `X-WP-Nonce` که در صفحه‌های پنل از `wp_create_nonce( 'wp_rest' )` تزریق می‌شود.
-- سطوح دسترسی:
-  - **عمومی**: بدون ورود (`permission_callback => __return_true`).
-  - **کاربر واردشده**: `is_user_logged_in()`؛ سپس مالکیت یا نقش بررسی می‌شود.
-  - **کارمند/پشتیبان**: قابلیت `vk_manage_service_requests`، `vk_review_documents` یا `vk_approve_legal_content` بسته به مسیر.
-- خطاها با `WP_Error` و قالب `{ code, message, data: { status } }` برمی‌گردند؛ ۴۰۱ برای کاربر واردنشده، ۴۰۳ برای نبود مالکیت/قابلیت، ۴۰۴ برای پیدا نشدن منبع، ۴۰۹ برای وضعیت نامناسب (مثلاً پرداخت‌نشده) و ۴۲۹ برای قفل موقت ورود.
+- **نشست مرورگر پنل:** کوکی `vk_admin_session` (امضای HMAC-SHA256، `HttpOnly`، `SameSite=Strict`، `Secure` در HTTPS، اعتبار پیش‌فرض ۸ ساعت). محتوای امضاشده: نام کاربری، نقش، توکن CSRF، انقضا و نسخه‌ی رمز عبور. با تغییر رمز، نشست‌های قبلی باطل می‌شوند.
+- **CSRF:** همه‌ی درخواست‌های غیر GET/HEAD با نشست کوکی باید هدر `X-CSRF-Token` برابر توکن نشست داشته باشند؛ در غیر این صورت `403 csrf_failed`.
+- **توکن API اسکریپتی:** در صورت تنظیم `ADMIN_TOKEN`، هدر `X-Admin-Token` یک نشست مدیر با `via: "token"` می‌سازد و CSRF لازم ندارد (برای اسکریپت‌های خودکار؛ با احتیاط استفاده شود).
+- **نقش‌ها و مجوزها:** `admin` (همه)، `editor` (محتوا، ابزارها، مشاهده‌ی فروشگاه/گزارش)، `support` (فقط مشاهده‌ی محتوا/فروشگاه/گزارش).
+- **محدودیت ورود:** ۵ تلاش ناموفق در پنجره‌ی ۱۵ دقیقه → قفل ۱۵ دقیقه؛ پاسخ `429` با `retryAfter`.
 
-## ۲. هسته و مخزن دانش
+## ۲. مسیرهای ورود و نشست (`/api/admin`)
 
 | متد | مسیر | دسترسی | کاربرد |
 | --- | --- | --- | --- |
-| GET | `/health` | عمومی | وضعیت سالم افزونه، نسخه‌ی پایگاه‌داده و فعال‌بودن ووکامرس (بدون افشای اطلاعات داخلی) |
-| GET | `/me` | واردشده | شناسه، نام نمایشی، نقش‌ها و قابلیت دسترسی به پنل |
-| GET | `/catalog` | عمومی | فهرست صفحه‌بندی‌شده‌ی آیتم‌های منتشرشده‌ی مخزن دانش با فیلترهای `search`، `product_type`، `category` |
+| POST | `/auth/login` | عمومی | `{username,password}` → `{ok,user,csrfToken,expiresAt}` + Set-Cookie. خطاها: ۴۰۰، ۴۰۱، ۴۲۹، ۵۰۳ (حساب مدیر تنظیم نشده) |
+| POST | `/auth/logout` | عمومی | پاک‌کردن کوکی نشست (`Max-Age=0`) |
+| GET | `/session` | نشست | `{ok,user:{username,role,roleLabel},csrfToken,via,configured}` یا ۴۰۱ |
+| POST | `/auth/password` | نشست کوکی + CSRF | `{currentPassword,newPassword}` → Set-Cookie تازه + `csrfToken`؛ نشست‌های قبلی باطل می‌شوند |
 
-## ۳. سفارش خدمات حقوقی (`Modules/Services`)
+## ۳. داشبورد، کاربران، گزارش، لاگ
 
-| متد | مسیر | دسترسی | کاربرد |
+| متد | مسیر | مجوز | کاربرد |
 | --- | --- | --- | --- |
-| GET | `/services` | عمومی | کاتالوگ خدمات (ثابت/برآوردی) |
-| GET/POST | `/service-requests` | واردشده | فهرست سفارش‌های خود یا ثبت سفارش تازه |
-| GET | `/service-requests/{id}` | مالک/کارمند/عضو سازمان | جزئیات سفارش با کنترل مالکیت `Core/Ownership` و `Services/Access` |
-| GET/POST | `/service-requests/{id}/messages` | مالک/کارمند | مکاتبه‌ی سفارش |
-| GET/POST | `/service-requests/{id}/documents` | مالک/کارشناس | فهرست یا بارگذاری مدرک در فضای خصوصی |
-| GET | `/service-requests/{id}/documents/{file}/link` | مالک/کارمند مجاز | صدور لینک امضاشده‌ی زمان‌دار (۱۰ دقیقه) برای همان کاربر |
-| POST | `/service-requests/{id}/payment/checkout` | مالک | ایجاد/ادامه‌ی سفارش ووکامرس برای پرداخت |
-| POST | `/service-requests/{id}/payment/confirm` | کارمند `vk_manage_service_requests` | تأیید دستی پرداخت آفلاین با کد پیگیری |
-| POST | `/service-requests/{id}/assign` | کارمند | ارجاع به کارشناس دارای `vk_review_documents` |
-| POST | `/service-requests/{id}/estimate` | کارمند | ثبت برآورد مبلغ و بردن وضعیت به «در انتظار پرداخت» |
-| POST | `/service-requests/{id}/request-info` | کارمند/کارشناس | درخواست اطلاعات تکمیلی |
-| POST | `/service-requests/{id}/deliver` | کارمند/کارشناس | تحویل نتیجه با پیوست |
-| POST | `/service-requests/{id}/approve` | مالک | تأیید تحویل و صدور فاکتور |
-| GET | `/service-requests/{id}/invoice` | مالک/کارمند | فاکتور سفارش |
+| GET | `/overview` | `report:read` | آمار موجودیت‌ها، محصولات/فروش، محتوای سایت و `system` (نوشتنی‌بودن داده، احراز هویت، AI) |
+| GET | `/report` | `report:read` | خلاصه‌ی داشبورد + فروش به تفکیک ماه |
+| GET | `/audit` | `audit:read` | ۲۰۰ رویداد اخیر لاگ (مقادیر حساس پوشانده شده) |
+| GET | `/users` | `users` | فهرست کاربران (بدون هش رمز) |
+| POST | `/users` | `users` | `{username,password,role}` ساخت کاربر |
+| PUT | `/users/:username` | `users` | تغییر `role` و/یا `password`؛ محافظت از آخرین مدیر |
+| DELETE | `/users/:username` | `users` | حذف کاربر؛ نمی‌توان خود یا آخرین مدیر را حذف کرد |
 
-دانلود فایل خصوصی خارج از REST و با لینک امضاشده انجام می‌شود:
-`GET /?vkdl={file_id}&u={user_id}&expires={unix}&sig={hmac}` — امضا با `SignedUrl` (HMAC-SHA256 روی پارامترهای مرتب) و راز مشتق از `wp_salt('auth')`؛ لینک منقضی، دست‌کاری‌شده یا صادرشده برای کاربر دیگر با وضعیت ۴۰۳ رد می‌شود.
+## ۴. مدیریت محتوا (`/api/admin/content`)
 
-## ۴. قراردادساز (`Modules/Contracts`)
-
-| متد | مسیر | دسترسی | کاربرد |
+| متد | مسیر | مجوز | کاربرد |
 | --- | --- | --- | --- |
-| GET | `/contracts/templates` | عمومی | قالب‌های منتشرشده |
-| GET | `/contracts/templates/{id}` | عمومی | تعریف یک قالب |
-| GET/POST | `/contracts/drafts` | واردشده | پیش‌نویس‌های من / ساخت پیش‌نویس با کد یکتا |
-| GET/POST | `/contracts/drafts/{id}` | مالک/کارمند (خواندن)، مالک (ویرایش) | دریافت یا ذخیره‌ی مقادیر و نسخه‌سازی |
-| GET | `/contracts/drafts/{id}/versions/{v}` | مالک/کارمند | مشاهده‌ی نسخه‌ی تاریخی |
-| POST | `/contracts/drafts/{id}/restore` | مالک | بازگشت به نسخه‌ی قبلی |
-| POST | `/contracts/drafts/{id}/review` | مالک | سفارش بازبینی تخصصی با پرداخت ووکامرس |
-| POST | `/contracts/drafts/{id}/review/confirm` | کارمند | تأیید دستی پرداخت بازبینی |
-| POST | `/contracts/drafts/{id}/assist` | واردشده | پیشنهاد متن از فیلتر `vk_legal_commerce_contract_assist` (فقط پیشنهاد، بدون تغییر خودکار) |
+| GET | `/posts?q=&category=&law=&page=&limit=` | `content:read` | فهرست صفحه‌بندی‌شده‌ی ماده‌های JSON (limit ≤ ۱۰۰، پیش‌فرض ۲۵) + `total,pages,laws` |
+| POST | `/posts` | `content:write` | ایجاد ماده‌ی تازه با اعتبارسنجی کامل؛ `201` یا `409` برای نشانی تکراری |
+| GET | `/posts/:slug` | `content:read` | JSON کامل ماده + `hasPage,pageModifiedAt` |
+| PUT | `/posts/:slug` | `content:write` | ویرایش ماده با merge روی فیلدهای موجود؛ فیلدهای اجباری و محدودیت طول/تعداد اعتبارسنجی می‌شوند |
+| GET | `/pages?q=` | `content:read` | فهرست صفحه‌های `.html` ریشه: عنوان، توضیح متا، canonical، noindex، editable + آمار کمبودها |
+| PUT | `/pages/:name` | `content:write` | ویرایش `title` و `description` صفحه‌ی ریشه (به‌جز `admin.html`)؛ escape امن HTML |
+| GET | `/tasks` | `content:read` | فهرست ابزارهای مجاز + آخرین اجرا |
+| POST | `/tasks/:id/run` | `content:tasks` | اجرای ابزار مجاز؛ برای `rebuild-pages` بدنه‌ی `{slug}` اختیاری است. پاسخ: `{ok,task,code,stdout,stderr,durationMs,timedOut,truncated}` |
 
-## ۵. رزرو مشاوره‌ی آنلاین (`Modules/Consultations`)
+ابزارهای مجاز: `rebuild-pages`، `build-laws`، `build-repository`، `search-index`، `check-site`. هر ابزار فقط فایل اسکریپت ثابت خود را با `node` اجرا می‌کند؛ آرگومان تنها slug با الگوی `^[a-z0-9][a-z0-9-]{1,99}$` است.
 
-| متد | مسیر | دسترسی | کاربرد |
+## ۵. پشتیبان‌گیری
+
+| متد | مسیر | مجوز | کاربرد |
 | --- | --- | --- | --- |
-| GET | `/consultations/types` | عمومی | حوزه‌ها، انواع جلسه، مدت و هزینه |
-| GET | `/consultations/availability` | عمومی | زمان‌های آزاد با تقویم شمسی و تعطیلات |
-| GET/POST | `/consultations` | واردشده | تاریخچه / رزرو نوبت |
-| GET | `/consultations/{id}` | مالک/کارمند | جزئیات نوبت |
-| POST | `/consultations/{id}/payment/checkout` | مالک | ایجاد پرداخت ووکامرس |
-| POST | `/consultations/{id}/payment/confirm` | کارمند | تأیید دستی پرداخت |
-| POST | `/consultations/{id}/cancel` | مالک (پیش از شروع)/کارمند | لغو نوبت |
-| POST | `/consultations/{id}/result` | کارمند | ثبت نتیجه‌ی جلسه |
+| GET | `/backup` | `backup` | بسته‌ی JSON با `format:"vk-backup"`، `version:1`، `admin.entities` و `shop.storefront/orders` + هدر `Content-Disposition` |
+| POST | `/backup/restore` | `backup` | `{confirm:"RESTORE", bundle}`؛ اعتبارسنجی ساختار، ذخیره‌ی خودکار نسخه‌ی فعلی در `backups/` و بازنویسی موجودیت‌ها/ویترین/سفارش‌ها |
 
-## ۶. کتابخانه و آکادمی (`Modules/Library`)
+## ۶. فروشگاه و داده‌های مدیریتی (فاز موجود)
 
-| متد | مسیر | دسترسی | کاربرد |
+| متد | مسیر | مجوز | کاربرد |
 | --- | --- | --- | --- |
-| GET | `/library/items` | عمومی | کاتالوگ کتاب‌ها و راهنماها بدون محتوای محافظت‌شده |
-| GET | `/academy/courses` | عمومی | کاتالوگ دوره‌ها |
-| POST | `/library/activate` | واردشده | فعال‌سازی کد لایسنس و ایجاد دسترسی خریدار |
-| GET | `/library` | واردشده | کتابخانه‌ی شخصی خریدار |
-| GET | `/library/items/{id}` | خریدار دارای دسترسی فعال | جزئیات و فایل کتاب/راهنما |
-| POST | `/library/items/{id}/download-link` | خریدار | لینک امضاشده‌ی زمان‌دار دانلود |
-| GET | `/academy/courses/{id}` | خریدار | دوره با درس‌ها (فقط خریدار) |
-| GET | `/academy/courses/{id}/lessons/{lesson}` | خریدار | درس، ویدیو و پیوست‌ها با لینک امضاشده |
-| POST | `/academy/courses/{id}/lessons/{lesson}/complete` | خریدار | تکمیل درس (درس آزمون‌دار نیازمند قبولی است) |
-| POST | `/academy/courses/{id}/lessons/{lesson}/quiz` | خریدار | ارسال پاسخ آزمون؛ نمره‌دهی سمت سرور |
-| GET | `/academy/courses/{id}/certificate` | خریدار واجد شرایط | گواهی پایان دوره با کد یکتا |
+| GET | `/products` | `shop:read` | محصولات تأییدشده‌ی کاتالوگ + قیمت/فایل/انتشار |
+| PUT | `/products/:id` | `shop:write` | ثبت قیمت/فایل/انتشار؛ انتشار بدون قیمت مثبت ممکن نیست |
+| GET | `/payments` | `shop:read` | سفارش‌ها/پرداخت‌ها |
+| POST | `/payments/:code` | `payments:refund` | `{action:"refund"}` فقط برای سفارش پرداخت‌شده |
+| GET | `/invoices` | `shop:read` | فاکتورها |
+| GET/POST/PUT/DELETE | `/<entity>[/:id]` | خواندن: `content:read` / نوشتن: `entities:write` | موجودیت‌های `categories, knowledge, templates, services, consultations, customers, organizations, library, courses, tools, discounts, roles` |
 
-دانلود امن کتابخانه: `GET /?vkl={object_id}&kind=item|video|attachment&u={user_id}&expires={unix}&sig={hmac}`. امضا با `SignedUrl` بررسی می‌شود و در زمان دانلود، همان کاربر واردشده و دسترسی فعال خریدار دوباره کنترل می‌شود (۴۰۳ برای غیرمجاز/منقضی).
+خطاهای رایج: `400 bad_request/validation_error`، `401 unauthorized`، `403 forbidden/csrf_failed`، `404 not_found`، `409` تعارض وضعیت/تکراری، `413 payload_too_large`، `429 login_locked`، `503` تنظیم‌نشده/اسکریپت ناموجود.
 
-## ۷. پنل مشتری و سازمان‌ها (`Modules/Portal`)
+## ۷. API عمومی فروشگاه (`/api/shop`) و دستیار (`/api/ai`)
 
-| متد | مسیر | کاربرد |
-| --- | --- | --- |
-| GET | `/portal/summary`، `/portal/purchases`، `/portal/orders`، `/portal/files`، `/portal/contracts`، `/portal/consultations`، `/portal/courses`، `/portal/messages`، `/portal/notifications`، `/portal/invoices`، `/portal/security` | داده‌های پنل کاربر واردشده با کنترل مالکیت |
-| POST | `/portal/messages`، `/portal/notifications/read` | ارسال پیام و خواندن اعلان‌ها |
-| POST | `/portal/files/{id}/link`، GET `/portal/files/{id}/download` | لینک و دانلود فایل با کنترل مالکیت |
-| POST | `/portal/security/sessions/revoke`، `/portal/security/password` | پایان نشست‌های دیگر و تغییر گذرواژه با گذرواژه‌ی فعلی |
-| GET/POST | `/portal/organizations` | فهرست/ساخت سازمان |
-| GET/PATCH | `/portal/organizations/{id}`، `/portal/organizations/{id}/quota` | جزئیات و سهمیه‌ی خرید سازمانی |
-| GET/POST/PATCH/DELETE | `/portal/organizations/{id}/members`، `/portal/organizations/{id}/members/{user_id}` | مدیریت اعضا و نقش‌ها (مالک/مدیر) |
-| POST | `/portal/organizations/{id}/purchases` | ثبت خرید سازمانی |
-
-## ۸. قواعد مشترک امنیتی API
-
-- همه‌ی خروجی‌ها با `esc_*` در صفحه‌ها و `wp_json_encode`/`rest_ensure_response` در API تولید می‌شوند؛ ورودی‌ها با `sanitize_*`، `absint` و اعتبارسنجی نوع/بازه پاک می‌شوند.
-- کوئری‌های سفارشی با `$wpdb->prepare` یا APIهای وردپرس اجرا می‌شوند.
-- هیچ مسیر REST یا دانلودی بدون بررسی مالکیت/قابلیت به داده‌ی خصوصی دسترسی نمی‌دهد.
-- محدودیت تلاش ورود در `Modules/Security/SecurityModule` با کلاس خالص `Core/LoginLimiter` اعمال می‌شود.
-- لاگ رویدادها در `wp_vk_audit_log` با پوشاندن رمز/توکن/کلید ثبت می‌شود (`AuditLog::redact_meta`).
+- `GET /api/shop/products`، `GET /api/shop/product/:id`، `GET /api/shop/preview/:id`
+- `POST /api/shop/checkout` (ساخت سفارش و شروع پرداخت زرین‌پال)، `GET /api/shop/payment/callback` (تأیید سمت سرور)، `GET /api/shop/order/:code`، `POST /api/shop/history`، `GET /api/shop/download?token=...` (توکن HMAC ۱۵ دقیقه‌ای)
+- `/api/ai/*`: جستجوی معنایی محلی، پرسش با منبع، خلاصه‌سازی/مقایسه‌ی سند با رضایت صریح؛ بدون ثبت محتوای درخواست‌ها.

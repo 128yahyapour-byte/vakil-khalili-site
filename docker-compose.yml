@@ -1,0 +1,15 @@
+# اجرای سامانه‌ی اختصاصی سایت وکالت خلیلی روی میزبان Node با داده‌ی پایدار.
+# پیش از اجرا: cp .env.example .env و مقادیر ADMIN_PASSWORD، ZARINPAL_MERCHANT_ID و ... را پر کنید.
+services:
+  vakil:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    volumes:
+      # داده‌ی پنل مدیریت (کاربران، موجودیت‌ها، لاگ، پشتیبان‌های خودکار)
+      - ./data/admin:/app/data/admin
+      # ویترین، سفارش‌ها و فایل‌های فروش (بیرون از سرو عمومی)
+      - ./data/shop:/app/data/shop

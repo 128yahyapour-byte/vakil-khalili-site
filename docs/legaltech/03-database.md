@@ -1,64 +1,58 @@
-# مستندات پایگاه‌داده و ذخیره‌سازی
+# مدل داده و ذخیره‌سازی سامانه‌ی اختصاصی
 
-نسخه‌ی سند: ۱.۰ — افزونه‌ی `VK Legal Commerce Engine` و ووکامرس با HPOS.
+نسخه: ۲.۰ — جایگزین پایگاه‌داده‌ی وردپرس/HPOS. داده‌ی اجرا در فایل‌های JSON با نوشتن اتمیک نگه داشته می‌شود و از وب سرو نمی‌شود.
 
 ## ۱. اصول
 
-- پیشوند جدول‌ها از `$wpdb->prefix` گرفته می‌شود (پیش‌فرض `wp_`).
-- جدول‌های اختصاصی فقط در فعال‌سازی افزونه یا ارتقای نسخه با `dbDelta()` ساخته/به‌روز می‌شوند (`Core/Installer.php` و `Modules/Library/Schema.php`) و داده‌ی موجود حفظ می‌شود.
-- همه‌ی جدول‌ها `utf8mb4` و موتور پیش‌فرض وردپرس دارند؛ کلیدهای اصلی `bigint unsigned AUTO_INCREMENT` و کلیدهای خارجی منطقی (بدون `FOREIGN KEY` سخت) هستند.
-- داده‌ی حساس مشتری (مدارک بارگذاری‌شده، ویدیو و فایل‌ها) بیرون از پایگاه‌داده و بیرون از وب‌روت در `private_dir` (پیش‌فرض: پوشه‌ی `vk-legal-private` کنار ریشه‌ی وب) ذخیره می‌شود.
+- **جداسازی داده‌ی عمومی و خصوصی:** فقط صفحه‌های ریشه و پوشه‌های `assets/`، `ghanoon/`، `ghavanin/` و `tools/daily-posts/posts/` از سرور استاتیک سرو می‌شوند. `DATA_DIR` هرگز از مسیر استاتیک سرو نمی‌شود.
+- **نوشتن اتمیک:** همه‌ی ذخیره‌ها ابتدا در فایل موقت نوشته و سپس با `rename` جایگزین می‌شوند تا خرابی نیمه‌کاره رخ ندهد.
+- **پوشه‌ی داده قابل تنظیم:** `DATA_DIR` (پیش‌فرض `./data`) روی دیسک پایدار؛ `CONTENT_ROOT` (پیش‌فرض ریشه‌ی پروژه) محل JSONها و صفحه‌های قابل ویرایش.
+- **بدون رمز یا کلید در گیت:** `.gitignore` و `.dockerignore` داده‌ی زمان اجرا و `.env` را حذف می‌کنند.
+- **حجم پایدار:** روی کانتینر بدون دیسک پایدار، داده‌ی نوشته‌شده با بازنشانی از بین می‌رود؛ از `docker-compose.yml` با mount یا `DATA_DIR` استفاده شود.
 
-## ۲. جدول‌های اختصاصی افزونه
+## ۲. فایل‌های داده‌ی پنل (`DATA_DIR/admin/`)
 
-### هسته و پرونده‌های حقوقی (`Core/Installer.php`)
-
-| جدول | ستون‌های کلیدی | کاربرد |
+| فایل | ساختار | کاربرد |
 | --- | --- | --- |
-| `wp_vk_service_requests` | `id`، `order_id`، `user_id`، `org_id`، `service_id`، `status`، `assigned_to`، `details`، `created_at`، `updated_at` | سفارش خدمات حقوقی؛ `details` شامل موضوع، توضیح، مبلغ برآورد، ارز و پیوست‌هاست؛ `order_id` به سفارش ووکامرس وصل می‌شود |
-| `wp_vk_appointments` | `id`، `order_id`، `user_id`، `org_id`، `service_type`، `mode`، `starts_at`، `status`، `notes`، `details` | نوبت مشاوره‌ی آنلاین؛ `starts_at` به وقت UTC و `details` شامل تماس، موضوع، نتیجه و ارجاع پرداخت است |
-| `wp_vk_files` | `id`، `user_id`، `request_id`، `order_id`، `org_id`، `path`، `original_name`، `mime`، `size`، `token_hash`، `expires_at` | فراداده‌ی فایل‌های خصوصی؛ مسیر نسبی داخل `private_dir` و توکن/انقضای لینک‌های زمان‌دار |
-| `wp_vk_organizations` | `id`، `name`، `owner_id`، `quota_amount`، `quota_period`، `quota_reset_at`، `created_at` | حساب سازمانی و سهمیه‌ی خرید جدا از حساب شخصی |
-| `wp_vk_organization_members` | `id`، `organization_id`، `user_id`، `role`، `created_at` (یکتای organization+user) | اعضا و نقش سازمان (`owner`/`manager`/`member`) |
-| `wp_vk_org_purchases` | `id`، `organization_id`، `user_id`، `order_id`، `amount`، `note`، `created_at` | دفتر مصرف سهمیه‌ی خرید سازمانی |
-| `wp_vk_messages` | `id`، `user_id`، `request_id`، `author_id`، `author_role`، `body`، `created_at`، `read_at` | مکاتبه‌ی سفارش خدمات |
-| `wp_vk_notifications` | `id`، `user_id`، `type`، `title`، `body`، `url`، `created_at`، `read_at` | اعلان‌های درون‌پنل |
-| `wp_vk_enrollments` | `id`، `user_id`، `course_id`، `status`، `progress`، `created_at`، `updated_at` | ثبت‌نام دوره‌ها |
-| `wp_vk_audit_log` | `id`، `user_id`، `event`، `object_type`، `object_id`، `ip`، `meta`، `created_at` | لاگ فقط‌افزودنی رویدادهای حساس؛ `meta` با `AuditLog::redact_meta` پاک‌سازی می‌شود |
+| `users.json` | `{ users: { username: { username, role, passwordHash, createdAt, updatedAt, passwordUpdatedAt } } }` | `passwordHash` با `scrypt$<salt>$<hash>`؛ نقش `admin/editor/support` |
+| `session.key` | رشته‌ی ۶۴ نویسه‌ای هگز | کلید امضای نشست (اگر `SESSION_SECRET` نباشد)؛ مجوز ۶۰۰ |
+| `<entity>.json` | `{ items: [ { id, createdAt, updatedAt?, ...فیلدها } ] }` | ۱۲ موجودیت مدیریتی |
+| `audit.jsonl` | یک JSON در هر خط: `{ts, actor, action, entity, id, sensitive, detail}` | فقط‌افزودنی؛ `detail` با `adminRedact` پاک‌سازی می‌شود |
+| `tasks.json` | `{ [taskId]: { at, ok, code, durationMs } }` | آخرین اجرای ابزارهای ساخت |
+| `backups/before-restore-<timestamp>.json` | مثل بسته‌ی پشتیبان | نسخه‌ی خودکار پیش از هر بازیابی |
 
-### کتابخانه و آکادمی (`Modules/Library/Schema.php`)
+موجودیت‌های داخلی: `categories`، `knowledge`، `templates`، `services`، `consultations`، `customers`، `organizations`، `library`، `courses`، `tools`، `discounts`، `roles`.
 
-| جدول | ستون‌های کلیدی | کاربرد |
+## ۳. فایل‌های فروشگاه (`DATA_DIR/shop/`)
+
+| فایل | ساختار | کاربرد |
 | --- | --- | --- |
-| `wp_vk_library_licenses` | `id`، `user_id`، `order_id`، `product_id`، `item_type`، `item_id`، `license_key_hash`، `key_hint`، `status`، `activated_at`، `revoked_at` | کد فعال‌سازی؛ فقط هش SHA-256 کلید ذخیره می‌شود |
-| `wp_vk_library_entitlements` | `id`، `user_id`، `item_type`، `item_id`، `order_id`، `license_id`، `source`، `status`، `granted_at`، `revoked_at` | دسترسی خریدار به کتاب/دوره |
-| `wp_vk_lesson_progress` | `id`، `user_id`، `course_id`، `lesson_id`، `status`، `seconds`، `completed_at` | پیشرفت درس‌ها (یکتا برای user+lesson) |
-| `wp_vk_quiz_attempts` | `id`، `user_id`، `course_id`، `lesson_id`، `score`، `passed`، `answers`، `created_at` | تلاش‌های آزمون و پاسخ‌های ارسالی |
-| `wp_vk_certificates` | `id`، `user_id`، `course_id`، `code`، `issued_at` | گواهی پایان دوره با کد یکتا |
+| `storefront.json` | `{ items: { [catalogId]: { price: {amount, currency}, file, published, approvedAt, approvedBy } } }` | تصمیم فروش هر محصول؛ فقط با قیمت مثبت و فایل موجود منتشر می‌شود |
+| `orders.json` | `{ orders: { [code]: { code, status, totalIRR, currency, buyer, items, gateway, refId, createdAt, paidAt?, refundedAt? } } }` | سفارش‌ها، وضعیت پرداخت/بازگشت؛ در `.gitignore` |
+| `secret.key` | هگز تصادفی | کلید HMAC لینک‌های دانلود؛ هرگز سرو یا پشتیبان نمی‌شود |
+| `files/` | فایل‌های تحویل محصولات | بیرون از سرو عمومی؛ فقط با توکن امضاشده و زمان‌دار و برای سفارش پرداخت‌شده |
 
-## ۳. نوع‌های محتوای سفارشی و متادیتا
+## ۴. داده‌ی محتوا (`CONTENT_ROOT/`)
 
-- `vk_repo_item`: آیتم‌های مخزن دانش (پیش‌نویس/منتشرشده) با متای `_vk_product_type`، `_vk_category`، `_vk_group`، `_vk_legal_field`، `_vk_status`، `_vk_source_url`، `_vk_last_reviewed_at`، `_vk_version`.
-- `vk_contract_template`: تعریف JSON قالب قرارداد (اعتبارسنجی‌شده با `TemplateSchema`).
-- `vk_contract_draft`: پیش‌نویس خصوصی قرارداد با مالک، مقادیر، کد سند (`VKC-YYYY-XXXXXX`)، نسخه‌ها/تاریخچه و رکورد سفارش بازبینی در متا.
-- برگه‌های وردپرس برای صفحه‌های `/portal/`، `/contracts/`، `/consult/`، `/library/`، `/academy/` و محتوای کوتاه‌کدهای فروشگاه.
+| مسیر | ساختار | یادداشت |
+| --- | --- | --- |
+| `tools/daily-posts/posts/<slug>.json` | `slug, title, law, article, topic, category, publishDate, metaDescription, cardSummary, articleText, simple[], points[], exampleTitle, exampleText, faq[{q,a}], keywords, imageCaption` | منبع اصلی ماده‌ها؛ `category` در `khanevadeh/keifari/hoghoghi/melki` |
+| `tools/daily-posts/published.json` | `{ posts: [...] }` | فهرست انتشار برای articles/RSS/آرشیو |
+| `ghanoon/<slug>.html` | صفحه‌ی تولیدشده | با ابزار `rebuild-pages` ساخته می‌شود |
+| `ghavanin/` + `ghavanin.html` | خروجی مرجع قوانین | با `build-laws` ساخته می‌شود |
+| `*.html` ریشه | صفحه‌های دستی سایت | عنوان/توضیح متا از پنل قابل ویرایش؛ متن اصلی دست‌نخورده |
+| `data/legal/repository/catalog.json` | کاتالوگ نرمال‌شده | ورودی فروشگاه؛ در مخزن نگه داشته می‌شود |
 
-## ۴. جدول‌های وردپرس و ووکامرس
+## ۵. اعتبارسنجی و قواعد ویرایش ماده
 
-- جدول‌های استاندارد وردپرس: `wp_options`، `wp_posts`/`wp_postmeta`، `wp_users`/`wp_usermeta`، `wp_terms`/`wp_term_taxonomy`/`wp_term_relationships`.
-- ووکامرس با HPOS فعال: سفارش‌ها در `wp_wc_orders`، `wp_wc_orders_meta`، `wp_wc_order_addresses`، `wp_wc_order_operational_data` و `wp_wc_orders_meta` ذخیره می‌شوند؛ جدول‌های محصولات/مالیات/ارسال و نشست‌ها (`wp_woocommerce_sessions`) و اکشن‌شِدولر طبق استاندارد ووکامرس هستند.
-- هیچ جدول یا ستونی از هسته‌ی وردپرس یا ووکامرس با تغییر مستقیم ساختار دست‌کاری نمی‌شود.
+- طول‌های مجاز: عنوان ≤۳۰۰، قانون ≤۱۶۰، ماده ≤۱۲۰، موضوع ≤۳۰۰، توضیح متا ≤۵۰۰، خلاصه کارت ≤۶۰۰، متن ماده/نمونه ≤۲۰۰۰۰، هر بند ≤۵۰۰۰، هر نکته ≤۳۰۰۰، هر پرسش/پاسخ ≤۲۰۰۰/۴۰۰۰ نویسه.
+- `simple` و `points` هر یک دست‌کم ۲ مورد؛ `faq` دست‌کم ۲ پرسش با پاسخ؛ `category` فقط یکی از چهار دسته؛ `publishDate` اختیاری با قالب `YYYY-MM-DD`؛ slug با الگوی `^[a-z0-9][a-z0-9-]{1,99}$`.
+- ویرایش، فیلدهای ناشناخته‌ی قدیمی JSON را حذف نمی‌کند؛ فیلدهای ارسالی جایگزین و سپس کل سند اعتبارسنجی می‌شود.
+- صفحه‌های ریشه: عنوان ۳–۲۵۰ و توضیح متا ۱۰–۵۰۰ نویسه، بدون `<`/`>`؛ `admin.html` قابل ویرایش نیست.
 
-## ۵. گزینه‌ها، گذراها و تنظیمات
+## ۶. پشتیبان‌گیری و بازیابی
 
-- `vk_legal_commerce_settings`: ارز، حالت Staging، بازبین حقوقی، ایمیل پشتیبانی، `private_dir`، هزینه‌ی بازبینی قرارداد، هزینه‌ی مشاوره و ساعات کاری.
-- `vk_legal_commerce_db_version` و `vk_library_db_version`: نسخه‌ی اسکیمای هر بخش برای ارتقای خودکار.
-- `vk_library_flush_rules`، `vk_contract_rewrite_version`، `vk_consult_rewrite`: پرچم‌های نوسازی یک‌باره‌ی قواعد بازنویسی.
-- گذراهای محدودیت ورود با پیشوند `vk_lf_` و کلید هش‌شده‌ی ورود+IP؛ شامل فهرست زمان تلاش‌های ناموفق (حداکثر ۵ مقدار) با انقضای محدود.
-
-## ۶. بکاپ و بازیابی
-
-- بکاپ خودکار در Staging: سرویس `backup` هر `BACKUP_INTERVAL_SECONDS` (پیش‌فرض روزانه) با `mysqldump --single-transaction` از کل پایگاه‌داده و آرشیو `wp-content` و `wp-config.php` نسخه می‌سازد؛ نسخه‌ها با `BACKUP_KEEP` چرخش می‌یابند و فایل‌ها ابتدا با پسوند `.part` نوشته و سپس اتمیک جایگزین می‌شوند.
-- تست بازیابی واقعی (`staging/scripts/restore-test.sh`): آخرین دامپ در پایگاه‌داده‌ی موقت با همان نام‌ها بازیابی می‌شود، تعداد جدول‌ها و شمار سفارش‌های `wp_wc_orders` با پایگاه‌داده‌ی اصلی مقایسه و فایل‌های `wp-config.php`، قالب `vakil` و افزونه بررسی می‌شوند؛ سپس پایگاه‌داده‌ی موقت و پوشه‌ی موقت حذف می‌شوند.
-- برای محیط تولید: بکاپ روزانه‌ی پایگاه‌داده و فضای خصوصی، نگهداری چند نسخه، خروجی رمزگذاری‌شده بیرون از هاست و تست بازیابی زمان‌بندی‌شده (چک‌لیست انتشار).
-- نگهداری داده: پیش‌نویس‌ها/نسخه‌ها و لاگ‌ها باید طبق سیاست نگهداری حذف شوند؛ محتوای اسناد و اطلاعات محرمانه در لاگ رویدادها ثبت نمی‌شود.
+- خروجی پنل: `{ format:"vk-backup", version:1, exportedAt, site, admin:{entities}, shop:{storefront, orders} }` — بدون `users.json`، `secret.key`، لاگ و فایل‌های خصوصی.
+- بازیابی فقط با `confirm: "RESTORE"`؛ ساختار همه‌ی موجودیت‌ها و سفارش‌ها پیش از نوشتن بررسی می‌شود؛ نسخه‌ی فعلی در `DATA_DIR/admin/backups/` ذخیره می‌شود.
+- فایل‌های محصول در `data/shop/files/` و کلید `secret.key` باید با بکاپ دیسک جداگانه نگهداری شوند.
+- برای انتقال بین سرورها: `DATA_DIR` پایدار را منتقل کنید یا از خروجی پنل + فایل‌های `data/shop/files` استفاده کنید.

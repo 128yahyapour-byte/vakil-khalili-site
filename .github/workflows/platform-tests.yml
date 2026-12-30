@@ -1,0 +1,72 @@
+name: تست‌های سامانه‌ی اختصاصی و پنل مدیریت
+
+# دروازه‌ی کیفیت پلتفرم Node (بدون وردپرس): سینتکس، تست‌های یکپارچه‌ی ورود/نقش‌ها/محتوا/فروشگاه/پشتیبان
+# و بررسی سلامت سایت. هر خطا مانع انتشار است.
+on:
+  push:
+    paths:
+      - "server.js"
+      - "lib/**"
+      - "tests/**"
+      - "admin.html"
+      - "assets/js/admin.js"
+      - "assets/css/main.css"
+      - "tools/agent/check-site.mjs"
+      - "data/shop/**"
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - ".github/workflows/platform-tests.yml"
+  pull_request:
+    paths:
+      - "server.js"
+      - "lib/**"
+      - "tests/**"
+      - "admin.html"
+      - "assets/js/admin.js"
+      - "assets/css/main.css"
+      - "tools/agent/check-site.mjs"
+      - "Dockerfile"
+      - ".github/workflows/platform-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  platform:
+    name: تست‌های سامانه و پنل مدیریت
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: بررسی سینتکس جاوااسکریپت سامانه
+        run: |
+          set -e
+          for file in \
+            server.js \
+            lib/ai-http.js \
+            lib/ai-engine.js \
+            lib/ai-llm.js \
+            lib/admin/auth.js \
+            lib/admin/content.js \
+            assets/js/admin.js \
+            assets/js/shop.js \
+            tools/agent/check-site.mjs; do
+            node --check "$file"
+            echo "سینتکس سالم: $file"
+          done
+
+      - name: تست‌های یکپارچه‌ی ورود، نقش‌ها، محتوا، فروشگاه، پشتیبان و امنیت
+        run: node --test tests/platform.test.cjs
+
+      - name: بررسی سلامت سایت (لینک‌ها، سئو، اسکیما و sitemap)
+        run: node tools/agent/check-site.mjs

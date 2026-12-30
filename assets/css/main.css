@@ -2426,7 +2426,7 @@ h4 {
   margin-top: var(--vk-space-3);
 }
 
-/* ---------- ۲۰. سازگاری با الگوهای وردپرس ---------- */
+/* ---------- ۲۰. سازگاری با صفحه‌های تولیدشده‌ی قدیمی ---------- */
 
 .vk-portrait {
   margin: 0;
@@ -7700,6 +7700,339 @@ body.vk-sitemenu-open {
   color: var(--vk-text-muted);
 }
 
+/* ---------- فروشگاه قراردادها و اوراق قضایی (shop) ---------- */
+
+.vk-shop-cat h3 {
+  margin: 0 0 4px;
+  font-family: var(--vk-font-display);
+  font-size: 1.0625rem;
+  color: var(--vk-text);
+}
+
+.vk-shop-cat__count {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-accent-strong);
+}
+
+.vk-shop-cat__groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-shop-cat__groups li {
+  padding: 5px 0;
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+  border-bottom: 1px dashed var(--vk-border);
+}
+
+.vk-shop-cat__groups li:last-child {
+  border-bottom: 0;
+}
+
+.vk-shop-price {
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+}
+
+.vk-shop-price--big {
+  font-size: 1.125rem;
+}
+
+.vk-shop-detail {
+  margin-top: var(--vk-space-2);
+}
+
+.vk-shop-preview__title {
+  margin: var(--vk-space-2) 0 var(--vk-space-1);
+  font-family: var(--vk-font-display);
+  font-size: 1rem;
+  color: var(--vk-text);
+}
+
+.vk-shop-preview {
+  max-height: 320px;
+  margin: 0;
+  padding: var(--vk-space-2);
+  overflow: auto;
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 2;
+  color: var(--vk-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-shop-preview-none {
+  margin: var(--vk-space-2) 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-shop-lines {
+  display: grid;
+  gap: 6px;
+  margin: var(--vk-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-shop-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px var(--vk-space-2);
+  padding: 10px 12px;
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-shop-line__title {
+  font-weight: 600;
+  color: var(--vk-text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.vk-shop-line__title:hover,
+.vk-shop-line__title:focus-visible {
+  color: var(--vk-accent-strong);
+}
+
+.vk-shop-line__price {
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+}
+
+.vk-shop-line__note {
+  font-size: 0.75rem;
+  color: var(--vk-text-muted);
+}
+
+.vk-shop-line__remove {
+  padding: 6px 14px;
+  font-size: 0.8125rem;
+}
+
+.vk-shop-status {
+  margin: var(--vk-space-2) 0 0;
+  min-height: 1.5em;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-seal);
+}
+
+.vk-shop-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+  background: color-mix(in srgb, var(--vk-gold-500) 12%, var(--vk-surface));
+  border: 1px solid var(--vk-border-inverse);
+  border-radius: var(--vk-radius-pill);
+}
+
+.vk-shop-badge--paid {
+  color: #1d7a4f;
+}
+
+@media (prefers-color-scheme: dark) {
+  .vk-shop-badge--paid {
+    color: #7fd7ab;
+  }
+}
+
+.vk-shop-badge--failed {
+  color: var(--vk-seal);
+  border-color: color-mix(in srgb, var(--vk-seal) 45%, var(--vk-border));
+}
+
+.vk-shop-order {
+  padding: var(--vk-space-2);
+  margin-top: var(--vk-space-2);
+}
+
+.vk-shop-order strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--vk-font-display);
+  color: var(--vk-text);
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .vk-header,
+  .vk-call,
+  .vk-footer,
+  .vk-hero__actions,
+  [data-shop-nav] {
+    display: none !important;
+  }
+}
+
+/* ---------- مرکز مدیریت (admin) ---------- */
+
+.vk-admin__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vk-space-3);
+  align-items: start;
+}
+
+.vk-admin__nav {
+  padding: var(--vk-space-2);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+}
+
+.vk-admin__nav-title {
+  margin: 0 0 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+}
+
+.vk-admin__nav ul {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-admin__link {
+  display: block;
+  width: 100%;
+  margin: 2px 0;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: start;
+  color: var(--vk-text);
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+  cursor: pointer;
+}
+
+.vk-admin__link:hover,
+.vk-admin__link:focus-visible {
+  border-color: var(--vk-accent);
+  color: var(--vk-accent-strong);
+}
+
+.vk-admin__link[aria-current="page"] {
+  color: var(--vk-neutral-950);
+  background: linear-gradient(140deg, var(--vk-gold-500), var(--vk-gold-600));
+  border-color: var(--vk-gold-600);
+}
+
+.vk-admin__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: var(--vk-space-2);
+}
+
+.vk-admin__toolbar .vk-filter__input {
+  flex: 1 1 180px;
+  width: auto;
+}
+
+.vk-admin__tablewrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vk-admin__table {
+  width: 100%;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-collapse: collapse;
+  border-radius: var(--vk-radius-md);
+}
+
+.vk-admin__table th,
+.vk-admin__table td {
+  padding: 8px 10px;
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--vk-border);
+}
+
+.vk-admin__table thead th {
+  font-weight: 700;
+  color: var(--vk-text);
+  background: var(--vk-bg-alt);
+  white-space: nowrap;
+}
+
+.vk-admin__table tbody tr:last-child th,
+.vk-admin__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.vk-admin__mini {
+  padding: 4px 12px;
+  font-size: 0.75rem;
+}
+
+.vk-admin__edittitle {
+  margin: 0 0 var(--vk-space-2);
+  font-family: var(--vk-font-display);
+  font-weight: 700;
+  color: var(--vk-text);
+}
+
+.vk-admin__audit {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-admin__audit-line {
+  padding: 8px 0;
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  color: var(--vk-text);
+  border-bottom: 1px dashed var(--vk-border);
+  overflow-wrap: anywhere;
+}
+
+.vk-admin__audit-line:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 900px) {
+  .vk-admin__layout {
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .vk-admin__nav,
+  .vk-admin__toolbar,
+  #admin-editor,
+  #admin-logout {
+    display: none !important;
+  }
+}
+
 
 
 /* ---------- تقویم شمسی تعاملی ماشین‌حساب‌ها ---------- */
@@ -8026,5 +8359,205 @@ body.vk-sitemenu-open {
   .vk-nobat__pay #nobat-pay-btn {
     width: 100%;
     min-width: 0;
+  }
+}
+
+/* ---------- پنل مدیریت اختصاصی (admin platform) ---------- */
+
+#admin-boot[hidden],
+#admin-login[hidden],
+#admin-app[hidden],
+#admin-editor[hidden],
+#admin-toolbar[hidden],
+.vk-admin__userbadge[hidden] {
+  display: none !important;
+}
+
+.vk-admin__boot,
+.vk-admin__login {
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.vk-admin__login-title {
+  margin: 0 0 12px;
+  font-family: var(--vk-font-display);
+  font-size: 1.35rem;
+  color: var(--vk-text);
+}
+
+.vk-admin__head {
+  margin-bottom: var(--vk-space-2);
+}
+
+.vk-admin__title {
+  margin: 0 0 4px;
+  font-family: var(--vk-font-display);
+  font-size: 1.45rem;
+  color: var(--vk-text);
+}
+
+.vk-admin__userbadge {
+  white-space: nowrap;
+}
+
+.vk-admin__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--vk-space-2);
+  margin-bottom: var(--vk-space-3);
+}
+
+.vk-admin__stat {
+  padding: var(--vk-space-2);
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-md);
+}
+
+.vk-admin__stat-label {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-text-muted);
+}
+
+.vk-admin__stat-value {
+  margin: 6px 0 0;
+  font-family: var(--vk-font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+  overflow-wrap: anywhere;
+}
+
+.vk-admin__stat-hint {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--vk-text-muted);
+}
+
+.vk-admin__section {
+  margin-bottom: var(--vk-space-2);
+  padding: var(--vk-space-2);
+}
+
+.vk-admin__section-title {
+  margin: 0 0 8px;
+  font-family: var(--vk-font-display);
+  font-size: 1.05rem;
+  color: var(--vk-text);
+}
+
+.vk-admin__tablebox {
+  margin-top: var(--vk-space-1);
+}
+
+.vk-admin__pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--vk-space-2);
+}
+
+.vk-admin__muted {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.vk-admin__row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vk-admin__hint {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.8;
+  color: var(--vk-text-muted);
+}
+
+.vk-admin__checklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vk-admin__checklist li {
+  padding: 6px 0;
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--vk-text);
+  border-bottom: 1px dashed var(--vk-border);
+}
+
+.vk-admin__checklist li:last-child {
+  border-bottom: 0;
+}
+
+.vk-admin__checklist-bad {
+  color: var(--vk-seal);
+}
+
+.vk-admin__editor {
+  margin-top: var(--vk-space-2);
+  padding: var(--vk-space-2);
+}
+
+.vk-admin__faqbox {
+  display: grid;
+  gap: 8px;
+}
+
+.vk-admin__faqrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  gap: 8px;
+  align-items: start;
+}
+
+.vk-admin__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--vk-text);
+  cursor: pointer;
+}
+
+.vk-admin__check input {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+}
+
+.vk-admin__pre {
+  margin: var(--vk-space-2) 0 0;
+  max-height: 320px;
+  padding: var(--vk-space-2);
+  overflow: auto;
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 2;
+  color: var(--vk-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-admin__task {
+  margin-bottom: var(--vk-space-2);
+  padding: var(--vk-space-2);
+}
+
+@media (max-width: 640px) {
+  .vk-admin__faqrow {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

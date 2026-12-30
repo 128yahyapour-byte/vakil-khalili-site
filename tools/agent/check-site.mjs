@@ -312,18 +312,21 @@ function checkPage(file) {
 
   const title = ((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim();
   if (!title) fail("تگ title نیست یا خالی است.", file);
+  const noindexPage = /noindex/i.test(metaContent(html, "name", "robots"));
   const description = metaContent(html, "name", "description").trim();
-  if (!description) fail("meta description نیست یا خالی است.", file);
+  if (!description && !noindexPage) fail("meta description نیست یا خالی است.", file);
   const canonical = canonicalOf(html).trim();
   if (!canonical) {
-    if (!is404) fail("لینک canonical نیست.", file);
-  } else if (!canonical.startsWith(SITE)) {
+    if (!is404 && !noindexPage) fail("لینک canonical نیست.", file);
+  } else if (!noindexPage && !canonical.startsWith(SITE)) {
     fail(`canonical بیرون از دامنه است: ${canonical}`, file);
   }
 
-  remember(seen.title, title, file, "عنوان");
-  remember(seen.canonical, canonical, file, "canonical");
-  remember(seen.description, description, file, "توضیح متا");
+  if (!noindexPage) {
+    remember(seen.title, title, file, "عنوان");
+    remember(seen.canonical, canonical, file, "canonical");
+    remember(seen.description, description, file, "توضیح متا");
+  }
 
   for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
     try {

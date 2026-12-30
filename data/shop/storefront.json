@@ -1,0 +1,17 @@
+{
+  "_توضیح": [
+    "این فایل، ویترین فروشگاه است و فقط دفتر (مدیر) آن را تغییر می‌دهد.",
+    "محصولات فقط از آیتم‌های تأییدشده‌ی کاتالوگ data/legal ساخته می‌شوند؛ هر کلیدِ items باید شناسه‌ی یک آیتم کاتالوگ با وضعیت حداقل source_verified یا copyright_verified باشد.",
+    "برای انتشار هر محصول هر سه شرط لازم است: (۱) price با مبلغ واقعی تأییدشده و currency=IRT یا IRR، (۲) published=true همراه approvedAt و approvedBy، (۳) فایل نهایی بازبینی‌شده در data/shop/files/ با همان نامی که در file ثبت شده باشد.",
+    "تا وقتی قیمت واقعی تأیید نشده، هیچ محصولی در ویترین نمایش داده نمی‌شود و قابل خرید نیست — این محدودیت عمدی است و سرور هم آن را اجرا می‌کند.",
+    "نمونه‌ی یک ردیف کامل (فعلاً خالی):
+      \"contract-residential-lease\": {
+        \"price\": { \"amount\": 0, \"currency\": \"IRT\" },
+        \"published\": false,
+        \"file\": \"contract-residential-lease.html\",
+        \"approvedAt\": null,
+        \"approvedBy\": null
+      }"
+  ],
+  "items": {}
+}

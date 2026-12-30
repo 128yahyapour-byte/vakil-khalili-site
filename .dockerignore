@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.env.*
+node_modules
+data/admin
+data/shop/orders.json
+data/shop/secret.key
+data/shop/*.tmp
+data/shop/*.tmp-*
+data/shop/backups
+tests
+docs

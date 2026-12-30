@@ -9,7 +9,7 @@
 
 | مخزن | نقش | آدرس زنده / مقصد |
 | --- | --- | --- |
-| `vakil-khalili-site` | **مخزن اصلی، منبع محتوا و تنها محل میزبانی.** سایت استاتیک وکیل + قالب بلوکی وردپرس (FSE) + خط تولید مطلب روزانه | `https://vakilkhalili.ir/` (GitHub Pages) |
+| `vakil-khalili-site` | **مخزن اصلی، منبع محتوا و تنها محل میزبانی.** سایت استاتیک، سرور اختصاصی Node.js (سایت + فروشگاه + پنل مدیریت) + خط تولید مطلب روزانه | `https://vakilkhalili.ir/` (GitHub Pages؛ میزبان Node اختیاری/پیشنهادی برای پنل و فروشگاه) |
 | `nan-tart` | مخزن قدیمی استقرار روی لیارا — **دیگر برای سایت وکیل استفاده نمی‌شود**؛ فقط سایت‌های دیگر (یادبود حاج محمود، حسین یحیی‌پور، دکتر نهال) در آن می‌مانند | `https://nan-tart.liara.run` |
 | `halehkhalili-redirect` | ریدایرکت `halehkhalili.ir` → `https://vakilkhalili.ir/` (اکنون با Redirect Rule در Cloudflare؛ مخزن ریدایرکت دیگر لازم نیست) | `https://halehkhalili.ir/` |
 | `Lawyer Site` | پروفایل GitHub Pages (`128yahyapour-byte.github.io`) — عمداً از سایت وکیل جدا شده؛ **مسیر نشر سایت نیست** | `https://128yahyapour-byte.github.io/` |
@@ -31,8 +31,8 @@
 
 ## ۲. سایت وکیل — ساختار و صفحه‌های سئو
 
-- **صفحه‌ی اصلی:** `index.html` (متن‌ها و لینک‌ها) — پیش‌نمایش استاتیک بدون وردپرس با همان `assets/css/main.css`.
-- **قالب وردپرس:** `style.css`، `theme.json` (نسخه ۳)، `functions.php`، `templates/`، `parts/`، `patterns/*.php` — برای نصب روی هاست وردپرس، جدا از سایت زنده.
+- **صفحه‌ی اصلی:** `index.html` (متن‌ها و لینک‌ها) — سایت استاتیک بدون وردپرس با همان `assets/css/main.css`.
+- **سامانه‌ی اختصاصی (جایگزین وردپرس):** `server.js` + `lib/admin/auth.js` + `lib/admin/content.js` + `admin.html` + `assets/js/admin.js`؛ وردپرس، PHP، MySQL، ووکامرس، قالب و افزونه‌ی PHP و `staging/` کاملاً حذف شده‌اند. راهنمای معماری و مراحل: `docs/legaltech/01-architecture.md` و `docs/legaltech/06-custom-platform-plan.md`.
 - **مقاله‌های دستی‌نویس و راهنماها:** `articles.html` (فهرست مرکزی راهنماها با اسکیمای CollectionPage).
 - **صفحه‌های فرود سئو (همه با canonical یکتا، بردکرامب دیده‌شدنی، اسکیمای WebPage/BreadcrumbList/Service/FAQPage، پرسش‌های متداول، لینک به صفحه‌ی اصلی و یکدیگر، و لینک تماس در پایان):**
   - `vakil-khan-mashhad.html` — «وکیل خانم در مشهد»
@@ -90,6 +90,10 @@
 | کلید | کجاست | کاربرد | وضعیت |
 | --- | --- | --- | --- |
 | `FREEMODEL_API_KEY` | GitHub secret مخزن اصلی | تولید مطلب روزانه | ثبت شده ✔ |
+| `ADMIN_PASSWORD` | متغیر محیطی میزبان Node (نه در گیت) | ورود مدیر اول پنل `/admin.html` (حداقل ۱۰ نویسه؛ فقط اولین اجرا) | باید توسط دفتر ثبت شود |
+| `SESSION_SECRET` | متغیر محیطی میزبان (اختیاری؛ وگرنه `data/admin/session.key`) | امضای نشست پنل | پیشنهاد تنظیم |
+| `ZARINPAL_MERCHANT_ID` | متغیر محیطی میزبان | درگاه پرداخت زرین‌پال | باید ثبت شود |
+| `DATA_DIR` | متغیر محیطی میزبان (اختیاری؛ پیش‌فرض `./data`) | داده‌ی پایدار پنل و فروشگاه | روی دیسک پایدار |
 | `IG_USER_ID` | GitHub secret مخزن اصلی | انتشار کاروسل اینستاگرام (Graph API) | باید ثبت شود |
 | `IG_ACCESS_TOKEN` | GitHub secret مخزن اصلی | توکن بلندمدت Graph API پیج `vakil_khalili` | باید ثبت شود |
 | `IG_GRAPH_BASE` | GitHub variable مخزن اصلی | اختیاری؛ برای Instagram API with Instagram Login روی `https://graph.instagram.com/v23.0` | — |
@@ -104,6 +108,8 @@
 - **وضعیت ماده‌های قانونی:** اکنون ۶۴ صفحه‌ی `ghanoon/` منتشر شده (۳۴ ماده‌ی پیشین + ۳۰ ماده‌ی آماده‌ای که `posts/<slug>.json` دارند). صفحه‌ها و فهرست‌ها (sitemap، articles، rss، آرشیو، مطالب مرتبط و فهرست جستجو) با `tools/daily-posts/import-posts.mjs` یا workflow «ورود مطلب‌های آماده» ساخته می‌شوند؛ تصویرهای جامانده در `pending-images.json` می‌مانند تا در اجرای روزانه ساخته شوند.
 - **میزبانی به GitHub Pages منتقل شد:** DNS دامنه در Cloudflare به IPهای گیت‌هاب اشاره می‌کند و لیارا از مسیر نشر حذف شده است.
 - **باز مانده (کارهای بعدی طبیعی):**
+  - استقرار سرور اختصاصی روی میزبان پایدار با HTTPS و تصمیم درباره‌ی DNS/دامنه‌ی پنل (`docs/legaltech/06-custom-platform-plan.md` فاز ۶).
+  - ثبت `ADMIN_PASSWORD` و در صورت فروش واقعی `ZARINPAL_MERCHANT_ID` و قیمت‌های تأییدشده.
   - بازبینی سه مطلب در `review-queue.json`: ماده ۱۱۰۱ (مهر پس از فسخ نکاح)، ماده ۶۱۶ (قتل غیرعمد در رانندگی)، ماده ۳۳۷ (بیع و ثمن).
   - مرور دوره‌ای صفحه‌های تازه‌ی `ghanoon/` از نظر درستی متن قانون.
   - تمدید/پایش سهمیه‌ی ماهانه‌ی توکن FreeModel.
@@ -128,14 +134,15 @@
 
 ## ۸. منابع داخل مخزن
 
-- `README.md` — راهنمای کامل سایت، نصب قالب وردپرس، سیستم طراحی و سئو.
+- `README.md` — راهنمای کامل سایت، اجرای سرور اختصاصی، پنل مدیریت، سیستم طراحی و امنیت.
+- `docs/legaltech/06-custom-platform-plan.md` — نقشه‌ی کامل خروج از وردپرس، معماری، نیازها، مراحل و کارهای باقی‌مانده.
 - `tools/daily-posts/README.md` — راهنمای خط تولید روزانه.
 - `.claude/skills/daily-law-post/SKILL.md` — اسکیل عامل برای همین خط تولید (صف، تصویر، انتشار).
-- `.github/workflows/` — `daily-law-posts.yml` (تولید روزانه)، `compress-image.yml` (کم‌حجم‌کردن خودکار عکس پرتره و انتشار)، `review-backfill.yml` (بازبینی و تصویر اختصاصی مطلب‌های موجود)، `seo-patch.yml` (ترمیم سئوی مطلب‌ها)، `agent-cmd.yml` (اجرای هر دستور عامل)، `site-check.yml` (بررسی سلامت سایت با هر push)، `import-posts.yml` (ورود مطلب‌های آماده از `posts/*.json` با هر push)، `bulk-generate.yml` (تولید انبوه مطلب در چند دور).
-- `tools/agent/` — دستورهای عامل: `cmd.mjs` (اجراکننده)، `check-site.mjs` (بررسی سلامت سایت)، `rebuild-pages.mjs` (بازسازی صفحه‌ها از JSON)، `README.md` (راهنما).
-- `docs/legaltech/` — گزارش ممیزی (`00-audit-report.md`) و معماری پلتفرم LegalTech (`01-architecture.md`). سایت زنده روی GitHub Pages استاتیک است؛ اجرای فروشگاه وردپرس/ووکامرس نیازمند هاست وردپرس و محیط Staging جداست.
-- `data/legal/` — مخزن دانش و کاتالوگ کشف‌شده‌ی محصولات حقوقی (۲۱۷ آیتم در ۵ فایل) با طرح‌واره و طبقه‌بندی؛ ساخت و اعتبارسنجی با `node tools/legaltech/build-repository.mjs` (یا `--check`).
-- `plugins/vk-legal-commerce/` — هسته‌ی افزونه‌ی اختصاصی (نقش‌ها، CPTها، جدول‌ها، REST `vk/v1`، تنظیمات، گزارش رویداد و ایمپورتر کاتالوگ با WP-CLI)؛ روی وردپرس واقعی هنوز اجرا/تست نشده و نیازمند Staging است.
+- `.github/workflows/` — `daily-law-posts.yml` (تولید روزانه)، `platform-tests.yml` (تست‌های پنل/سرور و بررسی سایت)، `compress-image.yml`، `review-backfill.yml`، `seo-patch.yml`، `agent-cmd.yml`، `site-check.yml`، `import-posts.yml`، `bulk-generate.yml`.
+- `tools/agent/` — دستورهای عامل: `cmd.mjs`، `check-site.mjs` (بررسی سلامت سایت)، `rebuild-pages.mjs` (بازسازی صفحه‌ها از JSON)، `README.md`.
+- `data/legal/` — مخزن دانش و کاتالوگ کشف‌شده‌ی محصولات حقوقی (۲۱۷ آیتم در ۵ فایل).
+- `server.js` و `lib/admin/` — سرور و پنل مدیریت اختصاصی؛ `tests/platform.test.cjs` تست‌های یکپارچه؛ `Dockerfile`/`docker-compose.yml` اجرای کانتینری.
+- `data/admin/` و `data/shop/` (پس از اجرا) — داده‌ی خصوصی پنل و فروشگاه؛ در `.gitignore` و هرگز کامیت نمی‌شوند.
 
 ---
 

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پنل مدیریت | دفتر وکالت خلیلی</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0c1b2e">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body id="top" data-admin-page="app">
+
+<a class="vk-skip" href="#content">پرش به محتوا</a>
+
+<header class="vk-header">
+  <div class="vk-wrap vk-header__inner">
+    <a class="vk-brand" href="index.html">
+      <span class="vk-brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M4 6h16"/><path d="M4 6l-2.2 5.5M4 6l2.2 5.5"/><path d="M1.2 11.5a2.9 2.9 0 0 0 5.6 0"/><path d="M20 6l-2.2 5.5M20 6l2.2 5.5"/><path d="M17.2 11.5a2.9 2.9 0 0 0 5.6 0"/><path d="M7.5 20h9"/><circle cx="12" cy="3.5" r="1"/></svg>
+      </span>
+      <span>
+        <span class="vk-brand__name">پنل مدیریت دفتر</span>
+        <span class="vk-brand__tag">سامانه‌ی اختصاصی سایت</span>
+      </span>
+    </a>
+    <div class="vk-header__actions">
+      <a class="vk-header__nav" href="index.html">نمایش سایت</a>
+      <span class="vk-shop-badge vk-admin__userbadge" id="admin-user-badge" hidden></span>
+      <button class="vk-btn vk-btn--ghost" type="button" id="admin-logout" hidden>خروج</button>
+      <a class="vk-btn vk-btn--gold" href="tel:+989151195197">تماس با دفتر</a>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+
+  <section class="vk-section">
+    <div class="vk-wrap">
+
+      <div class="vk-panel vk-admin__boot" id="admin-boot" role="status" aria-live="polite">
+        در حال آماده‌سازی پنل مدیریت…
+      </div>
+
+      <!-- ورود با نام کاربری و رمز عبور -->
+      <div class="vk-panel vk-admin__login" id="admin-login" hidden>
+        <h1 class="vk-admin__login-title">ورود به پنل مدیریت</h1>
+        <p class="vk-contact__note">
+          این پنل اختصاصی سایت است و دسترسی به آن با حساب مدیریت دفتر انجام می‌شود.
+          رمز عبور از طریق متغیر محیطی <span dir="ltr">ADMIN_PASSWORD</span> تنظیم می‌شود و در کد ذخیره نمی‌شود.
+        </p>
+        <form id="admin-login-form" class="vk-form" novalidate>
+          <div class="vk-field vk-field--full">
+            <label for="login-username">نام کاربری</label>
+            <input class="vk-filter__input" id="login-username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          </div>
+          <div class="vk-field vk-field--full">
+            <label for="login-password">رمز عبور</label>
+            <input class="vk-filter__input" id="login-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="vk-hero__actions">
+            <button class="vk-btn vk-btn--gold" type="submit" id="admin-login-btn">ورود به پنل</button>
+          </div>
+        </form>
+        <p class="vk-shop-status" id="admin-login-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- بدنه‌ی پنل -->
+      <div id="admin-app" hidden>
+        <div class="vk-admin__layout">
+          <nav class="vk-admin__nav" aria-label="بخش‌های مدیریت">
+            <p class="vk-admin__nav-title">مدیریت سایت</p>
+            <ul id="admin-nav-main"></ul>
+            <p class="vk-admin__nav-title">فروشگاه</p>
+            <ul id="admin-nav-shop"></ul>
+            <p class="vk-admin__nav-title">داده‌ها و گزارش</p>
+            <ul id="admin-nav-data"></ul>
+          </nav>
+
+          <div class="vk-admin__main">
+            <div class="vk-admin__head">
+              <h1 class="vk-admin__title" id="admin-title">داشبورد</h1>
+              <p class="vk-contact__note" id="admin-subtitle"></p>
+            </div>
+
+            <div id="admin-toolbar" class="vk-admin__toolbar" hidden>
+              <input class="vk-filter__input" id="admin-search" type="search" placeholder="جستجو در رکوردها…" aria-label="جستجو">
+              <select class="vk-filter__input" id="admin-filter" aria-label="فیلتر وضعیت">
+                <option value="">همه‌ی وضعیت‌ها</option>
+              </select>
+              <button class="vk-btn vk-btn--ghost" type="button" id="admin-csv">خروجی CSV (Excel)</button>
+              <button class="vk-btn vk-btn--gold" type="button" id="admin-add">افزودن رکورد</button>
+            </div>
+
+            <div id="admin-view"></div>
+
+            <div id="admin-editor" class="vk-panel vk-admin__editor" hidden>
+              <form id="admin-form" class="vk-form" novalidate></form>
+              <div class="vk-hero__actions">
+                <button class="vk-btn vk-btn--gold" type="button" id="admin-save">ذخیره</button>
+                <button class="vk-btn vk-btn--ghost" type="button" id="admin-cancel">انصراف</button>
+              </div>
+            </div>
+
+            <p class="vk-shop-status" id="admin-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="vk-footer">
+  <div class="vk-wrap">
+    <div class="vk-footer__bottom" style="border-top:0;padding-top:0">
+      <span>© <span data-vk-year>۱۴۰۴</span> دفتر وکالت خلیلی — تمامی حقوق محفوظ است.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

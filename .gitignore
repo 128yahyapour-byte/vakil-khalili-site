@@ -1,0 +1,17 @@
+# داده‌های خصوصی و زمان اجرا (هرگز در گیت نگه داشته نشوند)
+.env
+.env.*
+!.env.example
+data/admin/
+data/shop/orders.json
+data/shop/secret.key
+data/shop/*.tmp
+data/shop/*.tmp-*
+data/shop/backups/
+data/**/backups/
+
+# وابستگی‌ها و خروجی‌های موقت
+node_modules/
+*.log
+.DS_Store
+coverage/
