@@ -9,6 +9,8 @@ data/shop/*.tmp
 data/shop/*.tmp-*
 data/shop/backups/
 data/services/
+data/media/
+data/site/
 data/**/backups/
 
 # وابستگی‌ها و خروجی‌های موقت

@@ -35,6 +35,21 @@ node tools/legaltech/build-repository.mjs --check  # فقط اعتبارسنجی
 node tools/legaltech/ai-tests.cjs
 ```
 
+## کتابخانه‌ی رسانه و تنظیمات سراسری سایت
+
+- `GET /api/admin/media` — فهرست تصاویر کتابخانه (نیاز به نشست پنل).
+- `POST /api/admin/media` — بارگذاری تصویر به‌صورت base64 با بررسی پسوند، نوع اعلام‌شده، امضای بایت‌ها و سقف ۵ مگابایت؛ فایل‌ها در `DATA_DIR/media` ذخیره می‌شوند.
+- `DELETE /api/admin/media/:id` — حذف تصویر و ثبت در لاگ عملیات.
+- `GET /media/<id>.<ext>` — سرو عمومی تصویر با نوع تعیین‌شده‌ی سرور.
+- `GET /api/admin/settings` و `PUT /api/admin/settings` — خواندن و ذخیره‌ی شماره‌ی تماس و شبکه‌های اجتماعی (واتساپ، تلگرام، ایتا، بله، اینستاگرام) در `DATA_DIR/site/settings.json`.
+- `GET /api/site-settings` — تنظیمات عمومی برای اعمال در صفحه‌های سایت با `assets/js/site-settings.js`.
+
+تست یکپارچه:
+
+```bash
+node --test tests/media-settings.test.cjs
+```
+
 ## اجرا روی GitHub Actions
 
 از تب Actions → «دستور عامل (agent cmd)» دستور زیر را اجرا کنید:

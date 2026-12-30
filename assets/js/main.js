@@ -2651,6 +2651,29 @@
 
 
 
+/* ---------- بارگذاری تنظیمات سراسری سایت (تلفن و شبکه‌های اجتماعی) ---------- */
+
+(function () {
+  "use strict";
+  var doc = document;
+  if (doc.querySelector('script[src*="assets/js/site-settings.js"]')) return;
+  var mainScript =
+    doc.currentScript || doc.querySelector('script[src*="assets/js/main.js"]');
+  var mainSrc = mainScript && mainScript.src ? mainScript.src : "";
+  var base = mainSrc ? mainSrc.replace(/assets\/js\/main\.js(?:[?#].*)?$/, "") : "";
+  var src = base
+    ? base + "assets/js/site-settings.js"
+    : /\/gh(?:anoon|avanin)\//.test(window.location.pathname || "")
+      ? "../assets/js/site-settings.js"
+      : "assets/js/site-settings.js";
+  var script = doc.createElement("script");
+  script.src = src;
+  script.async = false;
+  doc.head.appendChild(script);
+})();
+
+
+
 /* ---------- نماد اعتماد الکترونیکی در فوتر (سمت چپ) ---------- */
 
 (function () {

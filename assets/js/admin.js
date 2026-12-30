@@ -488,6 +488,8 @@
     nobat: { title: "نوبت‌های مشاوره", subtitle: "تأیید یا لغو نوبت‌های ثبت‌شده در صفحه‌ی رزرو نوبت" },
     serviceOrders: { title: "سفارش خدمات حقوقی", subtitle: "برآورد قیمت، مدارک خصوصی، ارجاع به کارشناس، پیام‌ها و تحویل نتیجه" },
     contracts: { title: "قراردادساز مرحله‌ای", subtitle: "قالب‌های قرارداد، پیش‌نویس‌ها و سفارش‌های بازبینی تخصصی" },
+    media: { title: "کتابخانه‌ی رسانه", subtitle: "بارگذاری، مشاهده و حذف تصاویر سایت" },
+    settings: { title: "تنظیمات سراسری سایت", subtitle: "شماره‌ی تماس و شبکه‌های اجتماعی در همه‌ی صفحه‌ها" },
     report: { title: "گزارش فروش و عملکرد", subtitle: "خلاصه‌ی فروش، محصولات و محتوا" },
     audit: { title: "لاگ عملیات", subtitle: "رویدادهای حساس پنل مدیریت" },
     backup: { title: "پشتیبان‌گیری و بازیابی", subtitle: "دریافت نسخه‌ی پشتیبان داده‌ها و بازگردانی آن" },
@@ -502,6 +504,8 @@
       { id: "posts", label: "ماده‌های قانونی" },
       { id: "pages", label: "صفحه‌ها و سئو" },
       { id: "contracts", label: "قراردادساز" },
+      { id: "media", label: "کتابخانه‌ی رسانه" },
+      { id: "settings", label: "تنظیمات سایت" },
     ];
     if (can("content:tasks")) main.push({ id: "tasks", label: "ابزارهای بازسازی" });
     groups.push({ title: "مدیریت سایت", id: "admin-nav-main", items: main });
@@ -3154,6 +3158,288 @@
     }
   }
 
+  /* ---------- کتابخانه‌ی رسانه ---------- */
+
+  function mediaFilePayload(file, done) {
+    if (!file) {
+      done("ابتدا یک تصویر انتخاب کنید.");
+      return;
+    }
+    if (!/^image\/(?:jpeg|png|webp|gif)$/i.test(file.type || "") && file.type !== "") {
+      done("فقط تصاویر JPG، PNG، WebP یا GIF مجاز هستند.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      done("حجم تصویر حداکثر ۵ مگابایت است.");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      done(null, { name: file.name, type: file.type || "", dataBase64: String(reader.result || "") });
+    };
+    reader.onerror = function () {
+      done("خواندن فایل تصویر ممکن نشد.");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function copyTextValue(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        function () {
+          return true;
+        },
+        function () {
+          return false;
+        }
+      );
+    }
+    return Promise.resolve(false);
+  }
+
+  function renderMediaView() {
+    var view = doc.getElementById("admin-view");
+    clear(view);
+    var canWrite = can("content:write");
+
+    if (canWrite) {
+      var uploadCard = el("div", "vk-panel vk-admin__section");
+      uploadCard.appendChild(el("h2", "vk-admin__section-title", "بارگذاری تصویر تازه"));
+      var fileInput = doc.createElement("input");
+      fileInput.type = "file";
+      fileInput.className = "vk-filter__input";
+      fileInput.id = "media-upload-file";
+      fileInput.accept = "image/jpeg,image/png,image/webp,image/gif";
+      uploadCard.appendChild(
+        formField(
+          "فایل تصویر",
+          fileInput,
+          "فقط JPG، PNG، WebP یا GIF؛ حداکثر ۵ مگابایت. پسوند، نوع اعلام‌شده و محتوای فایل در سرور بررسی می‌شود."
+        )
+      );
+      var uploadBtn = el("button", "vk-btn vk-btn--gold", "بارگذاری تصویر");
+      uploadBtn.type = "button";
+      uploadBtn.addEventListener("click", function () {
+        var file = fileInput.files && fileInput.files[0];
+        mediaFilePayload(file, async function (error, payload) {
+          if (error) {
+            showStatus(error, true);
+            return;
+          }
+          uploadBtn.disabled = true;
+          showStatus("در حال بارگذاری تصویر…");
+          var result = await api("/api/admin/media", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          });
+          uploadBtn.disabled = false;
+          if (!result.ok) {
+            showStatus(errorMessage(result, "بارگذاری تصویر انجام نشد."), true);
+            return;
+          }
+          fileInput.value = "";
+          showStatus("تصویر بارگذاری شد.");
+          loadMedia();
+        });
+      });
+      uploadCard.appendChild(uploadBtn);
+      view.appendChild(uploadCard);
+    }
+
+    var listCard = el("div", "vk-panel vk-admin__section");
+    listCard.appendChild(el("h2", "vk-admin__section-title", "تصاویر کتابخانه"));
+    listCard.appendChild(
+      el(
+        "p",
+        "vk-admin__hint",
+        "تصاویر از نشانی /media/… فقط‌خواندنی هستند و می‌توانید نشانی آن‌ها را برای استفاده در صفحه‌ها کپی کنید. حذف تصویر در لاگ عملیات ثبت می‌شود."
+      )
+    );
+    var listBox = el("div", "vk-admin__tablebox");
+    listCard.appendChild(listBox);
+    view.appendChild(listCard);
+
+    async function loadMedia() {
+      clear(listBox);
+      listBox.appendChild(el("p", "vk-contact__note", "در حال بارگذاری تصاویر…"));
+      var result = await api("/api/admin/media");
+      clear(listBox);
+      if (!result.ok) {
+        listBox.appendChild(el("p", "vk-maraje__warn", errorMessage(result, "دریافت تصاویر ممکن نشد.")));
+        return;
+      }
+      var items = (result.body && result.body.items) || [];
+      if (!items.length) {
+        listBox.appendChild(el("p", "vk-maraje__warn", "هنوز تصویری بارگذاری نشده است."));
+        return;
+      }
+      var grid = el("div", "vk-media-grid");
+      items.forEach(function (item) {
+        var card = el("article", "vk-media-card");
+        var img = doc.createElement("img");
+        img.src = item.url;
+        img.alt = item.name || "تصویر کتابخانه";
+        img.loading = "lazy";
+        img.decoding = "async";
+        card.appendChild(img);
+
+        var meta = el("div", "vk-media-card__meta");
+        meta.appendChild(el("strong", "", item.name || item.id));
+        meta.appendChild(el("p", "vk-admin__muted", serviceOrderFileSize(item.size) + " — " + faDateTime(item.uploadedAt)));
+        var urlInput = makeInput("text", "", item.url);
+        urlInput.readOnly = true;
+        urlInput.setAttribute("dir", "ltr");
+        urlInput.setAttribute("aria-label", "نشانی تصویر");
+        urlInput.addEventListener("focus", function () {
+          urlInput.select();
+        });
+        meta.appendChild(urlInput);
+
+        var actions = el("div", "vk-admin__row-actions");
+        var viewLink = el("a", "vk-btn vk-btn--ghost vk-admin__mini", "مشاهده");
+        viewLink.href = item.url;
+        viewLink.target = "_blank";
+        viewLink.rel = "noopener";
+        actions.appendChild(viewLink);
+        var copyBtn = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "کپی نشانی");
+        copyBtn.type = "button";
+        copyBtn.addEventListener("click", async function () {
+          var fullUrl = window.location.origin + item.url;
+          var copied = await copyTextValue(fullUrl);
+          if (!copied) {
+            urlInput.focus();
+            urlInput.select();
+            try {
+              copied = doc.execCommand("copy");
+            } catch (error) {
+              copied = false;
+            }
+          }
+          showStatus(copied ? "نشانی تصویر کپی شد." : "کپی شدن ممکن نشد؛ نشانی را دستی بردارید.", !copied);
+        });
+        actions.appendChild(copyBtn);
+        if (canWrite) {
+          var delBtn = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "حذف");
+          delBtn.type = "button";
+          delBtn.addEventListener("click", async function () {
+            if (!window.confirm("تصویر «" + (item.name || item.id) + "» حذف شود؟ این عملیات در لاگ ثبت می‌شود.")) return;
+            delBtn.disabled = true;
+            var delResult = await api("/api/admin/media/" + encodeURIComponent(item.id), { method: "DELETE" });
+            if (!delResult.ok) {
+              delBtn.disabled = false;
+              showStatus(errorMessage(delResult, "حذف تصویر انجام نشد."), true);
+              return;
+            }
+            showStatus("تصویر حذف شد.");
+            loadMedia();
+          });
+          actions.appendChild(delBtn);
+        }
+        meta.appendChild(actions);
+        card.appendChild(meta);
+        grid.appendChild(card);
+      });
+      listBox.appendChild(grid);
+    }
+
+    loadMedia();
+  }
+
+  /* ---------- تنظیمات سراسری سایت ---------- */
+
+  async function renderSettingsView() {
+    var view = doc.getElementById("admin-view");
+    clear(view);
+    view.appendChild(el("p", "vk-contact__note", "در حال دریافت تنظیمات سایت…"));
+    var result = await api("/api/admin/settings");
+    clear(view);
+    if (!result.ok) {
+      view.appendChild(el("p", "vk-maraje__warn", errorMessage(result, "دریافت تنظیمات سایت ممکن نشد.")));
+      return;
+    }
+    var settings = (result.body && result.body.settings) || {};
+
+    var card = el("div", "vk-panel vk-admin__section");
+    card.appendChild(el("h2", "vk-admin__section-title", "اطلاعات تماس و شبکه‌های اجتماعی"));
+    card.appendChild(
+      el(
+        "p",
+        "vk-admin__hint",
+        "این مقادیر در همه‌ی صفحه‌های سایت اعمال می‌شوند: دکمه‌های تماس تلفنی، واتساپ، تلگرام، ایتا، بله و اینستاگرام. تغییرات پس از ذخیره، با بازشدن یا تازه‌سازی صفحه‌های سایت نمایان می‌شوند."
+      )
+    );
+
+    var fields = [
+      { key: "phone", label: "شماره‌ی تلفن دفتر", hint: "مثلاً ۰۹۱۵۱۱۹۵۱۹۷ یا +989151195197", type: "tel" },
+      { key: "whatsapp", label: "واتساپ", hint: "شماره‌ی واتساپ (مثلاً 989151195197) یا نام کاربری (مثلاً halehkhalili)" },
+      { key: "telegram", label: "تلگرام", hint: "نام کاربری (مثلاً channel) یا شماره با پیش‌شماره (مثلاً +989151195197)" },
+      { key: "eitaa", label: "ایتا", hint: "نام کاربری یا شماره‌ی حساب/کانال در ایتا" },
+      { key: "bale", label: "بله", hint: "نام کاربری یا شماره‌ی حساب/کانال در بله" },
+      { key: "instagram", label: "اینستاگرام", hint: "نام کاربری اینستاگرام بدون @" },
+    ];
+    var inputs = {};
+    fields.forEach(function (field) {
+      var input = makeInput(field.type || "text", "settings-" + field.key, settings[field.key] || "");
+      input.setAttribute("dir", "ltr");
+      input.setAttribute("autocomplete", "off");
+      input.setAttribute("spellcheck", "false");
+      inputs[field.key] = input;
+      card.appendChild(formField(field.label, input, field.hint));
+    });
+
+    card.appendChild(
+      el(
+        "p",
+        "vk-admin__hint",
+        "نشانی‌های فعلی: " +
+          (settings.phoneTel || "—") +
+          " · " +
+          (settings.whatsappUrl || "—") +
+          " · " +
+          (settings.telegramUrl || "—") +
+          " · " +
+          (settings.instagramUrl || "—")
+      )
+    );
+    if (settings.updatedAt) {
+      card.appendChild(
+        el(
+          "p",
+          "vk-admin__muted",
+          "آخرین به‌روزرسانی: " + faDateTime(settings.updatedAt) + (settings.updatedBy ? " — " + settings.updatedBy : "")
+        )
+      );
+    }
+
+    if (can("content:write")) {
+      var saveBtn = el("button", "vk-btn vk-btn--gold", "ذخیره‌ی تنظیمات");
+      saveBtn.type = "button";
+      saveBtn.addEventListener("click", async function () {
+        var payload = {};
+        fields.forEach(function (field) {
+          payload[field.key] = inputs[field.key].value.trim();
+        });
+        saveBtn.disabled = true;
+        showStatus("در حال ذخیره‌ی تنظیمات…");
+        var saveResult = await api("/api/admin/settings", {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+        saveBtn.disabled = false;
+        if (!saveResult.ok) {
+          showStatus(errorMessage(saveResult, "ذخیره‌ی تنظیمات انجام نشد."), true);
+          return;
+        }
+        showStatus("تنظیمات سایت ذخیره شد و در صفحه‌های سایت اعمال می‌شود.");
+        renderSettingsView();
+      });
+      card.appendChild(saveBtn);
+    } else {
+      card.appendChild(el("p", "vk-contact__note", "نقش شما فقط اجازه‌ی مشاهده‌ی تنظیمات را دارد."));
+    }
+    view.appendChild(card);
+  }
+
   /* ---------- مسیریابی نماها ---------- */
 
   function setHeading(viewId) {
@@ -3202,6 +3488,16 @@
     if (view === "contracts") {
       toolbar.hidden = true;
       renderContractsView();
+      return;
+    }
+    if (view === "media") {
+      toolbar.hidden = true;
+      renderMediaView();
+      return;
+    }
+    if (view === "settings") {
+      toolbar.hidden = true;
+      renderSettingsView();
       return;
     }
     if (view === "tasks") {

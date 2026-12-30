@@ -23,6 +23,7 @@ const crypto = require("node:crypto");
 const { createAiApi } = require("./lib/ai-http.js");
 const { createAuth, ROLE_NAMES } = require("./lib/admin/auth.js");
 const { createContent, CATEGORIES } = require("./lib/admin/content.js");
+const { createMediaSettings } = require("./lib/admin/media-settings.js");
 const { createServiceOrders } = require("./lib/services/service-orders.js");
 const { createContractsApi } = require("./lib/contracts/http.js");
 
@@ -554,6 +555,12 @@ const adminAuth = createAuth({
 });
 
 const adminContent = createContent({ siteRoot: CONTENT_ROOT, adminDir: ADMIN_DIR });
+
+const mediaSettings = createMediaSettings({
+  dataDir: STORE_ROOT,
+  sendJson,
+  securityHeaders: SECURITY_HEADERS,
+});
 
 const serviceOrders = createServiceOrders({
   dataDir: STORE_ROOT,
@@ -1480,6 +1487,66 @@ async function adminApi(request, response, pathname, url) {
       });
       return;
     }
+  }
+
+  /* ---------- کتابخانه‌ی رسانه و تنظیمات سراسری سایت ---------- */
+
+  if (entity === "media") {
+    if (!second && method === "GET") {
+      if (!adminCan(response, session, "content:read")) return;
+      sendModuleResult(response, mediaSettings.listMedia());
+      return;
+    }
+    if (!second && method === "POST") {
+      if (!adminCan(response, session, "content:write")) return;
+      const body = await adminJsonBody(request, response, 8 * 1024 * 1024);
+      if (!body) return;
+      const result = mediaSettings.uploadMedia(body, session.username);
+      if (result.body && result.body.ok && result.body.item) {
+        adminAudit(
+          "media.upload",
+          "media",
+          result.body.item.id,
+          { name: result.body.item.name, size: result.body.item.size },
+          false,
+          session.username
+        );
+      }
+      sendModuleResult(response, result);
+      return;
+    }
+    if (second && !third && method === "DELETE") {
+      if (!adminCan(response, session, "content:write")) return;
+      const result = mediaSettings.removeMedia(second);
+      if (result.body && result.body.ok) {
+        adminAudit("media.delete", "media", second, null, true, session.username);
+      }
+      sendModuleResult(response, result);
+      return;
+    }
+    sendJson(response, 405, { error: "method_not_allowed", message: "این عملیات برای کتابخانه‌ی رسانه پشتیبانی نمی‌شود." });
+    return;
+  }
+
+  if (entity === "settings") {
+    if (!second && method === "GET") {
+      if (!adminCan(response, session, "content:read")) return;
+      sendModuleResult(response, mediaSettings.getAdminSettings());
+      return;
+    }
+    if (!second && method === "PUT") {
+      if (!adminCan(response, session, "content:write")) return;
+      const body = await adminJsonBody(request, response, 16 * 1024);
+      if (!body) return;
+      const result = mediaSettings.saveSettings(body, session.username);
+      if (result.body && result.body.ok) {
+        adminAudit("settings.update", "settings", null, { fields: Object.keys(body).slice(0, 12) }, false, session.username);
+      }
+      sendModuleResult(response, result);
+      return;
+    }
+    sendJson(response, 405, { error: "method_not_allowed", message: "این عملیات برای تنظیمات سایت پشتیبانی نمی‌شود." });
+    return;
   }
 
   /* ---------- قراردادساز مرحله‌ای ---------- */
@@ -2439,6 +2506,14 @@ const server = http.createServer(async (request, response) => {
     }
     if (pathname.startsWith("/api/services/")) {
       await serviceOrders.handlePublic(request, response, pathname, url);
+      return;
+    }
+    if (pathname === "/api/site-settings" && request.method === "GET") {
+      sendJson(response, 200, mediaSettings.publicPayload());
+      return;
+    }
+    if (pathname.startsWith("/media/")) {
+      mediaSettings.serveMedia(request, response, pathname);
       return;
     }
     if (pathname.startsWith("/api/admin/")) {

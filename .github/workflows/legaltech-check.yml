@@ -6,8 +6,14 @@ on:
       - "data/legal/**"
       - "tools/legaltech/**"
       - "lib/**"
+      - "tests/media-settings.test.cjs"
       - "assets/js/ai.js"
+      - "assets/js/admin.js"
+      - "assets/js/main.js"
+      - "assets/js/site-settings.js"
       - "assets/css/ai.css"
+      - "assets/css/main.css"
+      - "admin.html"
       - "ai-assistant.html"
       - "server.js"
       - ".github/workflows/legaltech-check.yml"
@@ -16,8 +22,14 @@ on:
       - "data/legal/**"
       - "tools/legaltech/**"
       - "lib/**"
+      - "tests/media-settings.test.cjs"
       - "assets/js/ai.js"
+      - "assets/js/admin.js"
+      - "assets/js/main.js"
+      - "assets/js/site-settings.js"
       - "assets/css/ai.css"
+      - "assets/css/main.css"
+      - "admin.html"
       - "ai-assistant.html"
       - "server.js"
       - ".github/workflows/legaltech-check.yml"
@@ -48,8 +60,19 @@ jobs:
           node --check assets/js/ai.js
           if [ -f server.js ]; then node --check server.js; fi
 
+      - name: بررسی سینتکس کتابخانه‌ی رسانه و تنظیمات سایت
+        run: |
+          set -e
+          node --check lib/admin/media-settings.js
+          node --check assets/js/site-settings.js
+          node --check assets/js/admin.js
+          node --check assets/js/main.js
+
       - name: تست جستجوی معنایی، دستیار و حریم خصوصی اسناد
         run: node tools/legaltech/ai-tests.cjs
+
+      - name: تست کتابخانه‌ی رسانه و تنظیمات سراسری سایت
+        run: node --test tests/media-settings.test.cjs
 
       - name: ساخت خروجی مخزن دانش
         run: node tools/legaltech/build-repository.mjs
