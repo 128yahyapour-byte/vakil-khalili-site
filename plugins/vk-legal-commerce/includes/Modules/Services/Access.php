@@ -35,7 +35,7 @@ final class Access {
 			return true;
 		}
 
-		return in_array( 'vk_manage_service_requests', $viewer_caps, true );
+		return $viewer_id > 0 && in_array( 'vk_manage_service_requests', $viewer_caps, true );
 	}
 
 	/**
@@ -56,6 +56,6 @@ final class Access {
 			return true;
 		}
 
-		return in_array( 'vk_review_documents', $viewer_caps, true );
+		return $viewer_id > 0 && in_array( 'vk_review_documents', $viewer_caps, true );
 	}
 }
