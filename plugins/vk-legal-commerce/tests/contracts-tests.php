@@ -64,11 +64,11 @@ $normalized = TemplateSchema::normalize_definition(
 
 check( 'id normalized to lowercase underscore', 'party_one' === $normalized['fields'][0]['id'] );
 check( 'duplicate field id dropped', count( $normalized['fields'] ) === 4 );
-check( 'unknown type falls back to text', 'text' === $normalized['fields'][2]['type'] );
-check( 'unknown step falls back to subject', 'subject' === $normalized['fields'][2]['step'] );
+check( 'unknown type falls back to text', 'text' === $normalized['fields'][1]['type'] );
+check( 'unknown step falls back to subject', 'subject' === $normalized['fields'][1]['step'] );
 check( 'boolean required normalized', true === $normalized['fields'][0]['required'] );
-check( 'select options trimmed and unique', array( 'الف', 'ب' ) === $normalized['fields'][3]['options'] );
-check( 'show_if condition normalized', array( 'field' => 'pick', 'equals' => 'ب' ) === $normalized['fields'][4]['show_if'] );
+check( 'select options trimmed and unique', array( 'الف', 'ب' ) === $normalized['fields'][2]['options'] );
+check( 'show_if condition normalized', array( 'field' => 'pick', 'equals' => 'ب' ) === $normalized['fields'][3]['show_if'] );
 check( 'description trimmed', 'توضیح' === $normalized['description'] );
 check( 'clause id defaults to c<position>', 'c1' === $normalized['clauses'][0]['id'] && 'c2' === $normalized['clauses'][1]['id'] );
 check( 'invalid clause type falls back to general', 'general' === $normalized['clauses'][1]['type'] );
