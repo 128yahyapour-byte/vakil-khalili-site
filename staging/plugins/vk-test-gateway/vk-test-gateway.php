@@ -145,7 +145,7 @@ add_action(
 		if ( empty( $_REQUEST['vk_test_gateway'] ) || 'bank' !== $_REQUEST['vk_test_gateway'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- signed with HMAC below.
 			return;
 		}
-		if ( ! class_exists( 'WC' ) || ! class_exists( 'VK_Test_Gateway_Helper' ) ) {
+		if ( ! function_exists( 'WC' ) || ! class_exists( 'WooCommerce' ) || ! class_exists( 'VK_Test_Gateway_Helper' ) ) {
 			return;
 		}
 

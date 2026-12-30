@@ -85,7 +85,7 @@ form_sig=$(value_of sig)
 pass "درگاه آزمایشی صفحه‌ی پرداخت را نشان داد"
 
 # 5) کلیک روی «پرداخت موفق» (POST امضاشده)
-result=$(jar_curl -L -o "$TMP/received.html" -w '%{http_code} %{url_effective}' -X POST "$STAGING_URL/" \
+result=$(jar_curl -L -o "$TMP/received.html" -w '%{http_code} %{url_effective}' "$STAGING_URL/" \
 	--data-urlencode "vk_test_gateway=bank" \
 	--data-urlencode "order=$form_order" \
 	--data-urlencode "key=$form_key" \
