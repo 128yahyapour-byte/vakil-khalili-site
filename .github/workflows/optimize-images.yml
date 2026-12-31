@@ -1,0 +1,83 @@
+name: بهینه‌سازی WebP تصاویر
+
+# برای تصاویر PNG/JPG که نسخه‌ی WebP ندارند، فایل .webp می‌سازد و کامیت می‌کند.
+# نسخه‌ی اصلی (برای og:image و مرورگرهای قدیمی) دست‌نخورده می‌ماند.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "assets/img/*.png"
+      - "assets/img/*.jpg"
+      - "assets/img/*.jpeg"
+      - "assets/img/ghanoon/*.png"
+      - "assets/img/ghanoon/*.jpg"
+      - "assets/img/ghanoon/*.jpeg"
+      - ".github/workflows/optimize-images.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: optimize-webp
+  cancel-in-progress: false
+
+jobs:
+  webp:
+    name: ساخت نسخه‌ی WebP
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Convert missing images to WebP
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+
+          created = 0
+          skipped = 0
+          for folder in (Path("assets/img"), Path("assets/img/ghanoon")):
+              if not folder.exists():
+                  continue
+              for path in sorted(folder.iterdir()):
+                  if path.suffix.lower() not in {".png", ".jpg", ".jpeg"}:
+                      continue
+                  target = path.with_suffix(".webp")
+                  if target.exists():
+                      skipped += 1
+                      continue
+                  try:
+                      with Image.open(path) as image:
+                          if image.mode in ("RGBA", "LA", "P"):
+                              rgba = image.convert("RGBA")
+                              background = Image.new("RGB", rgba.size, (255, 255, 255))
+                              background.paste(rgba, mask=rgba.split()[-1])
+                              result = background
+                          else:
+                              result = image.convert("RGB")
+                          result.save(target, "WEBP", quality=82, method=6)
+                      created += 1
+                  except Exception as error:  # noqa: BLE001
+                      print(f"skip {path}: {error}")
+          print(f"webp created: {created}, already existed: {skipped}")
+          PY
+
+      - name: Commit new WebP files
+        run: |
+          if git status --porcelain -- 'assets/img' | grep -q '\.webp'; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add 'assets/img/**/*.webp' 'assets/img/*.webp' 2>/dev/null || git add assets/img
+            git commit -m "بهینه‌سازی تصاویر: ساخت نسخه‌ی WebP"
+            git push
+          else
+            echo "WebP تازه‌ای ساخته نشد."
+          fi

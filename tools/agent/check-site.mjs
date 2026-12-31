@@ -300,15 +300,119 @@ function checkSchema(html, file, schema) {
   }
 }
 
+/* ---------- بررسی تصاویر، دسترس‌پذیری و شناسه‌ها ---------- */
+
+function checkImages(html, file) {
+  for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+    const tag = m[0];
+    if (!/\balt\s*=/i.test(tag) && !/\bdata-x-alt\s*=/i.test(tag)) {
+      fail("تصویر بدون متن جایگزین (alt) است.", file);
+    }
+    if (/\bsrc\s*=\s*["'][^"']+["']/i.test(tag)) {
+      if (!/\bwidth\s*=\s*["']?\d+/i.test(tag) || !/\bheight\s*=\s*["']?\d+/i.test(tag)) {
+        fail("تصویر بدون width/height است؛ برای جلوگیری از جابه‌جایی چیدمان (CLS) لازم است.", file);
+      }
+      const lazy = /\bloading\s*=\s*["']lazy["']/i.test(tag);
+      const high = /\bfetchpriority\s*=\s*["']high["']/i.test(tag);
+      if (!lazy && !high) {
+        fail('تصویر بدون loading="lazy" یا fetchpriority="high" است.', file);
+      }
+    }
+  }
+}
+
+function labelScan(html) {
+  const labelFor = new Set();
+  const wrapped = new Set();
+  const wrappedTags = [];
+  for (const block of html.matchAll(/<label\b([^>]*)>([\s\S]*?)<\/label>/gi)) {
+    const attrs = block[1];
+    const inner = block[2];
+    const forAttr = (attrs.match(/\bfor\s*=\s*["']([^"']+)["']/i) || [])[1];
+    if (forAttr) labelFor.add(forAttr);
+    for (const ctrl of inner.matchAll(/<(?:input|select|textarea)\b[^>]*>/gi)) {
+      const cid = (ctrl[0].match(/\bid\s*=\s*["']([^"']+)["']/i) || [])[1];
+      if (cid) wrapped.add(cid);
+      else wrappedTags.push(ctrl[0]);
+    }
+  }
+  return { labelFor, wrapped, wrappedTags };
+}
+
+function accessibleNameOk(attrs, inner) {
+  if (/\b(?:aria-label(?:ledby)?|data-x-aria-label(?:ledby)?)\s*=\s*["'][^"']+["']/i.test(attrs)) return true;
+  if (/\btitle\s*=\s*["'][^"']+["']/i.test(attrs)) return true;
+  const plain = inner
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<svg[\s\S]*?<\/svg>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&[a-z#0-9]+;/gi, " ")
+    .trim();
+  if (plain) return true;
+  if (/\bdata-x\s*=/i.test(inner)) return true;
+  if (/<img\b[^>]*\b(alt|data-x-alt)\s*=\s*["'][^"']+["']/i.test(inner)) return true;
+  const svg = inner.match(/<svg\b[\s\S]*?<\/svg>/i);
+  if (svg) {
+    const svgTag = (svg[0].match(/<svg\b[^>]*>/i) || [""])[0];
+    if (/\baria-label\s*=\s*["'][^"']+["']/i.test(svgTag) || /<title\b/i.test(svg[0])) return true;
+  }
+  return false;
+}
+
+function checkAccessibility(html, file) {
+  const { labelFor, wrapped, wrappedTags } = labelScan(html);
+  for (const m of html.matchAll(/<(input|select|textarea)\b[^>]*>/gi)) {
+    const tag = m[0];
+    const tagName = m[1].toLowerCase();
+    if (tagName === "input" && /\btype\s*=\s*["'](hidden|submit|button|reset|image)["']/i.test(tag)) continue;
+    const id = (tag.match(/\bid\s*=\s*["']([^"']+)["']/i) || [])[1] || "";
+    const hasAria =
+      /\b(?:aria-label(?:ledby)?|data-x-aria-label(?:ledby)?)\s*=\s*["'][^"']+["']/i.test(tag) ||
+      /\btitle\s*=\s*["'][^"']+["']/i.test(tag);
+    const labelled = (id && (labelFor.has(id) || wrapped.has(id))) || wrappedTags.includes(tag);
+    if (!hasAria && !labelled) {
+      fail(`کنترل فرم <${tagName}> بدون برچسب (label) یا aria-label است.`, file);
+    }
+  }
+  for (const m of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    if (!/\bhref\s*=/i.test(m[1])) continue;
+    if (!accessibleNameOk(m[1], m[2])) {
+      fail("پیوند بدون نام قابل‌دسترس (متن یا aria-label) است.", file);
+    }
+  }
+  for (const m of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+    if (!accessibleNameOk(m[1], m[2])) {
+      fail("دکمه بدون نام قابل‌دسترس (متن یا aria-label) است.", file);
+    }
+  }
+  if (/<header\b/i.test(html) && !/class=["'][^"']*vk-skip/.test(html)) {
+    warn(`${rel(file)}: پیوند «پرش به محتوا» (vk-skip) در صفحه نیست.`);
+  }
+  if (/\btabindex\s*=\s*["']?[1-9]/i.test(html)) {
+    warn(`${rel(file)}: tabindex مثبت در صفحه استفاده شده است.`);
+  }
+}
+
+function checkDuplicateIds(html, file) {
+  const counts = new Map();
+  for (const m of html.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)) {
+    const id = m[1];
+    const next = (counts.get(id) || 0) + 1;
+    counts.set(id, next);
+    if (next === 2) warn(`${rel(file)}: شناسه‌ی تکراری در صفحه: ${id}`);
+  }
+}
+
 function checkPage(file) {
   const html = fs.readFileSync(file, "utf8");
+  const relativePath = rel(file).split(path.sep).join("/");
   const isArticle = rel(file).startsWith(`ghanoon${path.sep}`);
   const is404 = path.basename(file) === "404.html";
 
-  if (!/<html[^>]*\blang=["']fa["']/i.test(html)) warn(`${rel(file)}: lang="fa" در تگ html نیست.`);
-  if (!/<html[^>]*\bdir=["']rtl["']/i.test(html)) warn(`${rel(file)}: dir="rtl" در تگ html نیست.`);
-  if (!/<meta[^>]*\bcharset=/i.test(html)) warn(`${rel(file)}: meta charset نیست.`);
-  if (!/<meta[^>]*name=["']viewport["']/i.test(html)) warn(`${rel(file)}: meta viewport نیست.`);
+  if (!/<html[^>]*\blang=["']fa["']/i.test(html)) fail('lang="fa" در تگ html نیست.', file);
+  if (!/<html[^>]*\bdir=["']rtl["']/i.test(html)) fail('dir="rtl" در تگ html نیست.', file);
+  if (!/<meta[^>]*\bcharset=/i.test(html)) fail("meta charset نیست.", file);
+  if (!/<meta[^>]*name=["']viewport["']/i.test(html)) fail("meta viewport نیست.", file);
 
   const title = ((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").trim();
   if (!title) fail("تگ title نیست یا خالی است.", file);
@@ -316,10 +420,15 @@ function checkPage(file) {
   const description = metaContent(html, "name", "description").trim();
   if (!description && !noindexPage) fail("meta description نیست یا خالی است.", file);
   const canonical = canonicalOf(html).trim();
+  const expectedCanonical = relativePath === "index.html" ? `${SITE}/` : `${SITE}/${relativePath}`;
   if (!canonical) {
     if (!is404 && !noindexPage) fail("لینک canonical نیست.", file);
-  } else if (!noindexPage && !canonical.startsWith(SITE)) {
-    fail(`canonical بیرون از دامنه است: ${canonical}`, file);
+  } else if (!noindexPage) {
+    if (!canonical.startsWith(SITE)) {
+      fail(`canonical بیرون از دامنه است: ${canonical}`, file);
+    } else if (canonical !== expectedCanonical) {
+      fail(`canonical با نشانی صفحه نمی‌خواند: ${canonical} (انتظار ${expectedCanonical})`, file);
+    }
   }
 
   if (!noindexPage) {
@@ -339,6 +448,9 @@ function checkPage(file) {
   const schema = collectSchema(html);
   if (schema.found) checkSchema(html, file, schema);
   checkBlankTargets(html, file);
+  checkImages(html, file);
+  checkAccessibility(html, file);
+  checkDuplicateIds(html, file);
 
   // متن صفحه در کد HTML رمزگذاری شده (data-x)؛ برای بررسی، اول روشن میشود
   if (isArticle && !/جایگزین مشاوره/.test(decodeHtml(html))) {
@@ -367,20 +479,32 @@ function checkPage(file) {
       fail(`بررسی لینک «${ref}» خطا داد: ${err.message}`, file);
     }
   }
+
+  return { file, relativePath, noindex: noindexPage };
 }
 
 /* ---------- اجرا ---------- */
 
 const ghanoonDir = path.join(ROOT, "ghanoon");
+const ghavaninDir = path.join(ROOT, "ghavanin");
 const rootPages = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).sort();
 const articlePages = fs.existsSync(ghanoonDir)
   ? fs.readdirSync(ghanoonDir).filter((f) => f.endsWith(".html")).sort()
   : [];
-const pages = [...rootPages.map((f) => path.join(ROOT, f)), ...articlePages.map((f) => path.join(ghanoonDir, f))];
+const lawPages = fs.existsSync(ghavaninDir)
+  ? fs.readdirSync(ghavaninDir).filter((f) => f.endsWith(".html")).sort()
+  : [];
+const pages = [
+  ...rootPages.map((f) => path.join(ROOT, f)),
+  ...articlePages.map((f) => path.join(ghanoonDir, f)),
+  ...lawPages.map((f) => path.join(ghavaninDir, f)),
+];
 
+const pageInfo = [];
 for (const file of pages) {
   try {
-    checkPage(file);
+    const info = checkPage(file);
+    if (info) pageInfo.push(info);
   } catch (err) {
     fail(`بررسی صفحه خطا داد: ${err.message}`, file);
   }
@@ -483,6 +607,29 @@ if (!fs.existsSync(sitemapFile)) {
   }
   for (const name of articlePages) {
     if (!xml.includes(`${SITE}/ghanoon/${name}`)) fail(`صفحه‌ی ghanoon/${name} در sitemap.xml نیست.`);
+  }
+  const locSet = new Set(locs);
+  for (const info of pageInfo) {
+    if (!info || info.relativePath === "404.html") continue;
+    const expected = info.relativePath === "index.html" ? `${SITE}/` : `${SITE}/${info.relativePath}`;
+    if (info.noindex) {
+      if (locSet.has(expected)) fail(`صفحه‌ی noindex نباید در sitemap.xml باشد: ${expected}`);
+    } else if (!locSet.has(expected)) {
+      fail(`صفحه‌ی ایندکس‌پذیر در sitemap.xml نیست: ${expected}`);
+    }
+  }
+}
+
+// اسکیمای محصول فروشگاه (Product + Offer + BreadcrumbList) در اسکریپت فروشگاه
+const shopScript = path.join(ROOT, "assets", "js", "shop.js");
+if (!fs.existsSync(shopScript)) {
+  fail("فایل assets/js/shop.js وجود ندارد.");
+} else {
+  const source = fs.readFileSync(shopScript, "utf8");
+  for (const marker of ['"@type": "Product"', '"@type": "Offer"', '"@type": "BreadcrumbList"']) {
+    if (!source.includes(marker)) {
+      fail(`اسکیمای محصول در assets/js/shop.js کامل نیست (نبود ${marker}).`, shopScript);
+    }
   }
 }
 

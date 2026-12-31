@@ -81,6 +81,8 @@ jobs:
             lib/contracts/export.js \
             lib/contracts/http.js \
             lib/services/service-orders.js \
+            lib/seo/redirects.js \
+            lib/ops/monitor.js \
             assets/js/admin.js \
             assets/js/account.js \
             assets/js/shop.js \

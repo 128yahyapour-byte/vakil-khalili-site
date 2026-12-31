@@ -8522,6 +8522,266 @@ body.vk-sitemenu-open {
   }
 }
 
+/* ---------- پرونده‌ی من (parvande-man) ---------- */
+
+.vk-pm-page .vk-pm__badge {
+  display: inline-block;
+  margin-inline-start: 10px;
+  padding: 3px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+  background: color-mix(in srgb, var(--vk-gold-500) 14%, var(--vk-bg));
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+  vertical-align: middle;
+}
+
+.vk-pm__storage {
+  margin-bottom: var(--vk-space-2);
+}
+
+.vk-pm__card {
+  margin-bottom: var(--vk-space-2);
+  padding: 0;
+  overflow: hidden;
+}
+
+.vk-pm__card > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.vk-pm__card > summary::-webkit-details-marker {
+  display: none;
+}
+
+.vk-pm__card > summary::after {
+  content: "";
+  inline-size: 10px;
+  block-size: 10px;
+  flex: none;
+  border-inline-end: 2px solid var(--vk-text-muted);
+  border-block-end: 2px solid var(--vk-text-muted);
+  transform: rotate(45deg);
+  transition: transform var(--vk-transition-fast);
+}
+
+.vk-pm__card[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+.vk-pm__card-title {
+  font-family: var(--vk-font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--vk-text);
+}
+
+.vk-pm__count {
+  flex: none;
+  padding: 3px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--vk-text-muted);
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+}
+
+.vk-pm__body {
+  padding: 4px 18px 16px;
+  border-top: 1px solid var(--vk-border);
+}
+
+.vk-pm__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.vk-pm__item {
+  padding: 10px 12px;
+  background: var(--vk-bg);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-pm__item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vk-pm__item-head a {
+  font-weight: 700;
+  color: var(--vk-accent-strong);
+}
+
+.vk-pm__badge--type,
+.vk-pm__badge--check {
+  flex: none;
+  padding: 2px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--vk-text-muted);
+  border: 1px solid var(--vk-border);
+  border-radius: var(--vk-radius-pill);
+}
+
+.vk-pm__badge--check {
+  color: #9c4a33;
+  border-color: color-mix(in srgb, #9c4a33 35%, var(--vk-border));
+}
+
+.vk-pm__check-item.is-ready .vk-pm__badge--check {
+  color: #1e6b3a;
+  border-color: color-mix(in srgb, #1e6b3a 35%, var(--vk-border));
+}
+
+.vk-pm__note {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--vk-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--vk-gold-500);
+}
+
+.vk-pm__list--checks {
+  margin-top: 8px;
+}
+
+.vk-pm__check-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+  border-bottom: 1px dashed var(--vk-border);
+}
+
+.vk-pm__check-item:last-child {
+  border-bottom: 0;
+}
+
+.vk-pm__check-item.is-ready {
+  color: var(--vk-text);
+}
+
+.vk-pm__check-text {
+  overflow-wrap: anywhere;
+}
+
+.vk-pm__check-group + .vk-pm__check-group {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--vk-border);
+}
+
+.vk-pm__empty {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--vk-text-muted);
+}
+
+.vk-pm__empty a,
+.vk-pm__storage a {
+  color: var(--vk-accent-strong);
+  font-weight: 600;
+}
+
+.vk-pm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: var(--vk-space-2);
+}
+
+.vk-pm__status {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.8;
+  color: #1e6b3a;
+  background: color-mix(in srgb, #1e6b3a 8%, var(--vk-surface));
+  border: 1px solid color-mix(in srgb, #1e6b3a 35%, var(--vk-border));
+  border-radius: var(--vk-radius-sm);
+}
+
+.vk-pm__status.is-error {
+  color: #9c4a33;
+  background: color-mix(in srgb, #9c4a33 8%, var(--vk-surface));
+  border-color: color-mix(in srgb, #9c4a33 35%, var(--vk-border));
+}
+
+@media (prefers-color-scheme: dark) {
+  .vk-pm__status {
+    color: #9fe0b5;
+  }
+
+  .vk-pm__status.is-error {
+    color: #f2b9a4;
+  }
+
+  .vk-pm__badge--check {
+    color: #f2b9a4;
+  }
+
+  .vk-pm__check-item.is-ready .vk-pm__badge--check {
+    color: #9fe0b5;
+  }
+}
+
+/* شیت چاپ پرونده‌ی من: فقط عنوان و سه فهرست روی کاغذ می‌آید */
+@media print {
+  .vk-pm-page header.vk-header,
+  .vk-pm-page footer.vk-footer,
+  .vk-pm-page .vk-call,
+  .vk-pm-page .vk-pm__actions,
+  .vk-pm-page .vk-pm__status,
+  .vk-pm-page .vk-pm__storage,
+  .vk-pm-page .vk-pm__badge,
+  .vk-pm-page .vk-hero__actions,
+  .vk-pm-page #contact {
+    display: none !important;
+  }
+
+  .vk-pm-page .vk-hero {
+    padding: 0;
+  }
+
+  .vk-pm-page .vk-hero__title {
+    margin-bottom: 8px !important;
+  }
+
+  .vk-pm-page .vk-pm__card {
+    box-shadow: none;
+    break-inside: avoid;
+    margin-bottom: 12px;
+  }
+
+  .vk-pm-page .vk-pm__card[hidden] {
+    display: none !important;
+  }
+}
+
 /* ---------- پنل مدیریت اختصاصی (admin platform) ---------- */
 
 #admin-boot[hidden],
@@ -8940,3 +9200,4 @@ body.vk-sitemenu-open {
     width: 100%;
   }
 }
+

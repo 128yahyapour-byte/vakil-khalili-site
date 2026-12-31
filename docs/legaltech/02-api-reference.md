@@ -24,6 +24,7 @@
 | متد | مسیر | مجوز | کاربرد |
 | --- | --- | --- | --- |
 | GET | `/overview` | `report:read` | آمار موجودیت‌ها، محصولات/فروش، محتوای سایت و `system` (نوشتنی‌بودن داده، احراز هویت، AI) |
+| GET | `/monitor` | `report:read` | پایش خطا و سلامت: `{ok,health:{status,time},monitor:{version,uptimeSeconds,requests,errors5xx,errorsLastHour,slowRequests,byStatus,recentErrors,memoryMB}}` (بدون داده‌ی شخصی) |
 | GET | `/report` | `report:read` | خلاصه‌ی داشبورد + فروش به تفکیک ماه |
 | GET | `/audit` | `audit:read` | ۲۰۰ رویداد اخیر لاگ (مقادیر حساس پوشانده شده) |
 | GET | `/users` | `users` | فهرست کاربران (بدون هش رمز) |
@@ -110,4 +111,10 @@
 
 - `GET /api/shop/products`، `GET /api/shop/product/:id`، `GET /api/shop/preview/:id`
 - `POST /api/shop/checkout` (ساخت سفارش و شروع پرداخت زرین‌پال)، `GET /api/shop/payment/callback` (تأیید سمت سرور)، `GET /api/shop/order/:code`، `POST /api/shop/history`، `GET /api/shop/download?token=...` (توکن HMAC ۱۵ دقیقه‌ای)
+- `GET /api/health`: سلامت سرویس برای پایش‌گر بیرونی؛ `200` با `{ok:true,status:"ok",version,uptimeSeconds,time}` یا `503` در حالت `degraded`؛ بدون داده‌ی شخصی.
 - `/api/ai/*`: جستجوی معنایی محلی، پرسش با منبع، خلاصه‌سازی/مقایسه‌ی سند با رضایت صریح؛ بدون ثبت محتوای درخواست‌ها.
+
+## ۹. ریدایرکت‌ها و کش استاتیک
+
+- ریدایرکت‌های حفظ URL و نشانی‌های کوتاه/قدیمی در `lib/seo/redirects.js` تعریف شده‌اند (۳۰۱ برای `GET/HEAD`، با حفظ query string)؛ `/admin` و `/account` با ۳۰۲ به فایل‌های `.html` می‌روند.
+- دارایی‌های متنی استاتیک با `br`/`gzip` (بر پایه‌ی `Accept-Encoding`) و `Vary: Accept-Encoding` فشرده می‌شوند؛ تصاویر و فونت‌ها `Cache-Control: public, max-age=604800` و HTML/JS/CSS `no-cache` دارند. جزئیات در [07-seo-performance-rollout.md](07-seo-performance-rollout.md).

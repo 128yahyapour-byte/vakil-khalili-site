@@ -305,6 +305,52 @@
 
   /* ---------- صفحه‌ی محصول ---------- */
 
+  /* اسکیمای Product + BreadcrumbList پویا برای صفحه‌ی محصول (فقط وقتی محصول منتشرشده بارگذاری شود) */
+  function injectProductSchema(product) {
+    var existing = doc.getElementById("vk-product-schema");
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    if (!product || !product.id) return;
+    var price = product.price || {};
+    var amount = Number(price.amount) || 0;
+    var priceIRR = price.currency === "IRT" ? amount * 10 : amount;
+    var canonical = "https://vakilkhalili.ir/shop-product.html?id=" + encodeURIComponent(product.id);
+    var productSchema = {
+      "@type": "Product",
+      "@id": canonical + "#product",
+      name: product.title || "",
+      description: product.description || "",
+      sku: product.id,
+      category: CATEGORY_LABELS[product.category] || product.category || "",
+      brand: { "@type": "Organization", name: "دفتر وکالت خلیلی" },
+      url: canonical,
+      image: "https://vakilkhalili.ir/assets/img/portrait.jpg",
+    };
+    if (priceIRR > 0) {
+      productSchema.offers = {
+        "@type": "Offer",
+        url: canonical,
+        price: priceIRR,
+        priceCurrency: "IRR",
+        availability: "https://schema.org/InStock",
+        seller: { "@type": "Organization", name: "دفتر وکالت خلیلی" },
+      };
+    }
+    var breadcrumb = {
+      "@type": "BreadcrumbList",
+      "@id": canonical + "#breadcrumb",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "دفتر وکالت خلیلی", item: "https://vakilkhalili.ir/" },
+        { "@type": "ListItem", position: 2, name: "فروشگاه اسناد حقوقی", item: "https://vakilkhalili.ir/shop.html" },
+        { "@type": "ListItem", position: 3, name: product.title || "محصول", item: canonical },
+      ],
+    };
+    var script = doc.createElement("script");
+    script.type = "application/ld+json";
+    script.id = "vk-product-schema";
+    script.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [productSchema, breadcrumb] });
+    doc.head.appendChild(script);
+  }
+
   function renderProduct(root) {
     var params = new URLSearchParams(window.location.search);
     var id = String(params.get("id") || "");
@@ -332,6 +378,7 @@
       }
 
       var product = result.body.product || {};
+      injectProductSchema(product);
       var card = el("article", "vk-panel vk-shop-detail");
 
       var top = el("p", "vk-samaneha__group");

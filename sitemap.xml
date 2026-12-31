@@ -229,12 +229,6 @@
 		<priority>0.6</priority>
 	</url>
 	<url>
-		<loc>https://vakilkhalili.ir/rss.xml</loc>
-		<lastmod>2026-12-24</lastmod>
-		<changefreq>daily</changefreq>
-		<priority>0.4</priority>
-	</url>
-	<url>
 		<loc>https://vakilkhalili.ir/ghanoon-archive.html</loc>
 		<lastmod>2026-12-25</lastmod>
 		<changefreq>daily</changefreq>
@@ -393,6 +387,12 @@
 	<url>
 		<loc>https://vakilkhalili.ir/compare.html</loc>
 		<lastmod>2026-12-21</lastmod>
+		<changefreq>monthly</changefreq>
+		<priority>0.6</priority>
+	</url>
+	<url>
+		<loc>https://vakilkhalili.ir/parvande-man.html</loc>
+		<lastmod>2026-12-30</lastmod>
 		<changefreq>monthly</changefreq>
 		<priority>0.6</priority>
 	</url>

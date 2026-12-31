@@ -20,6 +20,7 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
+const zlib = require("node:zlib");
 const { createAiApi } = require("./lib/ai-http.js");
 const { createAuth, ROLE_NAMES } = require("./lib/admin/auth.js");
 const { createContent, CATEGORIES } = require("./lib/admin/content.js");
@@ -28,6 +29,8 @@ const { createServiceOrders } = require("./lib/services/service-orders.js");
 const { createContractsApi } = require("./lib/contracts/http.js");
 const { createAccounts } = require("./lib/accounts/accounts.js");
 const { createMailer } = require("./lib/mailer.js");
+const { createRedirects } = require("./lib/seo/redirects.js");
+const { createMonitor } = require("./lib/ops/monitor.js");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || process.argv[2] || 8080);
@@ -44,6 +47,13 @@ const ORDERS = path.join(SHOP, "orders.json");
 const FILES = path.join(SHOP, "files");
 const SECRET = path.join(SHOP, "secret.key");
 const ADMIN_DIR = path.join(STORE_ROOT, "admin");
+
+const APP_VERSION = process.env.APP_VERSION || "1.0.0";
+const redirects = createRedirects({ root: ROOT });
+const monitor = createMonitor({
+  logFile: path.join(STORE_ROOT, "monitor", "errors.jsonl"),
+  version: APP_VERSION,
+});
 
 /* وضعیت‌هایی که «آیتم تأییدشده» برای ساخت محصول محسوب می‌شوند */
 const VERIFIED_STATUS = new Set([
@@ -652,7 +662,7 @@ function adminOverview() {
     sales: adminSalesStats(),
     content: adminContent.stats(),
     system: {
-      version: "1.0.0",
+      version: APP_VERSION,
       engine: "node",
       dataWritable: adminStorageWritable(),
       authConfigured: adminAuth.isConfigured(),
@@ -1259,6 +1269,16 @@ async function adminApi(request, response, pathname, url) {
   if (entity === "overview" && method === "GET") {
     if (!adminCan(response, session, "report:read")) return;
     sendJson(response, 200, adminOverview());
+    return;
+  }
+
+  if (entity === "monitor" && method === "GET") {
+    if (!adminCan(response, session, "report:read")) return;
+    sendJson(response, 200, {
+      ok: true,
+      health: { status: monitor.status(), time: new Date().toISOString() },
+      monitor: monitor.snapshot(),
+    });
     return;
   }
 
@@ -2447,6 +2467,39 @@ const MIME = {
 
 const PUBLIC_DIRS = ["assets", "ghanoon", "ghavanin", path.join("tools", "daily-posts", "posts")];
 
+/* ---------- فشرده‌سازی و کش دارایی‌های متنی (Core Web Vitals) ---------- */
+
+const COMPRESSIBLE_EXT = new Set([".html", ".css", ".js", ".mjs", ".json", ".svg", ".xml", ".txt"]);
+const COMPRESSION_MIN_BYTES = 1024;
+const COMPRESSION_MAX_BYTES = 2 * 1024 * 1024;
+const COMPRESSION_CACHE_MAX = 120;
+const compressionCache = new Map();
+
+function compressedAsset(full, relative, stat, encoding) {
+  const key = relative + ":" + stat.mtimeMs + ":" + stat.size + ":" + encoding;
+  const cached = compressionCache.get(key);
+  if (cached) return cached;
+  const raw = fs.readFileSync(full);
+  const body =
+    encoding === "br"
+      ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
+      : zlib.gzipSync(raw, { level: 6 });
+  if (compressionCache.size >= COMPRESSION_CACHE_MAX) {
+    const oldest = compressionCache.keys().next().value;
+    if (oldest !== undefined) compressionCache.delete(oldest);
+  }
+  compressionCache.set(key, body);
+  return body;
+}
+
+function pickEncoding(request) {
+  const header = String(request.headers["accept-encoding"] || "").toLowerCase();
+  if (!header) return "";
+  if (/(^|[\s,])br($|[\s,;])/.test(header)) return "br";
+  if (/(^|[\s,])gzip($|[\s,;])/.test(header)) return "gzip";
+  return "";
+}
+
 function serveStatic(request, response, pathname) {
   let decoded;
   try {
@@ -2492,13 +2545,38 @@ function serveStatic(request, response, pathname) {
   const headers = Object.assign({}, SECURITY_HEADERS, {
     "Content-Type": MIME[ext] || "application/octet-stream",
     "Content-Length": stat.size,
-    "Cache-Control": ext === ".html" || ext === ".js" || ext === ".css" ? "no-cache" : "public, max-age=3600",
+    "Cache-Control":
+      ext === ".html" || ext === ".js" || ext === ".css" || ext === ".mjs"
+        ? "no-cache"
+        : "public, max-age=604800",
   });
   if (ext === ".html") headers["Content-Security-Policy"] = HTML_CSP;
   if (relative === "admin.html" || relative === "account.html" || relative.startsWith("shop")) {
     headers["X-Robots-Tag"] = "noindex, nofollow";
   }
+  const compressible =
+    COMPRESSIBLE_EXT.has(ext) && stat.size >= COMPRESSION_MIN_BYTES && stat.size <= COMPRESSION_MAX_BYTES;
+  if (compressible) {
+    headers["Vary"] = "Accept-Encoding";
+    const encoding = pickEncoding(request);
+    if (encoding) {
+      try {
+        const body = compressedAsset(full, relative, stat, encoding);
+        headers["Content-Encoding"] = encoding;
+        headers["Content-Length"] = body.length;
+        response.writeHead(200, headers);
+        response.end(request.method === "HEAD" ? undefined : body);
+        return;
+      } catch (error) {
+        /* در صورت خطای فشرده‌سازی، فایل خام ارسال می‌شود */
+      }
+    }
+  }
   response.writeHead(200, headers);
+  if (request.method === "HEAD") {
+    response.end();
+    return;
+  }
   const stream = fs.createReadStream(full);
   stream.pipe(response);
   stream.on("error", () => response.destroy());
@@ -2772,8 +2850,28 @@ const server = http.createServer(async (request, response) => {
     return;
   }
   const pathname = url.pathname;
+  const startedAtMs = Date.now();
+  response.on("finish", () => {
+    monitor.recordRequest({
+      method: request.method,
+      path: pathname,
+      status: response.statusCode,
+      durationMs: Date.now() - startedAtMs,
+    });
+  });
 
   try {
+    if (pathname === "/api/health" && (request.method === "GET" || request.method === "HEAD")) {
+      const healthStatus = monitor.status();
+      sendJson(response, healthStatus === "ok" ? 200 : 503, {
+        ok: healthStatus === "ok",
+        status: healthStatus,
+        version: APP_VERSION,
+        uptimeSeconds: monitor.snapshot().uptimeSeconds,
+        time: new Date().toISOString(),
+      });
+      return;
+    }
     if (pathname.startsWith("/api/ai/")) {
       await aiApi(request, response, pathname);
       return;
@@ -2877,9 +2975,22 @@ const server = http.createServer(async (request, response) => {
       response.end();
       return;
     }
+    const jump = redirects.resolve(pathname, url.search);
+    if (jump) {
+      response.writeHead(
+        jump.status,
+        Object.assign({}, SECURITY_HEADERS, {
+          Location: jump.location,
+          "Cache-Control": "public, max-age=86400",
+        })
+      );
+      response.end();
+      return;
+    }
     const page = pathname === "/" ? "/index.html" : pathname;
     serveStatic(request, response, page);
   } catch (error) {
+    monitor.recordException(error, { method: request.method, path: pathname });
     try {
       sendJson(response, 500, { error: "server_error", message: "خطای غیرمنتظره؛ دوباره تلاش کنید." });
     } catch (ignored) {

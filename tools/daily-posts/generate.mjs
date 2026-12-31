@@ -594,7 +594,7 @@ export function renderPage(post, item, dateISO, dateFa, dateModifiedISO = dateIS
       <figure class="vk-reveal" style="margin:0">
         <picture>
           <source srcset="${SITE}/assets/img/ghanoon/${post.slug}-art.webp" type="image/webp">
-          <img src="${SITE}/assets/img/ghanoon/${post.slug}-art.jpg" alt="${esc(post.artCaption || post.title)}" width="1280" height="720" loading="lazy" style="width:100%;height:auto;border-radius:12px;display:block">
+          <img src="${SITE}/assets/img/ghanoon/${post.slug}-art.jpg" alt="${esc(post.artCaption || post.title)}" width="1280" height="720" loading="lazy" decoding="async" style="width:100%;height:auto;border-radius:12px;display:block">
         </picture>
         <figcaption class="vk-contact__note" style="margin-top:8px">${esc(post.artCaption || "")}</figcaption>
       </figure>
@@ -1038,7 +1038,6 @@ ${itemXml}
 </rss>
 `;
   fs.writeFileSync(path.join(ROOT, "rss.xml"), xml);
-  touchSitemap(`${SITE}/rss.xml`, dateISO);
 }
 
 /* ---------- اجرا ---------- */

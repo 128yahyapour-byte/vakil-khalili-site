@@ -1,7 +1,13 @@
 User-agent: *
 Allow: /
 
-# تصاویر گوگل و AdsBot هم اجازهی خزش دارند
+# فید RSS صفحه نیست و نباید به‌جای صفحه‌ی articles.html ایندکس شود
+Disallow: /rss.xml
+
+# فایل‌های داده‌ی خام قوانین (برگه‌های سوم‌شخص با canonical بیرونی) صفحه‌ی سایت نیستند
+Disallow: /assets/data/
+
+# تصاویر گوگل و AdsBot هم اجازه‌ی خزش دارند
 User-agent: Googlebot-Image
 Allow: /
 
