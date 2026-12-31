@@ -1948,7 +1948,7 @@
         if (!norm) return;
         if (norm.indexOf(q) !== -1) add(title);
       });
-      return out.slice(0, 6);
+      return out.slice(0, 3);
     }
 
     function faDate(iso) {
@@ -2052,8 +2052,16 @@
       });
     }
 
+    var filter = el('select', 'garden-filter');
+    filter.setAttribute('aria-label', 'نوع نتیجه');
+    var more = el('button', 'vk-btn vk-btn--gold');
+    more.type = 'button';
+    filter.hidden = more.hidden = true;
+    box.insertBefore(filter, status);
+    results.after(more);
     function render(items, groups, all, data, correctionNote) {
       clearResults();
+      filter.hidden = more.hidden = true;
       if (!groups.length) {
         status.textContent = "";
         empty.hidden = true;
@@ -2080,13 +2088,23 @@
       }
       empty.hidden = true;
       nearest.hidden = true;
-      var shown = items.slice(0, 10);
+      var options = new Map([['', 'همه نتایج']]);
+      items.forEach(function (item) { options.set(item.type || 'other', item.typeLabel || 'سایر'); });
+      filter.replaceChildren();
+      options.forEach(function (label, key) { filter.add(new Option(label, key)); });
+      filter.hidden = options.size < 3;
+      function batch(reset) {
+      if (reset) clearResults();
+      var subset = items.filter(function (item) { return !filter.value || (item.type || 'other') === filter.value; });
+      var start = results.children.length;
+      var shown = subset.slice(start, start + 10);
+      var remaining = subset.length - start - shown.length;
+      more.hidden = remaining <= 0;
+      more.textContent = 'نمایش ' + faNum(Math.min(10, remaining)) + ' نتیجه بعدی';
       status.textContent =
         prefix +
-        faNum(items.length) +
-        " نتیجه پیدا شد" +
-        (items.length > shown.length ? "؛ نخستین " + faNum(shown.length) + " مورد نمایش داده می‌شود" : "") +
-        ".";
+        faNum(subset.length) + ' نتیجه؛ نمایش ' + faNum(start + shown.length) + ' مورد' +
+        (filter.value ? ' در ' + options.get(filter.value) : '') + '.';
       shown.forEach(function (item) {
         var li = el("li", "vk-search__result");
         var link = el("a", "vk-search__link");
@@ -2098,8 +2116,24 @@
         li.appendChild(link);
         results.appendChild(li);
       });
+      if (start && results.children[start]) results.children[start].firstChild.focus();
+      }
+      filter.onchange = function () { batch(true); };
+      more.onclick = function () { batch(false); };
+      batch(true);
     }
 
+    var shortcuts = [
+      ['mehrieh','محاسبه مهریه به نرخ روز','ماده ۱۰۸۲ قانون مدنی؛ وجه نقد، سکه و حج'],
+      ['khesarat','محاسبه خسارت تأخیر تأدیه','ماده ۵۲۲ آیین دادرسی مدنی؛ چک و بدهی'],
+      ['fees','محاسبه هزینه دادرسی','هزینه دادگاه و تجدیدنظر'],
+      ['mohlat','مهلت اعتراض و تجدیدنظر','محاسبه آخرین روز مهلت قانونی'],
+      ['diyah','محاسبه دیه','دیه کامل و درصد دیه'],
+      ['ers','محاسبه سهم ارث','سهم وراث و تقسیم ترکه'],
+      ['aqsat','اقساط محکوم‌به','جدول اقساط و تاریخ پرداخت'],
+      ['tabdil','تبدیل تاریخ','تاریخ شمسی و میلادی']
+    ].map(function (row) { return {url:'mashinhesab.html#'+row[0], title:row[1], text:row[2], type:'tool', typeLabel:'ابزار محاسبه'}; });
+    shortcuts.push({url:'nobat-mashhad.html',title:'رزرو نوبت مشاوره',text:'درخواست جلسه با وکیل',type:'service',typeLabel:'خدمت'});
     function runSearch() {
       var raw = input.value;
       var q = cleanText(raw);
@@ -2109,7 +2143,10 @@
         return;
       }
       ensureIndex(function (data) {
-        var all = (data && data.items) || [];
+        if (raw !== input.value) return;
+        var all = shortcuts.concat((data && data.items || []).filter(function (row) {
+          return !shortcuts.some(function (link) { return link.url === row.url; });
+        }));
         buildVocabulary(all);
         var corrected = correctQuery(q);
         var searchQuery = corrected.text;
@@ -2118,7 +2155,12 @@
         var matched = [];
         all.forEach(function (item) {
           var score = scoreItem(item, groups);
-          if (score >= 0) matched.push({ item: item, score: score });
+          if (score >= 0) {
+            if (shortcuts.includes(item)) score += 20;
+            if (cleanText(item.title) === q) score += 25;
+            if (item.type === 'guide') score += 2;
+            matched.push({ item: item, score: score });
+          }
         });
         matched.sort(function (a, b) {
           if (a.score !== b.score) return b.score - a.score;
@@ -2137,8 +2179,34 @@
       });
     }
 
-    function openSearch() {
+    function trapTab(event) {
+      var controls = Array.from(panel.querySelectorAll('a[href],button:not([disabled]),input,select,textarea')).filter(function (node) {
+        return node.getClientRects().length > 0 && !node.closest('[hidden]');
+      });
+      if (!controls.length) return;
+      var first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey && doc.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && doc.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+
+    var homeForm = doc.getElementById('garden-form');
+    var returnTarget = button;
+    if (homeForm) homeForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      input.value = homeForm.querySelector('input').value;
+      openSearch(homeForm.querySelector('input'));
+    });
+    function openSearch(origin) {
+      if (doc.querySelector('dialog[open]')) return;
+      doc.dispatchEvent(new Event('garden-search'));
+      returnTarget = origin || button;
       panel.hidden = false;
+      Array.from(doc.body.children).forEach(function (node) {
+        if (node !== panel && !node.inert && !node.matches('script,style,link')) {
+          node.inert = true;
+          node.dataset.gardenPaused = '1';
+        }
+      });
       button.setAttribute("aria-expanded", "true");
       input.focus();
       runSearch();
@@ -2147,7 +2215,11 @@
     function closeSearch(returnFocus) {
       panel.hidden = true;
       button.setAttribute("aria-expanded", "false");
-      if (returnFocus) button.focus();
+      doc.querySelectorAll('[data-garden-paused]').forEach(function (node) {
+        node.inert = false;
+        delete node.dataset.gardenPaused;
+      });
+      if (returnFocus) returnTarget.focus();
     }
 
     button.addEventListener("click", function () {
@@ -2172,6 +2244,7 @@
 
     doc.addEventListener("keydown", function (event) {
       if (!panel.hidden) {
+        if (event.key === "Tab") trapTab(event);
         if (event.key === "Escape") {
           event.preventDefault();
           closeSearch(true);
@@ -2869,4 +2942,49 @@
 
   if (doc.querySelector(".vk-footer")) mountEnamad();
   else if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", mountEnamad);
+})();
+
+
+/* Progressive navigation for long guides and anchored calculators. */
+(function () {
+  var list = document.getElementById('calculator-list');
+  if (list) {
+    var cards = Array.from(list.querySelectorAll('.vk-tool[href^="#"]'));
+    var sections = cards.map(function (a) { return document.getElementById(a.hash.slice(1)); }).filter(Boolean);
+    function selectTool() {
+      var dest = document.getElementById(location.hash.slice(1));
+      var active = sections.find(function (section) { return section.contains(dest); });
+      sections.forEach(function (section) { section.hidden = active ? section !== active : section !== sections[0]; });
+      if (dest && (active || dest === list)) dest.scrollIntoView();
+    }
+    if (sections.length) {
+      var field = document.createElement('input');
+      field.className = 'garden-tool-filter';
+      field.type = 'search'; field.placeholder = 'نام ماشین‌حساب را جستجو کنید';
+      field.setAttribute('aria-label',field.placeholder);
+      var count = document.createElement('span'); count.setAttribute('role','status');
+      list.querySelector('h2').after(field,count);
+      field.oninput = function () {
+        var clean = function (s) { return s.replace(/[\s‌]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک'); };
+        cards.forEach(function (a) { a.hidden = !clean(a.textContent).includes(clean(field.value)); });
+        var n = cards.filter(function (a) { return !a.hidden; }).length;
+        count.textContent = n ? n.toLocaleString('fa-IR')+' ابزار' : 'ابزاری پیدا نشد؛ عبارت کوتاه‌تری بنویسید.';
+      };
+      window.addEventListener('hashchange',selectTool);
+      selectTool();
+    }
+  }
+  if (!/\/vakil-/.test(location.pathname) || document.querySelector('.vk-toc')) return;
+  var heads = Array.from(document.querySelectorAll('main .vk-section h2')).filter(function(h){return h.textContent.trim();});
+  if (!heads.length) return;
+  var toc = document.createElement('details'); toc.className = 'garden-toc vk-toc';
+  var label = document.createElement('summary');
+  var minutes = Math.ceil(document.querySelector('main').textContent.trim().split(/\s+/).length / 190);
+  label.textContent = 'فهرست راهنما · حدود '+minutes.toLocaleString('fa-IR')+' دقیقه مطالعه'; toc.appendChild(label);
+  heads.forEach(function (heading,i) {
+    if (!heading.id) heading.id = 'guide-section-'+i;
+    var a = document.createElement('a'); a.href = '#'+heading.id; a.textContent = heading.textContent.trim(); toc.appendChild(a);
+  });
+  var hero = document.querySelector('main .vk-hero');
+  if (hero) hero.after(toc); else heads[0].before(toc);
 })();

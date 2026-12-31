@@ -41,6 +41,11 @@
     }
 
     var groups = [
+      {title: 'شروع و مشاوره', items: [
+        {label:'از کجا شروع کنم؟',href:'shoro.html'}, {label:'رزرو مشاوره',href:'nobat-mashhad.html'},
+        {label:'هزینه‌ها و تعرفه',href:'tarafe-vekalat.html'}, {label:'ذخیره‌های این دستگاه',href:'parvande-man.html'}
+      ]},
+      {title:'موضوعات حقوقی',items:[['خانواده و مهریه','khanevadeh'],['چک و بدهی','hoghoghi'],['ملک و اجاره','melki'],['کیفری','keifari'],['ارث و وصیت','ers'],['کار و بیمه','kar'],['تجارت و قرارداد','tejarat'],['مالیات','maliyat'],['امور اداری','edari'],['اعتراض','tajdidnazar'],['اجرای حکم','ejra']].map(function(pair){return {label:pair[0],href:'vakil-'+pair[1]+'-mashhad.html'};})},
       {
         title: "قوانین و مواد قانونی",
         items: [
@@ -126,6 +131,40 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' +
       '<path d="M4 6h16M4 12h16M4 18h16"/></svg><span>دسته‌بندی‌ها</span>';
     actions.appendChild(trigger);
+    var header = actions.closest('.vk-header');
+    var links = el('nav', 'garden-nav');
+    links.setAttribute('aria-label','دسترسی سریع');
+    [['موضوعات حقوقی','index.html#topics'],['ابزارها','mashinhesab.html#calculator-list'],['مقالات و قوانین','articles.html'],['تعرفه','tarafe-vekalat.html'],['درباره و تماس','about.html']].forEach(function (row) {
+      var link = el('a','',row[0]);
+      link.href = resolve(row[1]);
+      if (!link.hash && link.pathname === location.pathname) link.setAttribute('aria-current','page');
+      links.appendChild(link);
+    });
+    actions.before(links);
+    var book = el('a','garden-book','رزرو مشاوره');
+    book.href = resolve('nobat-mashhad.html');
+    actions.appendChild(book);
+    if (header) header.classList.add('garden-header');
+    var footer = doc.querySelector('.vk-footer__bottom');
+    if (footer) {
+      var columns = el('nav','garden-footer');
+      columns.setAttribute('aria-label','پیوندهای پایانی');
+      var compact = matchMedia('(max-width: 700px)');
+      [['خدمات', [['درخواست مشاوره','nobat-mashhad.html'],['تعرفه و هزینه','tarafe-vekalat.html'],['موضوعات حقوقی','index.html#topics'],['از کجا شروع کنم؟','shoro.html']]],['ابزارها',[['ماشین‌حساب‌ها','mashinhesab.html'],['دادخواست‌ساز','dadkhast-saz.html'],['مدارک پرونده','masir-parvande.html'],['سامانه‌های رسمی','samaneha.html'],['ذخیره‌های این دستگاه','parvande-man.html']]],['مطالعه',[['مقالات و راهنماها','articles.html'],['مرجع قوانین','ghavanin.html'],['واژه‌نامه','vajename.html'],['پرسش‌های متداول','faq.html'],['نقشه کامل سایت','site-map.html']]],['دفتر و تماس',[['درباره هاله خلیلی','about.html'],['نشانی و ساعات پذیرش','index.html#contact'],['مراجع مشهد','maraje-mashhad.html']]]].forEach(function (group,i) {
+        var column = el('details');
+        column.open = !compact.matches || i === 3;
+        column.appendChild(el('summary','',group[0]));
+        group[1].forEach(function (row) {
+          var a = el('a','',row[0]); a.href = resolve(row[1]); column.appendChild(a);
+        });
+        if (i === 3) {
+          var phone = doc.querySelector('.vk-footer a[href^="tel:"], .vk-header a[href^="tel:"]');
+          if (phone) { var tel = el('a','',phone.href.slice(4)); tel.dir='ltr'; tel.href=phone.href; column.appendChild(tel); }
+        }
+        columns.appendChild(column);
+      });
+      footer.before(columns);
+    }
 
     var wrapper = el("div", "vk-sitemenu");
     wrapper.id = "vk-sitemenu";
@@ -161,8 +200,9 @@
     var currentFile = currentPath.replace(/\/+$/, "") || "/";
 
     groups.forEach(function (group) {
-      var section = el("section", "vk-sitemenu__group");
-      section.appendChild(el("h3", "", group.title));
+      var section = el('details', 'vk-sitemenu__group');
+      section.open = group === groups[0];
+      section.appendChild(el('summary', '', group.title));
       var list = el("ul", "vk-sitemenu__list");
       group.items.forEach(function (item) {
         var li = el("li");
@@ -185,7 +225,12 @@
       nav.appendChild(section);
     });
 
+    var search = el('button', 'vk-btn vk-btn--gold', 'جستجو در سایت');
+    search.type = 'button';
+    search.onclick = function () { closeMenu(); actions.querySelector('.vk-search__btn').click(); };
+    if (actions.querySelector('.vk-search__btn')) nav.prepend(search);
     panel.appendChild(nav);
+    doc.addEventListener('garden-search', function () { closeMenu(false); });
 
     var foot = el("div", "vk-sitemenu__foot");
     var callBtn = el("a", "vk-btn vk-btn--gold", "تماس تلفنی با دفتر");
@@ -204,12 +249,29 @@
     var lastFocus = null;
 
     function focusables() {
-      return [].slice.call(panel.querySelectorAll('a[href], button:not([disabled])')).filter(function (node) {
-        return node.offsetParent !== null || node === closeBtn;
+      return [].slice.call(panel.querySelectorAll('summary, a[href], button:not([disabled])')).filter(function (node) {
+        return (node.offsetParent !== null || node === closeBtn) && !node.closest('details:not([open])');
       });
     }
 
+    var firstList = nav.querySelector('ul');
+    var checked = false;
+    function onlineServices() {
+      if (checked) return;
+      checked = true;
+      [['shop/products','published','فروشگاه','shop.html'],['contracts/templates','items','قراردادساز','contract.html']].forEach(async function (row) {
+        try {
+          var response = await fetch(resolve('api/'+row[0]));
+          if (!response.ok) return;
+          var data = await response.json();
+          if (!data[row[1]]?.length) return;
+          var link = el('a','',row[2]); link.href = resolve(row[3]);
+          var li = el('li'); li.appendChild(link); firstList.appendChild(li);
+        } catch (_) { /* Static deployment: no server services. */ }
+      });
+    }
     function openMenu() {
+      onlineServices();
       if (wrapper.classList.contains("is-open")) return;
       lastFocus = doc.activeElement;
       wrapper.classList.add("is-open");

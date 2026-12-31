@@ -30,7 +30,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/main.css">
 
   <script type="application/ld+json">
@@ -222,8 +222,39 @@
 
 <main>
 
-  <!-- هیرو: سربرگ رسمی با کارت پروانه -->
-  <section class="vk-hero">
+  <section class="garden vk-wrap" aria-labelledby="garden-title">
+    <div class="garden-copy">
+      <a href="about.html" class="garden-sign">هاله خلیلی · وکیل پایه یک دادگستری در مشهد</a>
+      <h1 id="garden-title">برای چه موضوعی<br><em>راهنمایی</em> می‌خواهید؟</h1>
+      <p>از راهنمای سادهٔ قوانین تا محاسبه هزینه و مشاوره با وکیل</p>
+      <form id="garden-form" role="search" action="articles.html">
+        <input aria-label="جستجو در سایت" type="search" autocomplete="off" placeholder="مهریه، چک برگشتی یا شماره ماده…" required>
+        <button type="submit"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>جستجو</button>
+      </form>
+      <div class="garden-links"><a href="mashinhesab.html#mehrieh">محاسبه مهریه</a><a href="mashinhesab.html#mohlat">مهلت اعتراض</a><a href="shoro.html">از کجا شروع کنم؟</a></div>
+    </div>
+    <a class="garden-photo" href="about.html"><picture><source type="image/webp" srcset="assets/img/portrait.webp"><img src="assets/img/portrait.jpg" width="800" height="967" fetchpriority="high" alt="هاله خلیلی"></picture><span>پروانه وکالت شماره ۴۸۷۶۱ <b>←</b></span></a>
+  </section>
+  <nav class="garden-tools vk-wrap" id="tools" aria-label="خدمات سریع">
+    <a href="masir-parvande.html"><svg viewBox="0 0 32 32"><path d="M16 3v26M4 6h20l5 5-5 5H4zM26 19H8l-5 4 5 4h18z"/></svg><strong>مسیر پرونده</strong><span>از اولین قدم تا مرجع رسیدگی</span></a>
+    <a href="mashinhesab.html#fees"><svg viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="26" rx="4"/><path d="M10 10h12M11 16h1m4 0h1m4 0h1M11 22h1m4 0h1m4 0h1"/></svg><strong>هزینه دادرسی</strong><span>محاسبه بر اساس مرحله دعوا</span></a>
+    <a href="arzyabi-parvande.html"><svg viewBox="0 0 32 32"><rect x="6" y="5" width="20" height="24" rx="4"/><path d="M12 3h8v5h-8zM11 18l4 4 7-9"/></svg><strong>مدارک لازم</strong><span>آمادگی پرونده را بررسی کنید</span></a>
+  </nav>
+  <section class="vk-wrap garden-topics" id="topics"><h2>موضوع پرونده را انتخاب کنید</h2><div>
+    <a href="vakil-khanevadeh-mashhad.html">خانواده و مهریه<small>چطور مهریه‌ام را بگیرم؟</small></a>
+    <a href="vakil-hoghoghi-mashhad.html">چک و بدهی<small>چکم برگشت خورده است</small></a>
+    <a href="vakil-melki-mashhad.html">ملک و اجاره<small>مالک ودیعه را پس نمی‌دهد</small></a>
+    <a href="vakil-keifari-mashhad.html">کیفری<small>از من شکایت شده است</small></a>
+    <a href="vakil-ers-mashhad.html">ارث و وصیت<small>سهم هر وارث چقدر است؟</small></a>
+    <a href="vakil-kar-mashhad.html">کار و بیمه<small>از کار اخراج شده‌ام</small></a>
+    <a href="vakil-tejarat-mashhad.html">تجارت و قرارداد<small>با شریکم اختلاف دارم</small></a>
+    <a href="vakil-maliyat-mashhad.html">مالیات<small>به مبلغ مالیات اعتراض دارم</small></a>
+    <a href="vakil-tajdidnazar-mashhad.html">اعتراض به رأی<small>تا چه زمانی فرصت دارم؟</small></a>
+    <a href="vakil-edari-mashhad.html">امور اداری<small>از یک اداره شکایت دارم</small></a>
+    <a href="vakil-ejra-mashhad.html">اجرای حکم<small>چگونه حکم را اجرا کنم؟</small></a>
+    <a href="articles.html">همه راهنماها<small>مقاله‌ها و توضیح مواد قانونی</small></a>
+  </div></section>
+  <template id="previous-intro"> <section class="vk-hero">
     <span class="vk-hero__monogram" aria-hidden="true"><span class="vk-x" data-x="z+k="></span></span>
     <div class="vk-wrap vk-hero__grid">
       <div class="vk-hero__copy">
@@ -283,6 +314,7 @@
     </div>
   </section>
 
+  </template>
   <section class="vk-section" id="services">
     <div class="vk-wrap">
       <div class="vk-head vk-reveal">
