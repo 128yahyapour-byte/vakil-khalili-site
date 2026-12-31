@@ -122,7 +122,13 @@
 
   .vk-pageprint .vk-hero::before,
   .vk-pageprint .vk-hero::after,
-  .vk-pageprint .vk-hero__monogram {
+  .vk-pageprint .vk-hero__monogram,
+  .vk-pageprint .vk-steps__thread,
+  .vk-pageprint .vk-step::before,
+  .vk-pageprint .vk-card::before,
+  .vk-pageprint .vk-quote::before,
+  .vk-pageprint .vk-quote::after,
+  .vk-pageprint .vk-panel::after {
     display: none !important;
   }
 
@@ -205,6 +211,10 @@
     margin: 0 !important;
     padding: 0 !important;
     list-style: none !important;
+  }
+
+  .vk-pageprint .vk-steps {
+    padding-inline-start: 0 !important;
   }
 
   .vk-pageprint .vk-cards > li,

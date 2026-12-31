@@ -76,6 +76,7 @@ test("شیت چاپ تمیز راهنماها و ماده‌ها", () => {
   assert.ok(printCss.includes(".vk-pageprint__note"));
   assert.ok(printCss.includes(".vk-pageprint__meta"));
   assert.ok(printCss.includes(".vk-pageprint__url a"));
+  assert.ok(printCss.includes(".vk-pageprint .vk-steps__thread"), "خط تزئینی مراحل در چاپ پنهان شود");
   assert.ok(printCss.includes("color: #111111 !important"));
   assert.ok(!printCss.includes(".vk-print {"), "شیت چاپ ماشین‌حساب‌ها نباید بازنویسی شود");
 
