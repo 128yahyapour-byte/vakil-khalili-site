@@ -9,8 +9,10 @@ on:
       - "lib/**"
       - "tests/**"
       - "admin.html"
+      - "account.html"
       - "contract.html"
       - "assets/js/admin.js"
+      - "assets/js/account.js"
       - "assets/js/shop.js"
       - "assets/js/services.js"
       - "shop-services.html"
@@ -28,8 +30,10 @@ on:
       - "lib/**"
       - "tests/**"
       - "admin.html"
+      - "account.html"
       - "contract.html"
       - "assets/js/admin.js"
+      - "assets/js/account.js"
       - "assets/js/shop.js"
       - "assets/js/services.js"
       - "shop-services.html"
@@ -70,11 +74,15 @@ jobs:
             lib/ai-llm.js \
             lib/admin/auth.js \
             lib/admin/content.js \
+            lib/accounts/accounts.js \
+            lib/mailer.js \
+            lib/security/password.js \
             lib/contracts/schema.js \
             lib/contracts/export.js \
             lib/contracts/http.js \
             lib/services/service-orders.js \
             assets/js/admin.js \
+            assets/js/account.js \
             assets/js/shop.js \
             assets/js/services.js \
             assets/js/contract.js \
@@ -83,8 +91,10 @@ jobs:
             echo "سینتکس سالم: $file"
           done
 
-      - name: تست‌های یکپارچه‌ی ورود، نقش‌ها، محتوا، فروشگاه، پشتیبان و امنیت
-        run: node --test tests/platform.test.cjs
+      - name: تست‌های یکپارچه‌ی سامانه و پنل مدیریت
+        run: |
+          set -e
+          node --test tests/*.test.cjs
 
       - name: تست‌های سفارش خدمات حقوقی، مدارک خصوصی و لینک زمان‌دار
         run: node --test tests/services.test.cjs

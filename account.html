@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>حساب کاربری | دفتر وکالت خلیلی</title>
+  <meta name="description" content="ورود، ثبت‌نام و پیگیری خریدهای حساب کاربری در سایت دفتر وکالت هاله خلیلی.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0c1b2e">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;700&family=Vazirmatn:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body id="top" data-account-page="app">
+
+<a class="vk-skip" href="#content">پرش به محتوا</a>
+
+<header class="vk-header">
+  <div class="vk-wrap vk-header__inner">
+    <a class="vk-brand" href="index.html" aria-label="دفتر وکالت هاله خلیلی — صفحه‌ی اصلی">
+      <span class="vk-brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M4 6h16"/><path d="M4 6l-2.2 5.5M4 6l2.2 5.5"/><path d="M1.2 11.5a2.9 2.9 0 0 0 5.6 0"/><path d="M20 6l-2.2 5.5M20 6l2.2 5.5"/><path d="M17.2 11.5a2.9 2.9 0 0 0 5.6 0"/><path d="M7.5 20h9"/><circle cx="12" cy="3.5" r="1"/></svg>
+      </span>
+      <span>
+        <span class="vk-brand__name">دفتر وکالت هاله خلیلی</span>
+        <span class="vk-brand__tag">وکیل پایه یک دادگستری — مشهد</span>
+      </span>
+    </a>
+    <nav class="vk-header__nav" aria-label="پیوندهای اصلی">
+      <a href="index.html">خانه</a>
+      <a href="shop.html">فروشگاه</a>
+      <a href="shop-cart.html">سبد خرید</a>
+      <a href="account.html" aria-current="page">حساب من</a>
+      <a href="index.html#contact">تماس</a>
+    </nav>
+    <div class="vk-header__actions">
+      <a class="vk-btn vk-btn--ghost" href="shop-history.html">پیگیری مهمان</a>
+      <a class="vk-btn vk-btn--gold" href="tel:+989151195197">تماس با دفتر</a>
+    </div>
+  </div>
+</header>
+
+<main id="content">
+
+  <section class="vk-section">
+    <div class="vk-wrap">
+
+      <nav class="vk-crumbs" aria-label="مسیر صفحه">
+        <p>
+          <a href="index.html">خانه</a>
+          <span aria-hidden="true">›</span>
+          <a href="shop.html">فروشگاه</a>
+          <span aria-hidden="true">›</span>
+          <span aria-current="page">حساب کاربری</span>
+        </p>
+      </nav>
+
+      <div class="vk-section__head">
+        <span class="vk-eyebrow">حساب کاربری</span>
+        <h1 class="vk-h1">حساب کاربری من</h1>
+        <p class="vk-lead">وارد شوید تا خریدها، سفارش‌ها، فایل‌ها و فاکتورهای خود را یک‌جا ببینید و فایل‌های خریداری‌شده را دوباره دریافت کنید. اطلاعات حساب شما فقط روی همین سرور نگهداری می‌شود.</p>
+      </div>
+
+      <!-- بخش مهمان: ورود، ثبت‌نام، بازیابی رمز -->
+      <div id="account-guest" class="vk-account__guest">
+        <div class="vk-account__tabs" role="tablist" aria-label="ورود یا ثبت‌نام">
+          <button class="vk-account__tab" type="button" id="account-tab-login" role="tab" aria-selected="true" aria-controls="account-login-panel">ورود</button>
+          <button class="vk-account__tab" type="button" id="account-tab-register" role="tab" aria-selected="false" aria-controls="account-register-panel">ثبت‌نام</button>
+        </div>
+
+        <div class="vk-panel vk-account__panel" id="account-login-panel" role="tabpanel" aria-labelledby="account-tab-login">
+          <h2 class="vk-h2">ورود به حساب</h2>
+          <form class="vk-form" id="account-login-form" novalidate>
+            <div class="vk-field vk-field--full">
+              <label for="account-login-email">رایانامه</label>
+              <input class="vk-filter__input" id="account-login-email" name="email" type="email" autocomplete="email" dir="ltr" required>
+            </div>
+            <div class="vk-field vk-field--full">
+              <label for="account-login-password">رمز عبور</label>
+              <input class="vk-filter__input" id="account-login-password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="vk-hero__actions">
+              <button class="vk-btn vk-btn--gold" type="submit" id="account-login-submit">ورود</button>
+              <button class="vk-btn vk-btn--ghost" type="button" id="account-forgot-open">رمز عبور را فراموش کرده‌ام</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="vk-panel vk-account__panel" id="account-register-panel" role="tabpanel" aria-labelledby="account-tab-register" hidden>
+          <h2 class="vk-h2">ثبت‌نام</h2>
+          <p class="vk-contact__note">با ثبت‌نام می‌توانید خریدهای خود را پیگیری کنید و فایل‌های خریداری‌شده را هر زمان دوباره دریافت کنید.</p>
+          <form class="vk-form" id="account-register-form" novalidate>
+            <div class="vk-field vk-field--full">
+              <label for="account-register-name">نام و نام خانوادگی</label>
+              <input class="vk-filter__input" id="account-register-name" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="vk-field vk-field--full">
+              <label for="account-register-phone">شماره تماس</label>
+              <input class="vk-filter__input" id="account-register-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="۰۹xxxxxxxxx" required>
+            </div>
+            <div class="vk-field vk-field--full">
+              <label for="account-register-email">رایانامه</label>
+              <input class="vk-filter__input" id="account-register-email" name="email" type="email" autocomplete="email" dir="ltr" required>
+            </div>
+            <div class="vk-field vk-field--full">
+              <label for="account-register-password">رمز عبور (دست‌کم ۱۰ نویسه)</label>
+              <input class="vk-filter__input" id="account-register-password" name="password" type="password" autocomplete="new-password" required>
+            </div>
+            <div class="vk-field vk-field--full">
+              <label for="account-register-password2">تکرار رمز عبور</label>
+              <input class="vk-filter__input" id="account-register-password2" name="password2" type="password" autocomplete="new-password" required>
+            </div>
+            <div class="vk-hero__actions">
+              <button class="vk-btn vk-btn--gold" type="submit" id="account-register-submit">ساخت حساب</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="vk-panel vk-account__panel" id="account-forgot-panel" hidden>
+          <h2 class="vk-h2">بازیابی رمز عبور</h2>
+          <p class="vk-contact__note">نشانی رایانامه‌ای را که با آن ثبت‌نام کرده‌اید وارد کنید؛ اگر حساب وجود داشته باشد، پیوند بازیابی رمز به همان رایانامه ارسال می‌شود.</p>
+          <form class="vk-form" id="account-forgot-form" novalidate>
+            <div class="vk-field vk-field--full">
+              <label for="account-forgot-email">رایانامه</label>
+              <input class="vk-filter__input" id="account-forgot-email" name="email" type="email" autocomplete="email" dir="ltr" required>
+            </div>
+            <div class="vk-hero__actions">
+              <button class="vk-btn vk-btn--gold" type="submit" id="account-forgot-submit">ارسال پیوند بازیابی</button>
+              <button class="vk-btn vk-btn--ghost" type="button" id="account-forgot-back">بازگشت به ورود</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="vk-panel vk-account__panel" id="account-reset-panel" hidden>
+          <h2 class="vk-h2">تعیین رمز عبور تازه</h2>
+          <p class="vk-contact__note">رمز عبور تازه‌ای برای حساب خود انتخاب کنید (دست‌کم ۱۰ نویسه). پس از تغییر، همه‌ی نشست‌های قبلی باطل می‌شوند.</p>
+          <form class="vk-form" id="account-reset-form" novalidate>
+            <div class="vk-field vk-field--full">
+              <label for="account-reset-password">رمز عبور تازه</label>
+              <input class="vk-filter__input" id="account-reset-password" name="password" type="password" autocomplete="new-password" required>
+            </div>
+            <div class="vk-field vk-field--full">
+              <label for="account-reset-password2">تکرار رمز عبور تازه</label>
+              <input class="vk-filter__input" id="account-reset-password2" name="password2" type="password" autocomplete="new-password" required>
+            </div>
+            <div class="vk-hero__actions">
+              <button class="vk-btn vk-btn--gold" type="submit" id="account-reset-submit">تغییر رمز عبور</button>
+            </div>
+          </form>
+        </div>
+
+        <p class="vk-shop-status" id="account-guest-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- بخش کاربر واردشده -->
+      <div id="account-app" hidden>
+        <div class="vk-panel vk-account__profile">
+          <div>
+            <p class="vk-eyebrow">حساب من</p>
+            <h2 class="vk-h2">سلام، <span id="account-name"></span></h2>
+            <p class="vk-account__meta"><span>رایانامه:</span> <span id="account-email" dir="ltr"></span></p>
+            <p class="vk-account__meta"><span>شماره تماس:</span> <span id="account-phone" dir="ltr"></span></p>
+          </div>
+          <div class="vk-hero__actions">
+            <button class="vk-btn vk-btn--ghost" type="button" id="account-refresh">به‌روزرسانی خریدها</button>
+            <button class="vk-btn vk-btn--ghost" type="button" id="account-logout">خروج از حساب</button>
+          </div>
+        </div>
+
+        <div class="vk-account__head">
+          <h2 class="vk-h2">خریدها و سفارش‌های من</h2>
+          <p class="vk-contact__note">برای دریافت لینک تازه‌ی دانلود، دکمه‌ی «به‌روزرسانی خریدها» را بزنید. لینک‌های دانلود ۱۵ دقیقه اعتبار دارند.</p>
+        </div>
+        <div id="account-orders" class="vk-account__orders"></div>
+        <p class="vk-shop-status" id="account-app-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <p class="vk-contact__note vk-account__support">
+        برای پیگیری سفارش مهمان بدون حساب کاربری از <a href="shop-history.html">پیگیری مهمان</a> استفاده کنید.
+        برای پرسش درباره‌ی خریدها با <a href="https://wa.me/989151195197" target="_blank" rel="noopener">واتساپ دفتر</a> یا شماره‌ی <a href="tel:+989151195197">۰۹۱۵۱۱۹۵۱۹۷</a> در تماس باشید.
+      </p>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="vk-footer">
+  <div class="vk-wrap">
+    <div class="vk-footer__bottom" style="border-top:0;padding-top:0">
+      <span>© <span data-vk-year>۱۴۰۴</span> دفتر وکالت خلیلی — تمامی حقوق محفوظ است.</span>
+      <span><a href="index.html">صفحه‌ی اصلی</a> · <a href="shop.html">فروشگاه</a> · <a href="shop-history.html">پیگیری مهمان</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/account.js"></script>
+</body>
+</html>

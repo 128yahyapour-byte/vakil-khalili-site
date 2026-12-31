@@ -4,6 +4,7 @@
 .env.*
 node_modules
 data/admin
+data/accounts
 data/shop/orders.json
 data/shop/secret.key
 data/shop/*.tmp

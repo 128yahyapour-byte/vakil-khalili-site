@@ -485,6 +485,7 @@
     products: { title: "محصولات فروشگاه", subtitle: "قیمت، فایل و انتشار محصولات تأییدشده‌ی کاتالوگ" },
     payments: { title: "پرداخت‌ها", subtitle: "سفارش‌ها و وضعیت تراکنش‌ها" },
     invoices: { title: "فاکتورها", subtitle: "فهرست فاکتورهای صادرشده" },
+    "site-users": { title: "کاربران سایت", subtitle: "حساب‌های کاربری مشتریان و خریدهایشان" },
     nobat: { title: "نوبت‌های مشاوره", subtitle: "تأیید یا لغو نوبت‌های ثبت‌شده در صفحه‌ی رزرو نوبت" },
     serviceOrders: { title: "سفارش خدمات حقوقی", subtitle: "برآورد قیمت، مدارک خصوصی، ارجاع به کارشناس، پیام‌ها و تحویل نتیجه" },
     contracts: { title: "قراردادساز مرحله‌ای", subtitle: "قالب‌های قرارداد، پیش‌نویس‌ها و سفارش‌های بازبینی تخصصی" },
@@ -518,6 +519,7 @@
           { id: "products", label: "محصولات" },
           { id: "payments", label: "پرداخت‌ها" },
           { id: "invoices", label: "فاکتورها" },
+          { id: "site-users", label: "کاربران سایت" },
           { id: "nobat", label: "نوبت‌ها" },
           { id: "serviceOrders", label: "سفارش خدمات" },
         ],
@@ -1870,6 +1872,175 @@
     });
 
     loadUsers();
+  }
+
+  /* ---------- کاربران سایت (حساب‌های مشتریان) ---------- */
+
+  function renderSiteUsersView() {
+    var view = doc.getElementById("admin-view");
+    clear(view);
+    var toolbar = el("div", "vk-admin__toolbar");
+    var search = makeInput("search", "site-users-search", "", "جستجو در نام، رایانامه، شماره تماس یا شناسه…");
+    search.setAttribute("aria-label", "جستجوی کاربران سایت");
+    var searchBtn = el("button", "vk-btn vk-btn--ghost", "جستجو");
+    searchBtn.type = "button";
+    toolbar.appendChild(search);
+    toolbar.appendChild(searchBtn);
+    view.appendChild(toolbar);
+    var meta = el("p", "vk-contact__note", "");
+    view.appendChild(meta);
+    var tableBox = el("div", "vk-admin__tablebox");
+    view.appendChild(tableBox);
+    var detailBox = el("div", "");
+    view.appendChild(detailBox);
+
+    function loadDetail(user) {
+      clear(detailBox);
+      detailBox.appendChild(el("p", "vk-contact__note", "در حال دریافت خریدها…"));
+      api("/api/admin/site-users/" + encodeURIComponent(user.id)).then(function (result) {
+        clear(detailBox);
+        if (!result.ok) {
+          detailBox.appendChild(el("p", "vk-maraje__warn", errorMessage(result, "دریافت خریدهای کاربر ممکن نشد.")));
+          return;
+        }
+        var data = result.body || {};
+        var detailUser = data.user || user;
+        var orders = data.orders || [];
+        var header = el("h2", "vk-admin__section-title", "خریدهای " + (detailUser.name || detailUser.email));
+        detailBox.appendChild(header);
+        detailBox.appendChild(
+          el(
+            "p",
+            "vk-contact__note",
+            "رایانامه: " + (detailUser.email || "—") + " — شماره تماس: " + (detailUser.phone || "—") + " — عضویت: " + faDate(detailUser.createdAt)
+          )
+        );
+        if (!orders.length) {
+          detailBox.appendChild(el("p", "vk-maraje__warn", "این کاربر هنوز خریدی انجام نداده است."));
+          return;
+        }
+        orders.forEach(function (order) {
+          var card = el("article", "vk-panel vk-admin__section");
+          card.appendChild(el("h3", "vk-shop-preview__title", "سفارش " + order.code));
+          card.appendChild(
+            el(
+              "p",
+              "vk-maraje__meta",
+              "وضعیت: " + (TEXT.statusLabels[order.status] || order.status) +
+              " — مبلغ: " + moneyIRR(order.totalIRR || 0) +
+              " — تاریخ ثبت: " + faDate(order.createdAt) +
+              (order.paidAt ? " — پرداخت: " + faDate(order.paidAt) : "") +
+              (order.refId ? " — کد پیگیری: " + order.refId : "")
+            )
+          );
+          if (order.buyer) {
+            card.appendChild(
+              el(
+                "p",
+                "vk-admin__muted",
+                "خریدار: " + (order.buyer.name || "—") + " — " + (order.buyer.phone || "—") + " — " + (order.buyer.email || "—")
+              )
+            );
+          }
+          var items = order.items || [];
+          if (items.length) {
+            var list = el("ul", "vk-account__items");
+            items.forEach(function (item) {
+              var row = el("li", "vk-account__item");
+              row.appendChild(el("span", "", item.title || item.id));
+              var price = item.price
+                ? faNum(item.price.amount || 0) + " " + (item.price.currency === "IRR" ? "ریال" : "تومان")
+                : "";
+              if (price) row.appendChild(el("span", "vk-admin__muted", price));
+              list.appendChild(row);
+            });
+            card.appendChild(list);
+          }
+          if (order.invoiceUrl) {
+            var link = el("a", "vk-btn vk-btn--ghost vk-admin__mini", "مشاهده‌ی فاکتور");
+            link.href = order.invoiceUrl;
+            link.target = "_blank";
+            link.rel = "noopener";
+            card.appendChild(link);
+          }
+          detailBox.appendChild(card);
+        });
+      });
+    }
+
+    function loadList() {
+      clear(tableBox);
+      clear(detailBox);
+      tableBox.appendChild(el("p", "vk-contact__note", "در حال بارگذاری…"));
+      api("/api/admin/site-users?q=" + encodeURIComponent(search.value.trim())).then(function (result) {
+        clear(tableBox);
+        if (!result.ok) {
+          tableBox.appendChild(el("p", "vk-maraje__warn", errorMessage(result, "دریافت کاربران سایت ممکن نشد.")));
+          return;
+        }
+        var items = (result.body && result.body.items) || [];
+        meta.textContent = items.length
+          ? faNum(items.length) + " کاربر ثبت‌شده — برای دیدن خریدهای هر کاربر دکمه‌ی «مشاهده‌ی خریدها» را بزنید."
+          : "کاربری با این مشخصات پیدا نشد.";
+        if (!items.length) return;
+        var wrap = el("div", "vk-admin__tablewrap");
+        var table = el("table", "vk-admin__table");
+        var thead = doc.createElement("thead");
+        var headRow = doc.createElement("tr");
+        ["نام", "رایانامه", "شماره تماس", "خریدها", "مجموع خرید", "تاریخ عضویت", "عملیات"].forEach(function (column) {
+          var th = doc.createElement("th");
+          th.textContent = column;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+        var tbody = doc.createElement("tbody");
+        items.forEach(function (user) {
+          var tr = doc.createElement("tr");
+          function cell(text) {
+            var td = doc.createElement("td");
+            td.textContent = text == null ? "—" : String(text);
+            return td;
+          }
+          tr.appendChild(cell(user.name));
+          var emailTd = cell(user.email);
+          emailTd.setAttribute("dir", "ltr");
+          tr.appendChild(emailTd);
+          var phoneTd = cell(user.phone);
+          phoneTd.setAttribute("dir", "ltr");
+          tr.appendChild(phoneTd);
+          tr.appendChild(cell(faNum(user.orderCount || 0) + " سفارش (" + faNum(user.paidCount || 0) + " پرداخت‌شده)"));
+          tr.appendChild(cell(moneyIRR(user.totalPaidIRR || 0)));
+          tr.appendChild(cell(faDate(user.createdAt)));
+          var actions = doc.createElement("td");
+          var button = el("button", "vk-btn vk-btn--ghost vk-admin__mini", "مشاهده‌ی خریدها");
+          button.type = "button";
+          button.addEventListener("click", function () {
+            loadDetail(user);
+            try {
+              detailBox.scrollIntoView({ behavior: "smooth", block: "start" });
+            } catch (error) {
+              /* بدون اسکرول هم کار می‌کند */
+            }
+          });
+          actions.appendChild(button);
+          tr.appendChild(actions);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        tableBox.appendChild(wrap);
+      });
+    }
+
+    searchBtn.addEventListener("click", loadList);
+    search.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        loadList();
+      }
+    });
+    loadList();
   }
 
   /* ---------- حساب من ---------- */
@@ -3533,6 +3704,11 @@
     if (view === "serviceOrders") {
       toolbar.hidden = true;
       renderServiceOrdersView();
+      return;
+    }
+    if (view === "site-users") {
+      toolbar.hidden = true;
+      renderSiteUsersView();
       return;
     }
 

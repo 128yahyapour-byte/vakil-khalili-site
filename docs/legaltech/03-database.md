@@ -44,6 +44,18 @@
 - مدارک فقط از طریق `/api/services/download` و پس از بررسی امضا، انقضا و تعلق به سفارش ارسال می‌شوند؛ سرو استاتیک فقط ریشه، `assets/`، `ghanoon/`، `ghavanin/` و `tools/daily-posts/posts/` را می‌دهد.
 - گردش وضعیت: `new` → `quoted` → `in_progress` → `awaiting_documents` → `delivered` → `completed`؛ لغو `cancelled`. ارجاع به کارشناس نام کارشناس و راه تماس/توضیح را نگه می‌دارد.
 
+## ۳.۵. حساب‌های کاربری مشتریان (`DATA_DIR/accounts/`)
+
+| فایل | ساختار | کاربرد |
+| --- | --- | --- |
+| `users.json` | `{ users: { [id]: { id, name, email, emailLower, phone, passwordHash, createdAt, updatedAt, passwordUpdatedAt } } }` | حساب‌های ثبت‌نام‌شده‌ی مشتریان؛ `passwordHash` با `scrypt$<salt>$<hash>` و هرگز رمز خام |
+| `resets.json` | `{ tokens: { [sha256(token)]: { userId, createdAtMs, createdAt, expiresAt } } }` | توکن‌های یک‌بارمصرف بازیابی رمز (۳۰ دقیقه)؛ توکن خام فقط در ایمیل است |
+| `session.key` | رشته‌ی ۶۴ نویسه‌ای هگز | کلید امضای کوکی مشتری اگر `CUSTOMER_SESSION_SECRET`/`SESSION_SECRET` تنظیم نشده باشد |
+| `audit.jsonl` | یک JSON در هر خط: `{ts, action, userId, detail}` | رویدادهای حساب (ثبت‌نام، ورود/قفل، درخواست/انجام بازیابی رمز، خطای ارسال ایمیل) بدون رمز یا توکن |
+| `mail/outbox.jsonl` | `{at, to, subject, text}` | وقتی SMTP تنظیم نشده باشد ایمیل‌ها این‌جا ثبت می‌شوند (فقط آزمایش/توسعه) |
+
+سفارش‌های فروشگاه (`DATA_DIR/shop/orders.json`) پس از ورود یا ثبت‌نام با تطبیق رایانامه‌ی خریدار، فیلد `userId` می‌گیرند؛ سفارش‌های ثبت‌شده در حالت ورود نیز از ابتدا با `userId` ذخیره می‌شوند. `secret.key` و پوشه‌ی `files/` در `DATA_DIR/shop/` دست‌نخورده می‌مانند.
+
 ## ۴. داده‌ی محتوا (`CONTENT_ROOT/`)
 
 | مسیر | ساختار | یادداشت |

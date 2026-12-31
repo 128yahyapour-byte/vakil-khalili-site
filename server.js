@@ -26,6 +26,8 @@ const { createContent, CATEGORIES } = require("./lib/admin/content.js");
 const { createMediaSettings } = require("./lib/admin/media-settings.js");
 const { createServiceOrders } = require("./lib/services/service-orders.js");
 const { createContractsApi } = require("./lib/contracts/http.js");
+const { createAccounts } = require("./lib/accounts/accounts.js");
+const { createMailer } = require("./lib/mailer.js");
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || process.argv[2] || 8080);
@@ -256,8 +258,10 @@ function normalizePhone(value) {
 
 /* ---------- لینک دانلود امن زمان‌دار ---------- */
 
-function issueDownloadToken(code, itemId, ttl) {
-  const payload = b64url(JSON.stringify({ o: code, i: itemId, e: Math.floor(Date.now() / 1000) + (ttl || DOWNLOAD_TTL) }));
+function issueDownloadToken(code, itemId, ttl, userId) {
+  const data = { o: code, i: itemId, e: Math.floor(Date.now() / 1000) + (ttl || DOWNLOAD_TTL) };
+  if (userId) data.u = String(userId);
+  const payload = b64url(JSON.stringify(data));
   return payload + "." + hmac(payload);
 }
 
@@ -572,6 +576,16 @@ const serviceOrders = createServiceOrders({
   readJson,
   loadCatalog,
   verifiedStatuses: VERIFIED_STATUS,
+});
+
+const accounts = createAccounts({
+  dataDir: path.join(STORE_ROOT, "accounts"),
+  env: process.env,
+});
+
+const mailer = createMailer({
+  dataDir: path.join(STORE_ROOT, "accounts"),
+  env: process.env,
 });
 
 function adminStorageWritable() {
@@ -1298,6 +1312,23 @@ async function adminApi(request, response, pathname, url) {
     }
   }
 
+  /* ---------- کاربران سایت (حساب‌های مشتریان) و خریدهایشان ---------- */
+
+  if (entity === "site-users" && method === "GET") {
+    if (!adminCan(response, session, "shop:read")) return;
+    if (!second) {
+      sendJson(response, 200, { items: adminSiteUsers(url.searchParams.get("q") || "") });
+      return;
+    }
+    const detail = adminSiteUserDetail(second);
+    if (!detail) {
+      sendJson(response, 404, { error: "not_found", message: "کاربر سایت پیدا نشد." });
+      return;
+    }
+    sendJson(response, 200, detail);
+    return;
+  }
+
   /* ---------- مدیریت محتوای سایت ---------- */
 
   if (entity === "content") {
@@ -1560,6 +1591,14 @@ async function adminApi(request, response, pathname, url) {
 }
 
 async function apiCheckout(request, response) {
+  const customer = accounts.authenticate(request);
+  if (customer) {
+    const csrf = String(request.headers["x-csrf-token"] || "");
+    if (!csrf || csrf !== customer.csrfToken) {
+      sendJson(response, 403, { error: "csrf_failed", message: "نشان امنیتی درخواست معتبر نیست؛ صفحه را تازه کنید." });
+      return;
+    }
+  }
   let body;
   try {
     body = JSON.parse(await readBody(request, 64 * 1024) || "{}");
@@ -1570,9 +1609,11 @@ async function apiCheckout(request, response) {
 
   const items = Array.isArray(body.items) ? body.items.filter((row) => row && typeof row.id === "string").slice(0, 20) : [];
   const buyer = body.buyer || {};
-  const name = String(buyer.name || "").trim().slice(0, 120);
-  const phone = normalizePhone(buyer.phone);
-  const email = String(buyer.email || "").trim().toLowerCase().slice(0, 160);
+  const name = String(buyer.name || (customer ? customer.user.name : "") || "").trim().slice(0, 120);
+  const phone = normalizePhone(buyer.phone) || (customer ? customer.user.phone : null);
+  const email = customer
+    ? customer.user.email
+    : String(buyer.email || "").trim().toLowerCase().slice(0, 160);
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   if (!items.length) {
@@ -1666,6 +1707,7 @@ async function apiCheckout(request, response) {
     code,
     createdAt: new Date().toISOString(),
     status: "pending",
+    userId: customer ? customer.userId : null,
     buyer: { name, phone, email: email || null },
     items: unique,
     totalIRR,
@@ -1783,22 +1825,34 @@ function orderView(order) {
   };
 }
 
-function apiOrder(response, code) {
+function orderDownloadLinks(order, userId) {
+  if (order.status !== "paid") return null;
+  return order.items.map((line) => ({
+    id: line.id,
+    title: line.title,
+    url: "/api/shop/download?token=" + encodeURIComponent(issueDownloadToken(order.code, line.id, DOWNLOAD_TTL, userId || null)),
+    expiresInMinutes: DOWNLOAD_TTL / 60,
+  }));
+}
+
+function apiOrder(request, response, code) {
   const orders = loadOrders();
   const order = orders.orders[String(code || "")];
   if (!order) {
     sendJson(response, 404, { error: "not_found", message: "سفارشی با این کد پیدا نشد." });
     return;
   }
-  const view = orderView(order);
-  if (order.status === "paid") {
-    view.downloads = order.items.map((line) => ({
-      id: line.id,
-      title: line.title,
-      url: "/api/shop/download?token=" + encodeURIComponent(issueDownloadToken(order.code, line.id)),
-      expiresInMinutes: DOWNLOAD_TTL / 60,
-    }));
+  if (order.userId) {
+    const customer = accounts.authenticate(request);
+    if (!customer || customer.userId !== order.userId) {
+      sendJson(response, 404, { error: "not_found", message: "سفارشی با این کد پیدا نشد." });
+      return;
+    }
   }
+  const view = orderView(order);
+  const downloads = orderDownloadLinks(order, order.userId || null);
+  if (downloads) view.downloads = downloads;
+  view.invoiceUrl = "/shop-invoice.html?code=" + encodeURIComponent(order.code);
   sendJson(response, 200, { order: view });
 }
 
@@ -1819,7 +1873,7 @@ async function apiHistory(request, response) {
   const list = [];
   for (const code of Object.keys(orders.orders)) {
     const order = orders.orders[code];
-    if (order.buyer && order.buyer.phone === phone) {
+    if (!order.userId && order.buyer && order.buyer.phone === phone) {
       list.push({
         code: order.code,
         status: order.status,
@@ -1844,6 +1898,14 @@ function apiDownload(request, response, query) {
   if (!order || order.status !== "paid" || !order.items.some((line) => line.id === data.i)) {
     sendJson(response, 403, { error: "not_entitled", message: "این سفارش قابل دانلود نیست." });
     return;
+  }
+  const ownerId = order.userId || data.u || null;
+  if (ownerId) {
+    const customer = accounts.authenticate(request);
+    if (!customer || customer.userId !== String(ownerId)) {
+      sendJson(response, 403, { error: "login_required", message: "برای دانلود این فایل با حساب خریدار وارد شوید." });
+      return;
+    }
   }
   const shop = shopData();
   const state = shop.published.find((row) => row.item.id === data.i);
@@ -2433,13 +2495,253 @@ function serveStatic(request, response, pathname) {
     "Cache-Control": ext === ".html" || ext === ".js" || ext === ".css" ? "no-cache" : "public, max-age=3600",
   });
   if (ext === ".html") headers["Content-Security-Policy"] = HTML_CSP;
-  if (relative === "admin.html" || relative.startsWith("shop")) {
+  if (relative === "admin.html" || relative === "account.html" || relative.startsWith("shop")) {
     headers["X-Robots-Tag"] = "noindex, nofollow";
   }
   response.writeHead(200, headers);
   const stream = fs.createReadStream(full);
   stream.pipe(response);
   stream.on("error", () => response.destroy());
+}
+
+/* ---------- حساب کاربری مشتریان سایت ---------- */
+
+function accountOrigin(request) {
+  const configured = String(process.env.PUBLIC_ORIGIN || "").trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  const trust = process.env.TRUST_PROXY === "1";
+  const forwardedProto = trust ? String(request.headers["x-forwarded-proto"] || "").split(",")[0].trim() : "";
+  const forwardedHost = trust ? String(request.headers["x-forwarded-host"] || "").split(",")[0].trim() : "";
+  const proto = forwardedProto || ((request.socket && request.socket.encrypted) ? "https" : "http");
+  const host = forwardedHost || String(request.headers.host || "").trim();
+  return host ? proto + "://" + host : "";
+}
+
+function linkOrdersToAccount(user) {
+  const email = accounts.normalizeEmail(user.email);
+  if (!email) return 0;
+  const orders = loadOrders();
+  let changed = 0;
+  for (const code of Object.keys(orders.orders)) {
+    const order = orders.orders[code];
+    if (!order || order.userId || !order.buyer) continue;
+    if (accounts.normalizeEmail(order.buyer.email) === email) {
+      order.userId = user.id;
+      order.updatedAt = new Date().toISOString();
+      changed += 1;
+    }
+  }
+  if (changed) saveOrders(orders);
+  return changed;
+}
+
+function accountOrderView(order) {
+  const view = orderView(order);
+  const downloads = orderDownloadLinks(order, order.userId || null);
+  if (downloads) view.downloads = downloads;
+  view.invoiceUrl = "/shop-invoice.html?code=" + encodeURIComponent(order.code);
+  return view;
+}
+
+function accountOrdersFor(userId) {
+  return Object.values(loadOrders().orders)
+    .filter((order) => order && order.userId === userId)
+    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
+    .map(accountOrderView);
+}
+
+function adminSiteUsers(search) {
+  const query = String(search || "").trim().toLowerCase();
+  const orders = Object.values(loadOrders().orders);
+  let users = accounts.listUsers();
+  if (query) {
+    users = users.filter((user) => [user.id, user.name, user.email, user.phone].join(" ").toLowerCase().includes(query));
+  }
+  return users.map((user) => {
+    let orderCount = 0;
+    let paidCount = 0;
+    let totalPaidIRR = 0;
+    let lastOrderAt = null;
+    for (const order of orders) {
+      if (!order || order.userId !== user.id) continue;
+      orderCount += 1;
+      if (!lastOrderAt || String(order.createdAt || "") > lastOrderAt) lastOrderAt = order.createdAt || null;
+      if (order.status === "paid") {
+        paidCount += 1;
+        totalPaidIRR += Number(order.totalIRR || 0);
+      }
+    }
+    return Object.assign({}, user, { orderCount, paidCount, totalPaidIRR, lastOrderAt });
+  });
+}
+
+function adminSiteUserDetail(userId) {
+  const user = accounts.getUser(userId);
+  if (!user) return null;
+  const orders = Object.values(loadOrders().orders)
+    .filter((order) => order && order.userId === user.id)
+    .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
+    .map((order) => ({
+      code: order.code,
+      status: order.status,
+      totalIRR: order.totalIRR,
+      createdAt: order.createdAt,
+      paidAt: order.paidAt || null,
+      refId: order.refId || null,
+      buyer: order.buyer || null,
+      items: order.items || [],
+      invoiceUrl: "/shop-invoice.html?code=" + encodeURIComponent(order.code),
+    }));
+  return { user, orders };
+}
+
+async function accountApi(request, response, pathname) {
+  const parts = pathname.split("/").filter(Boolean); // ["api","account",...]
+  const action = parts[2] || "";
+  const second = parts[3] ? decodeURIComponent(parts[3]) : null;
+  const method = request.method;
+
+  if (action === "register" && method === "POST") {
+    const body = await adminJsonBody(request, response, 16 * 1024);
+    if (!body) return;
+    const result = accounts.register({ name: body.name, email: body.email, phone: body.phone, password: body.password });
+    if (!result.ok) {
+      sendJson(response, result.status || 400, { error: result.error, message: result.message });
+      return;
+    }
+    linkOrdersToAccount(result.user);
+    const session = accounts.issueSession(result.user.id);
+    if (!session) {
+      sendJson(response, 500, { error: "session_failed", message: "ساخت نشست ممکن نشد." });
+      return;
+    }
+    accounts.audit("login_success", result.user.id, { email: result.user.email, via: "register" });
+    sendJson(
+      response,
+      201,
+      { ok: true, authenticated: true, user: result.user, csrfToken: session.csrfToken, expiresAt: session.expiresAt },
+      { "Set-Cookie": accounts.cookieFor(request, session.token) }
+    );
+    return;
+  }
+
+  if (action === "login" && method === "POST") {
+    const body = await adminJsonBody(request, response, 16 * 1024);
+    if (!body) return;
+    const result = accounts.login({
+      email: body.email,
+      password: body.password,
+      ip: accounts.clientIp(request, process.env),
+    });
+    if (!result.ok) {
+      sendJson(response, result.status || 401, {
+        error: result.error || "login_failed",
+        message: result.message || "ورود ناموفق بود.",
+        retryAfter: result.retryAfter,
+      });
+      return;
+    }
+    linkOrdersToAccount(result.user);
+    sendJson(
+      response,
+      200,
+      { ok: true, authenticated: true, user: result.user, csrfToken: result.csrfToken, expiresAt: result.expiresAt },
+      { "Set-Cookie": accounts.cookieFor(request, result.token) }
+    );
+    return;
+  }
+
+  if (action === "logout" && method === "POST") {
+    sendJson(response, 200, { ok: true }, { "Set-Cookie": accounts.clearCookieFor(request) });
+    return;
+  }
+
+  if (action === "session" && method === "GET") {
+    const customer = accounts.authenticate(request);
+    if (!customer) {
+      sendJson(response, 200, { authenticated: false });
+      return;
+    }
+    sendJson(response, 200, {
+      authenticated: true,
+      user: customer.user,
+      csrfToken: customer.csrfToken,
+      expiresAt: customer.expiresAt,
+    });
+    return;
+  }
+
+  if (action === "forgot" && method === "POST") {
+    const body = await adminJsonBody(request, response, 8 * 1024);
+    if (!body) return;
+    const result = accounts.requestReset({ email: body.email, ip: accounts.clientIp(request, process.env) });
+    if (!result.ok) {
+      sendJson(response, result.status || 400, { error: result.error, message: result.message });
+      return;
+    }
+    if (result.sent) {
+      const origin = accountOrigin(request);
+      const link = origin + "/account.html?reset=" + encodeURIComponent(result.token);
+      const text = [
+        "سلام " + result.user.name + "،",
+        "",
+        "برای بازیابی رمز حساب کاربری در سایت دفتر وکالت خلیلی، روی پیوند زیر بزنید:",
+        link,
+        "",
+        "این پیوند تا " + result.expiresInMinutes + " دقیقه معتبر است و فقط یک بار قابل استفاده است.",
+        "اگر این درخواست را شما نداده‌اید، این ایمیل را نادیده بگیرید.",
+        "",
+        "دفتر وکالت هاله خلیلی — vakilkhalili.ir",
+      ].join("\n");
+      try {
+        await mailer.sendMail({
+          to: result.user.email,
+          subject: "بازیابی رمز عبور حساب کاربری — دفتر وکالت خلیلی",
+          text,
+        });
+      } catch (error) {
+        accounts.audit("password_reset_mail_failed", result.user.id, {
+          error: String((error && error.message) || error).slice(0, 160),
+        });
+      }
+    }
+    sendJson(response, 200, { ok: true, message: result.message });
+    return;
+  }
+
+  if (action === "reset" && method === "POST") {
+    const body = await adminJsonBody(request, response, 16 * 1024);
+    if (!body) return;
+    const result = accounts.resetPassword({ token: body.token, password: body.newPassword || body.password });
+    if (!result.ok) {
+      sendJson(response, result.status || 400, { error: result.error, message: result.message });
+      return;
+    }
+    sendJson(response, 200, { ok: true, message: "رمز عبور با موفقیت تغییر کرد؛ اکنون با رمز تازه وارد شوید." });
+    return;
+  }
+
+  if (action === "orders" && method === "GET") {
+    const customer = accounts.authenticate(request);
+    if (!customer) {
+      sendJson(response, 401, { error: "unauthorized", message: "برای مشاهده‌ی سفارش‌ها ابتدا وارد شوید." });
+      return;
+    }
+    linkOrdersToAccount(customer.user);
+    if (!second) {
+      sendJson(response, 200, { orders: accountOrdersFor(customer.userId) });
+      return;
+    }
+    const order = loadOrders().orders[second];
+    if (!order || order.userId !== customer.userId) {
+      sendJson(response, 404, { error: "not_found", message: "سفارشی با این کد در حساب شما پیدا نشد." });
+      return;
+    }
+    sendJson(response, 200, { order: accountOrderView(order) });
+    return;
+  }
+
+  sendJson(response, 404, { error: "not_found", message: "مسیر درخواستی پیدا نشد." });
 }
 
 /* ---------- مسیریابی ---------- */
@@ -2516,6 +2818,10 @@ const server = http.createServer(async (request, response) => {
       mediaSettings.serveMedia(request, response, pathname);
       return;
     }
+    if (pathname.startsWith("/api/account/")) {
+      await accountApi(request, response, pathname);
+      return;
+    }
     if (pathname.startsWith("/api/admin/")) {
       await adminApi(request, response, pathname, url);
       return;
@@ -2541,7 +2847,7 @@ const server = http.createServer(async (request, response) => {
       return;
     }
     if (pathname.startsWith("/api/shop/order/") && request.method === "GET") {
-      apiOrder(response, pathname.slice("/api/shop/order/".length));
+      apiOrder(request, response, pathname.slice("/api/shop/order/".length));
       return;
     }
     if (pathname === "/api/shop/history" && request.method === "POST") {
@@ -2563,6 +2869,11 @@ const server = http.createServer(async (request, response) => {
     }
     if (pathname === "/admin" || pathname === "/admin/") {
       response.writeHead(302, Object.assign({}, SECURITY_HEADERS, { Location: "/admin.html" }));
+      response.end();
+      return;
+    }
+    if (pathname === "/account" || pathname === "/account/") {
+      response.writeHead(302, Object.assign({}, SECURITY_HEADERS, { Location: "/account.html" }));
       response.end();
       return;
     }

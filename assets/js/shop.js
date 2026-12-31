@@ -92,7 +92,9 @@
       failed: "پرداخت ناموفق بود یا لغو شده است؛ می‌توانید از سبد خرید دوباره اقدام کنید.",
       verifying: "پرداخت ثبت شده و در حال تأیید سمت سرور است؛ کمی بعد همین فاکتور را دوباره باز کنید.",
     },
-    invoiceNotFound: "سفارشی با این کد پیدا نشد؛ کد را از صفحه‌ی بازگشت درگاه یا سوابق خرید بردارید.",
+    invoiceNotFound: "سفارشی با این کد پیدا نشد؛ کد را از صفحه‌ی بازگشت درگاه یا سوابق خرید بردارید. اگر سفارش به حساب کاربری شما ثبت شده، ابتدا وارد حساب شوید.",
+    cartAccountNotice: "شما با حساب کاربری زیر وارد شده‌اید و خرید در حساب شما ثبت می‌شود:",
+    navAccount: "حساب من",
     historyTitle: "سوابق خرید",
     historyLead:
       "با شماره‌ی موبایلی که هنگام خرید ثبت کرده‌اید، فهرست سفارش‌ها و فاکتورها را ببینید. داده‌ها فقط در سرور دفتر نگه داشته می‌شود.",
@@ -219,6 +221,7 @@
       { href: "shop.html", label: TEXT.navShop },
       { href: "shop-cart.html", label: count ? TEXT.navCart + " (" + faNum(count) + ")" : TEXT.navCart },
       { href: "shop-history.html", label: TEXT.navHistory },
+      { href: "account.html", label: TEXT.navAccount },
       { href: "shop-services.html", label: TEXT.navServices },
     ];
     rows.forEach(function (row) {
@@ -430,7 +433,13 @@
       return;
     }
 
-    api("/api/shop/products").then(function (result) {
+    Promise.all([api("/api/shop/products"), api("/api/account/session")]).then(function (results) {
+      var result = results[0];
+      var sessionResult = results[1];
+      var account =
+        sessionResult && sessionResult.ok && sessionResult.body && sessionResult.body.authenticated
+          ? sessionResult.body
+          : null;
       var products = ((result.body || {}).published || []).filter(function (p) {
         return ids.indexOf(p.id) !== -1;
       });
@@ -491,6 +500,23 @@
       email.type = "email";
       email.autocomplete = "email";
 
+      if (account) {
+        name.value = account.user.name || "";
+        phone.value = account.user.phone || "";
+        email.value = account.user.email || "";
+        email.readOnly = true;
+        var accountNote = el("p", "vk-maraje__meta");
+        accountNote.appendChild(doc.createTextNode(TEXT.cartAccountNotice + " "));
+        var accountEmail = el("strong", "", account.user.email || "");
+        accountEmail.setAttribute("dir", "ltr");
+        accountNote.appendChild(accountEmail);
+        accountNote.appendChild(doc.createTextNode(" — "));
+        var accountLink = el("a", "", "حساب کاربری");
+        accountLink.href = "account.html";
+        accountNote.appendChild(accountLink);
+        wrap.appendChild(accountNote);
+      }
+
       form.appendChild(field(TEXT.buyerName, name));
       form.appendChild(field(TEXT.buyerPhone, phone));
       form.appendChild(field(TEXT.buyerEmail, email));
@@ -520,9 +546,11 @@
         }
         pay.disabled = true;
         pay.textContent = TEXT.checkoutBusy;
+        var checkoutHeaders = { "Content-Type": "application/json" };
+        if (account && account.csrfToken) checkoutHeaders["X-CSRF-Token"] = account.csrfToken;
         api("/api/shop/checkout", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: checkoutHeaders,
           body: JSON.stringify({
             items: products.map(function (p) {
               return { id: p.id };
@@ -562,9 +590,14 @@
       while (box.firstChild) box.removeChild(box.firstChild);
       if (!result.ok) {
         box.appendChild(el("p", "vk-maraje__warn", TEXT.invoiceNotFound));
+        var actions = el("div", "vk-hero__actions");
+        var accountLink = el("a", "vk-btn vk-btn--gold", "ورود به حساب کاربری");
+        accountLink.href = "account.html";
+        actions.appendChild(accountLink);
         var link = el("a", "vk-btn vk-btn--ghost", TEXT.navHistory);
         link.href = "shop-history.html";
-        box.appendChild(el("div", "vk-hero__actions", "")).appendChild(link);
+        actions.appendChild(link);
+        box.appendChild(actions);
         return;
       }
       var order = result.body.order || {};
