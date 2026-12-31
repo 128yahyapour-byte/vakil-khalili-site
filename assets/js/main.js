@@ -803,11 +803,171 @@
       noteText.focus();
     });
 
+    /* دکمه‌ی «چاپ این صفحه» و شیت چاپ تمیز راهنماها و ماده‌ها */
+
+    var printButton = doc.createElement("button");
+    printButton.type = "button";
+    printButton.className = "vk-save__btn vk-pageprint-btn";
+    printButton.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>' +
+      "<span>چاپ این صفحه</span>";
+
+    var printCss = doc.querySelector('link[data-vk-pageprint-css]');
+    if (!printCss && doc.head) {
+      var printScript = doc.currentScript || doc.querySelector('script[src*="assets/js/main.js"]');
+      var printScriptSrc = printScript && printScript.src ? printScript.src : "";
+      var printBase = printScriptSrc ? printScriptSrc.replace(/assets\/js\/main\.js(?:[?#].*)?$/, "") : "";
+      var printCssHref = printBase
+        ? printBase + "assets/css/page-print.css"
+        : /\/gh(?:anoon|avanin)\//.test(window.location.pathname || "")
+          ? "../assets/css/page-print.css"
+          : "assets/css/page-print.css";
+      printCss = doc.createElement("link");
+      printCss.rel = "stylesheet";
+      printCss.href = printCssHref;
+      printCss.setAttribute("data-vk-pageprint-css", "");
+      doc.head.appendChild(printCss);
+    }
+
+    var printSheet = doc.createElement("section");
+    printSheet.className = "vk-pageprint";
+    printSheet.setAttribute("aria-hidden", "true");
+    printSheet.style.display = "none";
+    if (doc.documentElement) doc.documentElement.classList.add("vk-has-pageprint");
+    if (doc.body) doc.body.appendChild(printSheet);
+
+    function removePrintNodes(root, selector) {
+      if (!root || !root.querySelectorAll) return;
+      var list = root.querySelectorAll(selector);
+      for (var i = 0; i < list.length; i += 1) {
+        if (list[i].parentNode) list[i].parentNode.removeChild(list[i]);
+      }
+    }
+
+    function isEmptyPrintNode(node) {
+      if (!node) return true;
+      if (node.querySelector("img, table, svg, hr")) return false;
+      return !String(node.textContent || "").replace(/\s+/g, "");
+    }
+
+    function buildPrintContent() {
+      var content = doc.createElement("div");
+      content.className = "vk-pageprint__body";
+      var mainNode = doc.querySelector("main#content") || doc.querySelector("main");
+      if (!mainNode) return content;
+      var clone = mainNode.cloneNode(true);
+      var relatedSelector = "#related, #related-posts, #more, #links, #next";
+      removePrintNodes(
+        clone,
+        "script, style, noscript, .vk-skip, .vk-crumbs, .vk-eyebrow, .vk-lawref, .vk-desk, " +
+          ".vk-toc, .vk-hero__title, .vk-verified, .vk-hero__actions, .vk-hero__monogram, " +
+          ".vk-share, .vk-save, .vk-note__panel, .vk-note__print, .vk-print, " + relatedSelector +
+          ", #contact, .vk-cta, button, .vk-btn, [data-vk-priceask], .vk-priceask-cta, " +
+          ".vk-map__actions, [data-vk-shop-nav]"
+      );
+      var revealNodes = clone.querySelectorAll(".vk-reveal, .is-in");
+      for (var r = 0; r < revealNodes.length; r += 1) {
+        revealNodes[r].classList.remove("vk-reveal");
+        revealNodes[r].classList.remove("is-in");
+      }
+      var details = clone.querySelectorAll("details");
+      for (var d = 0; d < details.length; d += 1) details[d].setAttribute("open", "");
+      var sections = clone.querySelectorAll("section, .vk-hero");
+      for (var s = sections.length - 1; s >= 0; s -= 1) {
+        if (isEmptyPrintNode(sections[s]) && sections[s].parentNode) {
+          sections[s].parentNode.removeChild(sections[s]);
+        }
+      }
+      var emptyBlocks = clone.querySelectorAll(".vk-head, .vk-wrap, .vk-about, .vk-faq");
+      for (var e = emptyBlocks.length - 1; e >= 0; e -= 1) {
+        if (isEmptyPrintNode(emptyBlocks[e]) && emptyBlocks[e].parentNode) {
+          emptyBlocks[e].parentNode.removeChild(emptyBlocks[e]);
+        }
+      }
+      content.appendChild(clone);
+      return content;
+    }
+
+    function refreshPagePrint() {
+      if (!printSheet) return;
+      while (printSheet.firstChild) printSheet.removeChild(printSheet.firstChild);
+
+      var header = doc.createElement("header");
+      header.className = "vk-pageprint__header";
+      var kicker = doc.createElement("p");
+      kicker.className = "vk-pageprint__kicker";
+      kicker.textContent = "دفتر وکالت خلیلی — vakilkhalili.ir";
+      var heading = doc.createElement("h1");
+      heading.className = "vk-pageprint__title";
+      heading.textContent = (title.textContent || "").trim();
+      header.appendChild(kicker);
+      header.appendChild(heading);
+
+      var verifiedNode = doc.querySelector(".vk-verified");
+      if (verifiedNode) {
+        var verifiedClone = verifiedNode.cloneNode(true);
+        removePrintNodes(verifiedClone, ".vk-verified__icon");
+        verifiedClone.classList.remove("vk-verified");
+        verifiedClone.classList.add("vk-pageprint__verified");
+        header.appendChild(verifiedClone);
+      }
+      printSheet.appendChild(header);
+
+      printSheet.appendChild(buildPrintContent());
+
+      var noteValue = noteText.value.trim();
+      if (noteValue) {
+        var noteBox = doc.createElement("section");
+        noteBox.className = "vk-pageprint__note";
+        var noteHeading = doc.createElement("h2");
+        noteHeading.textContent = "یادداشت من";
+        var noteBody = doc.createElement("p");
+        noteBody.textContent = noteValue;
+        noteBox.appendChild(noteHeading);
+        noteBox.appendChild(noteBody);
+        printSheet.appendChild(noteBox);
+      }
+
+      var meta = doc.createElement("footer");
+      meta.className = "vk-pageprint__meta";
+      var sourceLine = doc.createElement("p");
+      sourceLine.className = "vk-pageprint__source";
+      sourceLine.textContent = "منبع: دفتر وکالت خلیلی — vakilkhalili.ir";
+      var disclaimer = doc.createElement("p");
+      disclaimer.className = "vk-pageprint__disclaimer";
+      disclaimer.textContent =
+        "سلب مسئولیت: این مطلب صرفاً جنبه‌ی آموزشی و اطلاع‌رسانی دارد و جایگزین مشاوره‌ی حقوقی در پرونده‌ی مشخص نیست.";
+      var urlLine = doc.createElement("p");
+      urlLine.className = "vk-pageprint__url";
+      urlLine.appendChild(doc.createTextNode("نشانی صفحه: "));
+      var canonicalNode = doc.querySelector('link[rel="canonical"]');
+      var pageUrl = canonicalNode && canonicalNode.href ? canonicalNode.href : window.location.href;
+      var urlLink = doc.createElement("a");
+      urlLink.href = pageUrl;
+      urlLink.textContent = pageUrl;
+      urlLink.setAttribute("dir", "ltr");
+      urlLine.appendChild(urlLink);
+      meta.appendChild(sourceLine);
+      meta.appendChild(disclaimer);
+      meta.appendChild(urlLine);
+      printSheet.appendChild(meta);
+    }
+
+    printButton.addEventListener("click", function () {
+      refreshPagePrint();
+      if (typeof window.print === "function") window.print();
+    });
+
+    refreshPagePrint();
+
     if (window.addEventListener) {
       window.addEventListener("beforeprint", paintNotePrint);
+      window.addEventListener("beforeprint", refreshPagePrint);
+      window.addEventListener("load", refreshPagePrint);
     }
 
     box.appendChild(noteButton);
+    box.appendChild(printButton);
     box.appendChild(notePanel);
     box.appendChild(notePrint);
 

@@ -1,0 +1,356 @@
+/* شیت چاپ تمیز صفحه‌های راهنما (vakil-*.html) و ماده‌ها (ghanoon/*.html)
+   از assets/js/main.js و فقط روی همین صفحه‌ها بارگذاری می‌شود.
+   شیت چاپ ماشین‌حساب‌ها (.vk-print) دست‌نخورده است. */
+
+.vk-pageprint {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+
+  html.vk-has-pageprint,
+  html.vk-has-pageprint body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  html.vk-has-pageprint body > *:not(.vk-pageprint) {
+    display: none !important;
+  }
+
+  html.vk-has-pageprint .vk-pageprint {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #111111 !important;
+    background: #ffffff !important;
+    font-size: 11pt !important;
+    line-height: 1.9 !important;
+    text-align: start !important;
+  }
+
+  html.vk-has-pageprint .vk-pageprint *,
+  html.vk-has-pageprint .vk-pageprint *::before,
+  html.vk-has-pageprint .vk-pageprint *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html.vk-has-pageprint .vk-pageprint [hidden] {
+    display: none !important;
+  }
+
+  .vk-pageprint p,
+  .vk-pageprint li,
+  .vk-pageprint h1,
+  .vk-pageprint h2,
+  .vk-pageprint h3,
+  .vk-pageprint h4,
+  .vk-pageprint strong,
+  .vk-pageprint span,
+  .vk-pageprint a,
+  .vk-pageprint summary,
+  .vk-pageprint blockquote,
+  .vk-pageprint dt,
+  .vk-pageprint dd,
+  .vk-pageprint figcaption {
+    color: #111111 !important;
+  }
+
+  .vk-pageprint .vk-muted,
+  .vk-pageprint .vk-contact__note {
+    color: #333333 !important;
+  }
+
+  .vk-pageprint__header {
+    margin: 0 0 10pt !important;
+    padding: 0 0 7pt !important;
+    border-bottom: 1.5pt solid #333333 !important;
+  }
+
+  .vk-pageprint__kicker {
+    margin: 0 0 3pt !important;
+    font-size: 9pt !important;
+    font-weight: 600 !important;
+    line-height: 1.7 !important;
+    color: #333333 !important;
+  }
+
+  .vk-pageprint__title {
+    margin: 0 0 5pt !important;
+    font-family: var(--vk-font-display, inherit) !important;
+    font-size: 17pt !important;
+    font-weight: 700 !important;
+    line-height: 1.55 !important;
+    color: #111111 !important;
+  }
+
+  .vk-pageprint__verified {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 9pt !important;
+    line-height: 1.8 !important;
+    color: #333333 !important;
+  }
+
+  .vk-pageprint__verified a {
+    color: #333333 !important;
+    text-decoration: none !important;
+  }
+
+  .vk-pageprint .vk-wrap {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .vk-pageprint .vk-hero {
+    margin: 0 0 8pt !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .vk-pageprint .vk-hero::before,
+  .vk-pageprint .vk-hero::after,
+  .vk-pageprint .vk-hero__monogram {
+    display: none !important;
+  }
+
+  .vk-pageprint .vk-hero__lead {
+    max-width: none !important;
+    margin: 0 0 6pt !important;
+    font-size: 11pt !important;
+    line-height: 1.9 !important;
+    color: #111111 !important;
+  }
+
+  .vk-pageprint .vk-section {
+    margin: 0 0 10pt !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .vk-pageprint section,
+  .vk-pageprint .vk-card,
+  .vk-pageprint .vk-panel,
+  .vk-pageprint .vk-step,
+  .vk-pageprint .vk-quote,
+  .vk-pageprint .vk-accordion,
+  .vk-pageprint .vk-about,
+  .vk-pageprint .vk-faq,
+  .vk-pageprint .vk-steps,
+  .vk-pageprint .vk-head,
+  .vk-pageprint .vk-sign {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .vk-pageprint .vk-head {
+    margin: 0 0 6pt !important;
+  }
+
+  .vk-pageprint h2 {
+    margin: 0 0 5pt !important;
+    font-size: 13pt !important;
+    line-height: 1.6 !important;
+  }
+
+  .vk-pageprint h3 {
+    margin: 0 0 4pt !important;
+    font-size: 11.5pt !important;
+    line-height: 1.7 !important;
+  }
+
+  .vk-pageprint h4 {
+    margin: 0 0 3pt !important;
+    font-size: 11pt !important;
+  }
+
+  .vk-pageprint p {
+    margin: 0 0 5pt !important;
+    line-height: 1.9 !important;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .vk-pageprint li {
+    margin: 0 0 3pt !important;
+    line-height: 1.85 !important;
+  }
+
+  .vk-pageprint ul,
+  .vk-pageprint ol {
+    margin: 0 0 7pt !important;
+    padding-inline-start: 1.4em !important;
+  }
+
+  .vk-pageprint .vk-cards,
+  .vk-pageprint .vk-steps,
+  .vk-pageprint .vk-checklist,
+  .vk-pageprint .vk-accordion,
+  .vk-pageprint .vk-about,
+  .vk-pageprint .vk-faq {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+  }
+
+  .vk-pageprint .vk-cards > li,
+  .vk-pageprint .vk-step,
+  .vk-pageprint .vk-quote,
+  .vk-pageprint .vk-panel {
+    margin: 0 0 7pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .vk-pageprint .vk-card,
+  .vk-pageprint .vk-panel,
+  .vk-pageprint .vk-step {
+    padding: 7pt 8pt !important;
+    border: 1px solid #cccccc !important;
+    border-radius: 3pt !important;
+  }
+
+  .vk-pageprint .vk-step {
+    display: block !important;
+  }
+
+  .vk-pageprint .vk-step__num {
+    display: inline-block !important;
+    margin-inline-end: 6pt !important;
+    font-weight: 700 !important;
+  }
+
+  .vk-pageprint .vk-quote {
+    padding: 6pt 8pt !important;
+    border: 1px solid #cccccc !important;
+    border-radius: 3pt !important;
+  }
+
+  .vk-pageprint .vk-sign {
+    margin-top: 8pt !important;
+    padding-top: 6pt !important;
+    border-top: 1px solid #cccccc !important;
+  }
+
+  .vk-pageprint details {
+    margin: 0 0 7pt !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #ffffff !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .vk-pageprint summary {
+    margin: 0 0 3pt !important;
+    font-weight: 700 !important;
+    line-height: 1.8 !important;
+    list-style: none !important;
+    cursor: default !important;
+  }
+
+  .vk-pageprint summary::-webkit-details-marker {
+    display: none !important;
+  }
+
+  .vk-pageprint details > p {
+    margin: 0 0 4pt !important;
+  }
+
+  .vk-pageprint a {
+    color: #111111 !important;
+    text-decoration: none !important;
+  }
+
+  .vk-pageprint table {
+    width: 100% !important;
+    margin: 0 0 8pt !important;
+    border-collapse: collapse !important;
+  }
+
+  .vk-pageprint th,
+  .vk-pageprint td {
+    padding: 4pt 6pt !important;
+    color: #111111 !important;
+    background: #ffffff !important;
+    border: 1px solid #999999 !important;
+  }
+
+  .vk-pageprint img,
+  .vk-pageprint svg {
+    max-width: 100% !important;
+  }
+
+  .vk-pageprint__note {
+    margin: 10pt 0 !important;
+    padding: 7pt 9pt !important;
+    background: #ffffff !important;
+    border: 1px solid #999999 !important;
+    border-radius: 3pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .vk-pageprint__note h2 {
+    margin: 0 0 3pt !important;
+    font-size: 10.5pt !important;
+  }
+
+  .vk-pageprint__note p {
+    margin: 0 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.9 !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .vk-pageprint__meta {
+    margin: 10pt 0 0 !important;
+    padding: 7pt 0 0 !important;
+    border-top: 1px solid #999999 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .vk-pageprint__meta p {
+    margin: 0 0 3pt !important;
+    font-size: 9pt !important;
+    line-height: 1.8 !important;
+    color: #333333 !important;
+  }
+
+  .vk-pageprint__source {
+    font-weight: 700 !important;
+  }
+
+  .vk-pageprint__url a {
+    color: #111111 !important;
+    text-decoration: underline !important;
+    direction: ltr !important;
+    unicode-bidi: embed !important;
+    word-break: break-all !important;
+  }
+
+  .vk-pageprint h1,
+  .vk-pageprint h2,
+  .vk-pageprint h3,
+  .vk-pageprint h4,
+  .vk-pageprint summary {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}
