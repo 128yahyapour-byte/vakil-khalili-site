@@ -232,6 +232,7 @@ test("حساب کاربری مشتریان: ثبت‌نام، بازیابی ر�
       headers,
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
       redirect: "manual",
+      signal: AbortSignal.timeout(20000),
     });
     const text = await response.text();
     let json = null;
@@ -347,11 +348,11 @@ test("حساب کاربری مشتریان: ثبت‌نام، بازیابی ر�
   assert.equal(historyOther.json.orders[0].code, "GUESTPENDING");
 
   const downloadUrl = claimedOrder.downloads[0].url;
-  const downloadNoCookie = await fetch(baseUrl + downloadUrl);
+  const downloadNoCookie = await fetch(baseUrl + downloadUrl, { signal: AbortSignal.timeout(20000) });
   assert.equal(downloadNoCookie.status, 403);
-  const downloadOther = await fetch(baseUrl + downloadUrl, { headers: { Cookie: otherCookie } });
+  const downloadOther = await fetch(baseUrl + downloadUrl, { headers: { Cookie: otherCookie }, signal: AbortSignal.timeout(20000) });
   assert.equal(downloadOther.status, 403);
-  const downloadOwner = await fetch(baseUrl + downloadUrl, { headers: { Cookie: ownerCookie } });
+  const downloadOwner = await fetch(baseUrl + downloadUrl, { headers: { Cookie: ownerCookie }, signal: AbortSignal.timeout(20000) });
   assert.equal(downloadOwner.status, 200);
   assert.equal(await downloadOwner.text(), FILE_CONTENT);
 
@@ -469,13 +470,13 @@ test("حساب کاربری مشتریان: ثبت‌نام، بازیابی ر�
 
   /* ---------- صفحه‌ی حساب کاربری ---------- */
 
-  const accountPage = await fetch(baseUrl + "/account.html");
+  const accountPage = await fetch(baseUrl + "/account.html", { signal: AbortSignal.timeout(20000) });
   assert.equal(accountPage.status, 200);
   const html = await accountPage.text();
   assert.match(html, /حساب کاربری من/);
   assert.match(accountPage.headers.get("x-robots-tag") || "", /noindex/);
 
-  const accountRedirect = await fetch(baseUrl + "/account", { redirect: "manual" });
+  const accountRedirect = await fetch(baseUrl + "/account", { redirect: "manual", signal: AbortSignal.timeout(20000) });
   assert.equal(accountRedirect.status, 302);
   assert.equal(accountRedirect.headers.get("location"), "/account.html");
 });
