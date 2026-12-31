@@ -9221,7 +9221,7 @@ body .vk-header {position:sticky;top:0;transform:none!important;background:white
 body .vk-header :is(.vk-nav,.vk-header__nav,.vk-header__actions>.vk-btn,.vk-menu-btn span){display:none!important}
 body .vk-header .vk-header__inner,body .vk-header .vk-header__actions {display:flex!important;align-items:center;flex-wrap:nowrap!important;position:static;gap:10px;height:auto;min-height:0;width:auto;transform:none;opacity:1;visibility:visible}
 body .vk-header .vk-header__inner {min-height:76px!important;justify-content:space-between;max-width:1200px;margin:auto;padding:8px 18px}
-body .vk-header .vk-brand {display:flex;position:static;align-items:center;gap:10px;opacity:1;transform:none}
+body .vk-header .vk-brand {display:flex;position:static;align-items:center;justify-content:flex-start;flex:0 1 auto;min-width:0;gap:10px;opacity:1;transform:none}
 body .vk-header .vk-brand__mark {color:var(--vk-accent);background:var(--vk-mint);border:none;border-radius:14px}
 .vk-header .vk-brand__name {color:var(--vk-ink);font-size:1.05rem}
 .vk-header :is(.vk-search__btn,.vk-menu-btn) {display:grid!important;place-items:center;width:44px;height:44px;min-width:44px;padding:0;background:var(--vk-bg-alt);border:0;border-radius:12px;color:var(--vk-accent)}
